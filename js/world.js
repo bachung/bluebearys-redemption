@@ -9,9 +9,9 @@ export function collide(p, r) {
   for (const [x, z, R] of ROCKS) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = R + r; if (d < m && d > 1e-4) { p.x = x + dx / d * m; p.z = z + dz / d * m; } }
   p.x = clamp(p.x, -BOUNDS.x + r, BOUNDS.x - r); p.z = clamp(p.z, BOUNDS.z0 + r, BOUNDS.z1 - r);
 }
-function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0 } = {}) {
+function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, ...opt });
-  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V');
+  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V') + (mirror ? 'M' : '');
   m.onBeforeCompile = s => {
     s.uniforms.tLM = { value: lm }; s.uniforms.uLmax = { value: lmax }; s.uniforms.uEnvK = { value: env }; s.uniforms.uSat = { value: sat }; s.uniforms.uLift = { value: lift }; s.uniforms.uAmb = uAmb;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; varying vec3 vTint; ${lm ? 'attribute vec2 uv1; varying vec2 vLM;' : 'attribute vec4 light; varying vec3 vL;'}`)
@@ -23,6 +23,19 @@ function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0 } = {}) {
         { vec3 gN = normalize(vNormal); float up = dot(geometryNormal-gN, normalize(viewMatrix[1].xyz*.6+vec3(0.,0.,.4))); bl *= clamp(1.+up*.9,.35,1.7); }   // keep the normal map alive under baked light
         irradiance += bl;
         radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness)*uEnvK*clamp(dot(bl,vec3(.33))*1.6,0.,1.);`);
+    if (mirror) {
+      Object.assign(s.uniforms, mirror.u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform sampler2D tRf,tRd; uniform mat4 uRM,uRI; uniform float uRk; uniform vec2 uRn;`).replace('#include <opaque_fragment>', `
+        if (uRk > 0.) {
+          vec3 nW = normalize((vec4(normal,0.)*viewMatrix).xyz); vec4 rp = uRM*vec4(vWP,1.); vec2 ru = rp.xy/rp.w; float vd = rp.w; vec2 bump = (nW.xz-vec2(0.))*.030/(1.+vd*.10);
+          float d0 = min(texture2D(tRd, ru).r, texture2D(tRd, ru+bump*2.).r); vec4 hp = uRI*vec4(ru*2.-1., d0*2.-1., 1.); float hd = max(0., -hp.z/hp.w - vd);
+          float wear = dot(diffuseColor.rgb, vec3(.33)); float lod = clamp(log2(1.+hd*3.2)*1.05+.2, 0., 3.4);
+          vec3 rf = textureLod(tRf, ru+bump*clamp(hd*2.,.15,1.), lod).rgb; rf = min(rf, vec3(7.));
+          float nv = saturate(dot(normalize(vNormal), normalize(vViewPosition))); float F = (.10 + .62*pow(1.-nv, 2.4)) * mix(.55, 1.10, smoothstep(.02,.30,wear)) * smoothstep(1.2,.2,abs(nW.x)+abs(nW.z));
+          outgoingLight = outgoingLight*(1.-F*.5) + rf*F*1.25*uRk;
+        }
+        #include <opaque_fragment>`);
+    }
   };
   return m;
 }
@@ -36,8 +49,24 @@ const MOODS = [
   { sun: [1.10, 1.02, .88], amb: [1.10, 1.02, .92], key: [1.12, 1.02, .92], glass: [1.1, 1.02, .9], tint: [1.07, 1.0, .91], fog: [.36, .24, .13], rim: [1.1, 1, .85], shaft: 1.2 }
 ];
 const uAmb = { value: new THREE.Color(1, 1, 1) };
+/** Planar reflection for the boards. The blur grows with the distance between the floor and what it reflects, like worn varnish. */
+class Mirror {
+  constructor() { this.cam = new THREE.PerspectiveCamera(); this.on = false; this.M = new THREE.Matrix4(); this.pl = new THREE.Plane(); this.cp = new THREE.Vector4(); this.q = new THREE.Vector4(); this.div = 2; this.u = { tRf: { value: null }, tRd: { value: null }, uRM: { value: this.M }, uRk: { value: 0 }, uRn: { value: new THREE.Vector2(.08, 60) } }; }
+  size(w, h, div) {
+    this.on = div > 0; this.u.uRk.value = this.on ? 1 : 0; this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.rt = null; if (!this.on) return; w = Math.max(16, w / div | 0); h = Math.max(16, h / div | 0);
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.u.tRf.value = this.rt.texture; this.u.tRd.value = this.rt.depthTexture;
+  }
+  render(r, scene, cam, hide, bears) {
+    const c = this.cam, e = cam.matrixWorld.elements, p = c.position.setFromMatrixPosition(cam.matrixWorld); p.y = -p.y; const f = new THREE.Vector3(-e[8], e[9], -e[10]), up = new THREE.Vector3(e[4], -e[5], e[6]); c.up.copy(up); c.lookAt(f.add(p)); c.near = cam.near; c.far = cam.far; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(cam.projectionMatrix);
+    this.M.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); this.u.uRn.value.set(cam.near, cam.far);
+    // near plane laid along the floor, so nothing below it shows
+    this.pl.setComponents(0, 1, 0, .004).applyMatrix4(c.matrixWorldInverse); const P = c.projectionMatrix.elements, C = this.cp.set(this.pl.normal.x, this.pl.normal.y, this.pl.normal.z, this.pl.constant), q = this.q; this.P0 = c.projectionMatrix.clone(); q.x = (Math.sign(C.x) + P[8]) / P[0]; q.y = (Math.sign(C.y) + P[9]) / P[5]; q.z = -1; q.w = (1 + P[10]) / P[14]; C.multiplyScalar(2 / C.dot(q)); P[2] = C.x; P[6] = C.y; P[10] = C.z + 1; P[14] = C.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); this.u.uRI.value.copy(c.projectionMatrixInverse);
+    const vis = hide.map(o => o.visible); for (const o of hide) o.visible = false; for (const b of bears) b.mirror(true); const t = r.getRenderTarget(); r.setRenderTarget(this.rt); r.clear(); r.render(scene, c); r.setRenderTarget(t); hide.forEach((o, i) => o.visible = vis[i]); for (const b of bears) b.mirror(false);
+  }
+}
 export class World {
-  constructor(scene) { this.scene = scene; this.gears = []; this.t = 0; this.md = Object.fromEntries(Object.entries(MOODS[0]).map(([k, v]) => [k, Array.isArray(v) ? new THREE.Color(...v) : v])); this.mt = MOODS[0]; this.rimK = this.md.rim; }
+  shadowSize(n) { const s = this.sun.shadow; if (s.mapSize.x === n) return; s.mapSize.set(n, n); s.radius = 3.4 * n / 2048; s.map?.depthTexture?.dispose(); s.map?.dispose(); s.map = null; }
+  constructor(scene) { this.scene = scene; this.mirror = new Mirror(); this.mirror.u.uRI = { value: new THREE.Matrix4() }; this.hide = []; this.gears = []; this.t = 0; this.md = Object.fromEntries(Object.entries(MOODS[0]).map(([k, v]) => [k, Array.isArray(v) ? new THREE.Color(...v) : v])); this.mt = MOODS[0]; this.rimK = this.md.rim; }
   mood(i, now) { this.mt = MOODS[Math.min(i, MOODS.length - 1)]; if (now) this.light(1); }
   light(k) { const m = this.md, T = this.mt; for (const n in T) { const v = T[n]; if (Array.isArray(v)) { m[n].r += (v[0] - m[n].r) * k; m[n].g += (v[1] - m[n].g) * k; m[n].b += (v[2] - m[n].b) * k; } else m[n] += (v - m[n]) * k; } if (!this.sun) return; this.sun.color.copy(this.sun0).multiply(m.sun); uAmb.value.copy(m.amb); furShared.uKey.value.copy(m.key); this.glassMat.uniforms.uG.value.copy(m.glass); this.scene.environmentIntensity = .35 + .65 * (m.amb.r + m.amb.g + m.amb.b) / 3; }
   build(room, tex, envData, renderer) {
@@ -51,7 +80,7 @@ export class World {
       const pm = new THREE.PMREMGenerator(renderer); S.environment = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); }
     const nm = (k, s) => ({ map: tex[k], normalMap: tex[k + '_n'], normalScale: new THREE.Vector2(s, s) });
     const mats = {
-      floor: baked({ ...nm('wood', .6), roughness: .58 }, { lm: tex.lm_floor, lmax: L.floor, env: 1.1, sat: .74, lift: .012 }),
+      floor: baked({ ...nm('wood', .6), roughness: .58 }, { lm: tex.lm_floor, lmax: L.floor, env: 1.1, sat: .74, lift: .012, mirror: this.mirror }),
       shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7 }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4 }),
       furn: baked({ ...nm('wood', .8), roughness: .62 }, { lm: tex.lm_furn, lmax: L.furn, env: .9 }),
       wood: baked({ ...nm('wood', .8), roughness: .62 }, { lmax: L.small, env: .9 }), cloth: baked({ roughness: .95 }, { lmax: L.small, env: .3 }), gloss: baked({ roughness: .28 }, { lmax: L.small, env: 1 }), metal: baked({ roughness: .36, metalness: .75 }, { lmax: L.small, env: 1.6 }),
@@ -61,7 +90,7 @@ export class World {
     const pickMat = p => p.name === 'floor' ? mats.floor : p.lm === 'shell' ? (p.mat === 'wood' ? mats.shellW : mats.shellP) : p.lm === 'furn' ? mats.furn : mats[p.mat];
     for (const n in geo) {
       const g = geo[n], p = g.userData; if (n === 'glass') continue; const o = new THREE.Mesh(g, pickMat(p)); o.name = n; o.receiveShadow = p.mat !== 'emit' && p.mat !== 'under'; S.add(o);
-      if (p.pos) { o.position.set(...p.pos); o.rotation.order = 'YZX'; this.gears.push(o); }
+      if (p.name === 'floor' || p.mat === 'under') this.hide.push(o); if (p.pos) { o.position.set(...p.pos); o.rotation.order = 'YZX'; this.gears.push(o); }
       o.matrixAutoUpdate = !!p.pos; o.updateMatrix();
     }
     this.glassMat = new THREE.ShaderMaterial({ uniforms: { t: { value: tex.glass }, k: { value: 1 }, uG: { value: new THREE.Color(1, 1, 1) }, uTime: furShared.uTime }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -76,12 +105,12 @@ export class World {
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun);
     // soft contact shadows
     const gm = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.blobMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, vertexShader: 'attribute vec4 aB; varying vec2 vU; varying float vK; void main(){ vU=uv*2.-1.; vK=aB.w; vec3 p=position*aB.z; p.x+=aB.x; p.z+=aB.y; p.y+=.022; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); gl_Position.z-=.0008*gl_Position.w; }', fragmentShader: 'varying vec2 vU; varying float vK; void main(){ float d=length(vU); float a=smoothstep(1.,.05,d); a*=a*vK; gl_FragColor=vec4(vec3(1.-a)*vec3(1.,.98,.96),1.); }' });
-    const ig = new THREE.InstancedBufferGeometry(); ig.index = gm.index; ig.setAttribute('position', gm.attributes.position); ig.setAttribute('uv', gm.attributes.uv); this.blobA = new THREE.InstancedBufferAttribute(new Float32Array(64 * 4), 4); this.blobA.setUsage(THREE.DynamicDrawUsage); ig.setAttribute('aB', this.blobA); ig.instanceCount = 0; this.blobs = new THREE.Mesh(ig, this.blobMat); this.blobs.frustumCulled = false; this.blobs.renderOrder = 1; S.add(this.blobs); this.nb = 0;
+    const ig = new THREE.InstancedBufferGeometry(); ig.index = gm.index; ig.setAttribute('position', gm.attributes.position); ig.setAttribute('uv', gm.attributes.uv); this.blobA = new THREE.InstancedBufferAttribute(new Float32Array(64 * 4), 4); this.blobA.setUsage(THREE.DynamicDrawUsage); ig.setAttribute('aB', this.blobA); ig.instanceCount = 0; this.blobs = new THREE.Mesh(ig, this.blobMat); this.blobs.frustumCulled = false; this.blobs.renderOrder = 1; S.add(this.blobs); this.hide.push(this.blobs); this.nb = 0;
     // dust
     const N = 900, dp = new Float32Array(N * 3), dr = new Float32Array(N); for (let i = 0; i < N; i++) { dp[i * 3] = (Math.random() - .5) * 15; dp[i * 3 + 1] = Math.random() * 6.5; dp[i * 3 + 2] = (Math.random() - .5) * 15; dr[i] = Math.random(); }
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('r', new THREE.BufferAttribute(dr, 1)); this.dustU = { uTime: furShared.uTime, uM: { value: sun.shadow.matrix }, tC: { value: tex.cookie }, uPx: { value: 900 } };
     const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ uniforms: this.dustU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute float r; uniform float uTime,uPx; uniform mat4 uM; uniform sampler2D tC; varying vec3 vC; void main(){ vec3 p=position; float t=uTime*(.12+.2*r); p+=vec3(sin(t+r*40.),sin(t*.7+r*90.)*.7,cos(t*.8+r*60.))*.5; p.y=mod(p.y-uTime*.03*(r+.3),6.5);
-      vec4 s=uM*vec4(p,1.); s.xyz/=s.w; vec3 c=(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.)?textureLod(tC,s.xy,3.).rgb:vec3(0.); float tw=.5+.5*sin(uTime*(1.+r*3.)+r*70.); vC=(c*3.2+vec3(.035,.024,.013))*vec3(1.,.86,.62)*tw; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uPx*(.006+.012*r*r)/-m.z,1.,9.); vC*=smoothstep(.5,1.5,-m.z); }`, fragmentShader: 'varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vC*smoothstep(1.,.1,d),1.); }' })); dust.frustumCulled = false; dust.renderOrder = 4; S.add(dust);
+      vec4 s=uM*vec4(p,1.); s.xyz/=s.w; vec3 c=(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.)?textureLod(tC,s.xy,3.).rgb:vec3(0.); float tw=.5+.5*sin(uTime*(1.+r*3.)+r*70.); vC=(c*3.2+vec3(.035,.024,.013))*vec3(1.,.86,.62)*tw; vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uPx*(.006+.012*r*r)/-m.z,1.,9.); vC*=smoothstep(.5,1.5,-m.z); }`, fragmentShader: 'varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vC*smoothstep(1.,.1,d),1.); }' })); dust.frustumCulled = false; dust.renderOrder = 4; S.add(dust); this.hide.push(dust);
   }
   sunAt(p, out) {
     const v = this._v.copy(p).applyMatrix4(this.sun.shadow.matrix); if (v.x < 0 || v.x > 1 || v.y < 0 || v.y > 1) return out.setRGB(0, 0, 0);

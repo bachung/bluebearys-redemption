@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { clamp, lerp, Spring, damp } from './util.js';
+import { clamp, lerp, smooth, Spring, damp, rand } from './util.js';
 import { furMaterial, shellGeometry, setShells } from './fur.js';
 import { REST, poseCopy, poseLerp } from './anim.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
 let SRC = null;
 export function setBearSource(s) { SRC = s; }
+export const bearSource = () => SRC;
 export const LOOKS = {
   blue: { body: '#8399ad', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
   red: { body: '#b81015', patch: '#eccb93', nose: '#100c0b', len: .0180 },
@@ -24,14 +25,15 @@ function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
   const f = t5.copy(D).multiplyScalar(d).addScaledVector(u, -a).normalize().applyQuaternion(q2.copy(b1.quaternion).invert());
   b2.quaternion.setFromUnitVectors(r2.dir, f); b2.position.copy(r1.off).multiplyScalar(k); end.position.copy(r2.off).multiplyScalar(k);
 }
+const EYE_Y = .826, SC_POS = V(.205, -.005, .125), SC_Q = (() => { const y = V(.33, -.24, -.91).normalize(), z = V(0, 1, 0).addScaledVector(y, -y.y).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); })();
 export class Bear {
-  constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 18 } = {}) {
-    this.kind = kind; this.look = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
+  constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 26 } = {}) {
+    this.kind = kind; this.cloth = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
     this.pivot = new THREE.Group(); this.pivot.position.y = .4; this.inner = new THREE.Group(); this.inner.position.y = -.4; this.group.add(this.pivot); this.pivot.add(this.inner);
     const defs = SRC.head.bones, B = this.bones = {}, list = []; this.rest = {};
     for (const [n, p, pos] of defs) { const b = new THREE.Bone(); b.name = n; B[n] = b; list.push(b); this.rest[n] = V(...pos); b.position.copy(this.rest[n]); if (p) { b.position.sub(this.rest[p]); B[p].add(b); } b.userData.home = b.position.clone(); }
     this.inner.add(B.hips); this.group.updateMatrixWorld(true); this.skeleton = new THREE.Skeleton(list);
-    this.mat = furMaterial(this.look, { a2c }); this.u = this.mat.userData.u;
+    this.mat = furMaterial(this.cloth, { a2c }); this.u = this.mat.userData.u;
     this.geoA = shellGeometry(SRC.geo.bodyA, maxShells + 1); this.geoB = shellGeometry(SRC.geo.bodyB, maxShells + 1);
     const mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); this.inner.add(o); o.updateMatrixWorld(true); o.bind(this.skeleton, o.matrixWorld); o.frustumCulled = false; return o; };
     this.body = mk(this.geoA, this.mat); this.body.receiveShadow = true; this.shadow = mk(SRC.geo.bodyB, shadowMat); this.shadow.castShadow = true;
@@ -41,7 +43,9 @@ export class Bear {
     const dirOff = (a, b) => { const off = this.rest[b].clone().sub(this.rest[a]); return { off, len: off.length(), dir: off.clone().normalize() }; };
     this.seg = {}; for (const s of ['L', 'R']) { this.seg['a' + s] = [dirOff('arm' + s, 'fore' + s), dirOff('fore' + s, 'hand' + s)]; this.seg['l' + s] = [dirOff('thigh' + s, 'shin' + s), dirOff('shin' + s, 'foot' + s)]; }
     this.weapon = new THREE.Group(); this.inner.add(this.weapon); this.pose = poseCopy(REST); this.out = poseCopy(REST);
-    this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9) };
+    this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9),
+      ix: new Spring(150, 8), iy: new Spring(130, 8), iz: new Spring(150, 8), nx: new Spring(110, 7), nz: new Spring(110, 7), px: new Spring(95, 7), pz: new Spring(95, 7) };   // i: torso, n: neck, p: paws, all shoved by blows
+    this.look = [0, 0]; this.blinkT = rand(1, 4); this.lid = 1; this.squint = 0; this.winceT = 0; this.vib = 0; this.scK = 0; this.scS = .1; this.cutI = 0;
     this.vel = V(); this.last = null; this.headScale = 1.12; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
   }
   setFace(f) {
@@ -49,10 +53,22 @@ export class Bear {
     for (const k in p) p[k].visible = on.includes(k); this.faceName = f;
   }
   setLod(dist, q) {   // q: shells at close range
-    const n = Math.max(q > 0 ? 4 : 0, Math.min(this.maxShells, Math.round(q * clamp(1.25 - dist / 11, .28, 1) * (dist < 2.4 * this.scale ? 1.4 : 1)))), g = dist < 5.5 * this.scale ? this.geoA : this.geoB;
+    const n = Math.max(q > 0 ? 4 : 0, Math.min(this.maxShells, Math.max(q, 14), Math.round(q * clamp(1.25 - dist / 11, .28, 1) * (dist < 2.4 * this.scale ? 1.4 : 1)))), g = dist < 5.5 * this.scale ? this.geoA : this.geoB;
     if (this.body.geometry !== g) this.body.geometry = g; setShells(g, n);
   }
   kick(x) { this.spr.sq.v += x; }
+  /** A blow travelling along (wx, wz) in the world: the torso gives, the neck and paws whip after it. */
+  impact(wx, wz, k, twist = 0) {
+    const y = this.group.rotation.y, c = Math.cos(y), n = Math.sin(y), lx = wx * c - wz * n, lz = wx * n + wz * c, s = this.spr;
+    s.ix.v += lz * 4.6 * k; s.iz.v -= lx * 4.6 * k; s.iy.v += twist * 4.2 * k; s.nx.v -= lz * 5.5 * k; s.nz.v += lx * 5.5 * k; s.px.v -= lx * 1.5 * k; s.pz.v -= lz * 1.5 * k; this.kick(-1.1 * k);
+  }
+  /** Opens a slit in the fabric. x, y: where on the resting bear. ang: slope. len: half length. front: which side of the body. */
+  slash(x, y, ang, len, front = true) { const i = this.cutI++ % 3; this.u.uCut.value[i].set(x, y, ang, len * (front ? 1 : -1)); this.u.uCutT.value.setComponent(i, .001); this.u.uCutN.value = 1; }
+  mend(k) { const c = this.u.uCut.value; let any = 0; for (const v of c) { v.w *= k; if (Math.abs(v.w) < .01) v.w = 0; else any = 1; } this.u.uCutN.value = any; }
+  /** Bare fabric without the fur shells, for the floor's reflection. */
+  mirror(on) { this.body.visible = !on; this.shadow.material = on ? (this.skinMat ??= furMaterial(this.cloth, { shells: false, a2c: false, share: this.u })) : shadowMat; }
+  /** 1: solid. Lower lets you see past a bear standing between the camera and the fight. */
+  fade(v) { this.u.uFade.value = v; const h = v > .55; if (this.face.visible !== h) this.face.visible = h; }
   /** Writes this.pose to the skeleton and runs the plush secondary motion. */
   update(dt, time) {
     const p = this.pose, B = this.bones, R = this.rest, W = this.group; const s = this.spr;
@@ -66,11 +82,13 @@ export class Bear {
       for (const k in s) s[k].step(dt);
       this.u.uLag.value.set(s.lx.x, s.ly.x, s.lz.x);
     }
+    if (this.u.uCutN.value) { const c = this.u.uCutT.value; c.x += dt; c.y += dt; c.z += dt; }
     this.breath += dt; const br = Math.sin(this.breath * 2.3) * .5 + .5;
     const sq = clamp(p.sq[0] + s.sq.x, -.35, .35), sy = 1 + sq, sx = 1 / Math.sqrt(sy); this.inner.scale.set(sx, sy, sx);
     this.pivot.rotation.set(p.rt[0], p.rt[1], p.rt[2], 'YXZ');
-    const E = (b, r, ax = 0, az = 0) => b.quaternion.setFromEuler(e1.set(r[0] + ax, r[1], r[2] + az, 'YXZ'));
-    B.hips.position.set(R.hips.x + p.hp[0], R.hips.y + p.hp[1], R.hips.z + p.hp[2]); E(B.hips, p.hr); E(B.spine, p.sp); E(B.chest, p.ch, -.02 * br); E(B.head, p.hd, clamp(s.hx.x, -.35, .35) + .015 * br, clamp(s.hz.x, -.35, .35));
+    const E = (b, r, ax = 0, az = 0, ay = 0) => b.quaternion.setFromEuler(e1.set(r[0] + ax, r[1] + ay, r[2] + az, 'YXZ')), L = this.look, ix = clamp(s.ix.x, -.6, .6), iy = clamp(s.iy.x, -.6, .6), iz = clamp(s.iz.x, -.6, .6);
+    this.pivot.position.x = this.vib; this.pivot.position.z = this.vib * .6;
+    B.hips.position.set(R.hips.x + p.hp[0], R.hips.y + p.hp[1], R.hips.z + p.hp[2]); E(B.hips, p.hr, ix * .22, iz * .22); E(B.spine, p.sp, ix * .40, iz * .40, iy * .3); E(B.chest, p.ch, ix * .45 - .02 * br, iz * .45, iy * .6 + L[0] * .25); E(B.head, p.hd, clamp(s.hx.x, -.35, .35) + .015 * br + clamp(s.nx.x, -.6, .6) + L[1], clamp(s.hz.x, -.35, .35) + clamp(s.nz.x, -.6, .6), L[0] * .75);
     B.chest.scale.setScalar(1 + .012 * br); B.head.scale.setScalar(this.headScale / (1 + .012 * br));
     B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7), 0, clamp(s.earLz.x, -.5, .5))); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7), 0, clamp(s.earRz.x, -.5, .5))); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
     // -- chest and hip frames in character space
@@ -78,8 +96,8 @@ export class Bear {
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
     // -- weapon frame
     const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const sideV = (this._x ??= V()).crossVectors(d, ed); m1.makeBasis(sideV, d, ed);
-    this.wq.setFromRotationMatrix(m1); this.handR.set(...p.rh);
-    const lh = (this._lh ??= V()).set(...p.lh), g = p.lg[0]; if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.gripOff ?? -.115), g);
+    this.wq.setFromRotationMatrix(m1); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz);
+    const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.gripOff ?? -.115), g);
     const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
     ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65, -.75, -.35));
     ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65, -.75, -.35));
@@ -89,8 +107,15 @@ export class Bear {
       ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));
     }
     this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
+    if (this.scab) {   // rides the hip; slides on to the blade's own axis whenever the sword is going in or out
+      const S = this.scab, k = this.scK, sw = Math.sin(this.breath * 2.3) * .01 + clamp(s.tail.x, -.5, .5) * .25;
+      S.position.copy(SC_POS).applyQuaternion(HQ).add(hs); S.quaternion.copy(HQ).multiply(q2.setFromEuler(e1.set(0, sw, clamp(-s.lz.x, -.4, .4) * .25, 'YXZ'))).multiply(SC_Q);
+      if (k > .001) { S.position.lerp(t1.copy(this.handR).addScaledVector(d, this.scS), k); S.quaternion.slerp(this.wq, k); }
+    }
+    // -- face: blinks, a squint for effort, eyes screwed shut on a blow
+    if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w; }
   }
   /** World position of a point on the weapon axis. */
   tip(out, y) { return out.set(0, y, 0).applyMatrix4(this.weapon.matrixWorld); }
-  dispose() { this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
+  dispose() { this.skinMat?.dispose(); this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
 }

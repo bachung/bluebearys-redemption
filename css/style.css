@@ -74,3 +74,21 @@ body.done #tip,body.done #ctr,body.done #duel,body:has(#menu:not([hidden])) #tip
 @media(max-height:480px){#card{left:57%;top:3%;width:430px;padding:8px 12px}.touch #tip{top:auto;bottom:calc(7% + var(--sb))}.touch #ctr{top:auto;bottom:calc(17% + var(--sb))}}
 @media(max-height:480px){#title{padding-bottom:calc(3vh + var(--sb))}#begin{gap:8px 14px}h1{font-size:min(8vw,17vh)}#diffNote{margin-top:3px;font-size:15px}#diff span{padding:6px 16px 8px}}
 @media(prefers-reduced-motion:reduce){#stance li.hint,#marks .brk u,.brk .post b{animation:none}}
+
+/* graphics settings: a side panel, so the picture stays in view while you change it */
+#gfx{position:fixed;right:0;top:0;bottom:0;z-index:7;width:min(430px,100%);display:flex;flex-direction:column;background:linear-gradient(90deg,#17100cd9,#17100cf5 18%);border-left:1.5px solid #a98d5e;padding-right:var(--sr)}
+#gfx header{padding:calc(16px + var(--st)) 24px 6px}#gfx h2{font-size:42px;color:#ffe6b0}#gfx header p{font-size:16px;color:#d9c7a4;min-height:1.4em}
+#gRows{flex:1;overflow:auto;padding:0 24px 8px;scrollbar-width:thin;scrollbar-color:#a98d5e transparent;touch-action:pan-y;overscroll-behavior:contain}#gRows fieldset{border:0;padding:0;margin:0 0 12px}#gRows legend{font:700 24px/1 Almendra,serif;color:var(--gold);padding:8px 0 4px}
+#gRows label{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #f6ead21f}#gRows span{white-space:nowrap}#gRows output{font-size:15px;color:#d9c7a4;font-variant-numeric:tabular-nums;white-space:nowrap}
+#gRows select{font:inherit;font-size:16px;color:var(--cream);background:#2b1c13;border:1px solid #a98d5e;padding:5px 10px;min-height:36px;min-width:124px;grid-column:3}#gRows input[type=range]{width:124px;accent-color:var(--gold);min-height:36px}#gRows input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold);grid-column:3}#gRows label:has(:disabled){opacity:.6}
+#gfx footer{padding:12px 24px calc(14px + var(--sb));margin:0;border-top:1px solid #a98d5e66}#gfx footer button{flex:1;min-height:48px;font-size:22px;padding:6px 20px 8px}
+#gfx :focus-visible{outline-offset:1px}
+body:has(#gfx:not([hidden])) :is(#hud,#pad,#marks,#tip,#ctr,#title){opacity:0;visibility:hidden}
+#fps{position:fixed;right:calc(12px + var(--sr));top:calc(8px + var(--st));z-index:4;font-size:16px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;pointer-events:none}
+#begin #tGfx{flex-basis:auto}
+@media(max-width:760px) and (orientation:portrait){#gfx{top:auto;left:0;width:100%;height:58%;border-left:0;border-top:1.5px solid #a98d5e;background:#17100cf0}#gfx header{display:flex;align-items:baseline;gap:14px;padding-top:12px}#gfx h2{font-size:32px}}
+@media(max-height:480px){#gfx header{display:flex;align-items:baseline;gap:14px;padding-top:calc(8px + var(--st));padding-bottom:2px}#gfx h2{font-size:28px}#gfx footer{padding-top:6px;padding-bottom:calc(6px + var(--sb))}#gfx footer button{min-height:44px}}
+/* keep the fight in the part of the screen the panel leaves free */
+#c{transition:transform .25s}body:has(#gfx:not([hidden])) #c{transform:translateX(calc(min(430px,100vw)/-2))}
+@media(max-width:760px) and (orientation:portrait){body:has(#gfx:not([hidden])) #c{transform:translateY(-29%)}}
+@media(prefers-reduced-motion:reduce){#c{transition:none}}

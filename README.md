@@ -38,6 +38,14 @@ Five waves, ending with Big Red. Choose Normal or Lethal on the title screen.
 
 Touch works too. Buttons can be changed from the pause menu.
 
+## Graphics settings
+
+Open **Graphics** from the title screen or the pause menu. The picture stays live beside the panel, so you can see each change.
+
+- **Auto** starts at High (Medium on touch screens) and lowers resolution, then detail, if the frame rate drops.
+- **Low, Medium, High and Ultra** are fixed presets. Changing any single option makes it Custom.
+- If it runs slowly, lower resolution and fur first, then floor reflections.
+
 ## Run it locally
 
 There is no build step, but the browser needs a web server to load the files:
