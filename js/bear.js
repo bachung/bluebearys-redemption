@@ -43,6 +43,11 @@ function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
 const UPV = V(0, 1, 0), XV = V(1, 0, 0);
 const EYE_Y = .826, SC_POS = V(.205, -.005, .125), SC_Q = (() => { const y = V(.33, -.24, -.91).normalize(), z = V(0, 1, 0).addScaledVector(y, -y.y).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); })();
 const rA = new THREE.Vector3(), rB = new THREE.Vector3(), rC = new THREE.Vector3(), rQ = new THREE.Quaternion(), rP = new THREE.Quaternion();
+/** What a bear wears and holds, seen through: the same look with a fixed scatter of missing pixels. */
+const thins = new WeakMap(); function thinMat(m) {
+  let t = thins.get(m); if (t) return t; t = m.clone(); if (m.uniforms) t.uniforms = m.uniforms; const key = m.customProgramCacheKey();
+  t.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/, 'void main(){ { ivec2 bp = ivec2(gl_FragCoord.xy) & 3; int bi = (bp.x ^ bp.y) * 4 + bp.y * 2; if ((float(bi & 15) + .5) / 16. > .22) discard; }'); }; t.customProgramCacheKey = () => key + 'thin'; thins.set(m, t); return t;
+}
 export class Bear {
   constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 26 } = {}) {
     this.kind = kind; this.cloth = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
@@ -64,7 +69,7 @@ export class Bear {
     this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9),
       ix: new Spring(150, 8), iy: new Spring(130, 8), iz: new Spring(150, 8), nx: new Spring(110, 7), nz: new Spring(110, 7), px: new Spring(95, 7), pz: new Spring(95, 7) };   // i: torso, n: neck, p: paws, all shoved by blows
     this.look = [0, 0]; this.blinkT = rand(1, 4); this.lid = 1; this.squint = 0; this.winceT = 0; this.vib = 0; this.scK = 0; this.scS = .1; this.cutI = 0;
-    this.vel = V(); this.last = null; this.headScale = 1.12; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
+    this.vel = V(); this.last = null; this.headScale = 1.12; this.tuck = 0; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
   }
   setFace(f) {
     const p = this.parts, on = { hero: ['eyes', 'browAngry', 'mouthSmile'], angry: ['eyes', 'browAngry', 'mouthFrown'], calm: ['eyes', 'browCalm', 'mouthSmile'], sleep: ['eyesClosed', 'browCalm', 'mouthSmile'], hurt: ['eyesClosed', 'browAngry', 'mouthFrown'] }[f];
@@ -75,6 +80,8 @@ export class Bear {
     const n = Math.max(q > 0 ? 4 : 0, Math.min(this.maxShells, Math.max(q, 14), Math.round(q * clamp(1.25 - dist / 11, .28, 1) * (dist < 2.4 * this.scale ? 1.4 : 1)))), g = dist < 5.5 * this.scale ? this.geoA : this.geoB;
     if (this.body.geometry !== g) this.body.geometry = g; setShells(g, n);
   }
+  /** Ears folded down and out, to sit under a brim. */
+  tuckEars(a, k = 1) { this.tuck = a; this.bones.earL.scale.setScalar(k); this.bones.earR.scale.setScalar(k); }
   kick(x) { this.spr.sq.v += x; }
   /** A blow travelling along (wx, wz) in the world: the torso gives, the neck and paws whip after it. */
   impact(wx, wz, k, twist = 0) {
@@ -87,7 +94,11 @@ export class Bear {
   /** Bare fabric without the fur shells, for the floor's reflection. */
   mirror(on) { this.bare = on; this.body.visible = !on; this.shadow.material = on ? (this.skinMat ??= furMaterial(this.cloth, { shells: false, a2c: false, share: this.u })) : shadowMat; }
   /** 1: solid. Lower lets you see past a bear standing between the camera and the fight. */
-  fade(v) { this.u.uFade.value = v; const h = v > .55; if (this.face.visible !== h) this.face.visible = h; }
+  fade(v) {
+    this.u.uFade.value = v; const h = v > .55; if (this.face.visible !== h) this.face.visible = h; const w = v > .62 ? 0 : v > .16 ? 1 : 2; if (!w && !this.thinW) return; this.thinW = w;
+    const f = o => { if (!o.isMesh || o === this.body || o === this.shadow) return; const u = o.userData; if (u.m0 && o.material === thinMat(u.m0)) { if (!w) { o.material = u.m0; u.m0 = null; } } else if (w && !Array.isArray(o.material)) { u.m0 = o.material; o.material = thinMat(o.material); } o.layers.set(w === 2 ? 31 : 0); };
+    this.inner.traverse(f); for (const c of this.drape || []) f(c.mesh);
+  }
   /** Writes this.pose to the skeleton and runs the plush secondary motion. */
   update(dt, time) {
     const p = this.pose, B = this.bones, R = this.rest, W = this.group; const s = this.spr;
@@ -109,7 +120,7 @@ export class Bear {
     this.pivot.position.x = this.vib; this.pivot.position.z = this.vib * .6;
     B.hips.position.set(R.hips.x + p.hp[0], R.hips.y + p.hp[1], R.hips.z + p.hp[2]); E(B.hips, p.hr, ix * .22, iz * .22); E(B.spine, p.sp, ix * .40, iz * .40, iy * .3); E(B.chest, p.ch, ix * .45 - .02 * br, iz * .45, iy * .6 + L[0] * .25); E(B.head, p.hd, clamp(s.hx.x, -.35, .35) + .015 * br + clamp(s.nx.x, -.6, .6) + L[1] + (this.tilt || 0) * .6, clamp(s.hz.x, -.35, .35) + clamp(s.nz.x, -.6, .6), L[0] * .75);
     B.chest.scale.setScalar(1 + .012 * br); B.head.scale.setScalar(this.headScale / (1 + .012 * br));
-    B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7), 0, clamp(s.earLz.x, -.5, .5))); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7), 0, clamp(s.earRz.x, -.5, .5))); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
+    B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7), 0, clamp(s.earLz.x, -.5, .5) - this.tuck)); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7), 0, clamp(s.earRz.x, -.5, .5) + this.tuck)); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
     // -- chest and hip frames in character space
     const cq = q3.copy(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion), hs = this._hs ??= V(), cp = this._cp ??= V(), HQ = this._hq ??= Q(), CQ = this._cq ??= Q(); CQ.copy(cq); HQ.copy(B.hips.quaternion);
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
