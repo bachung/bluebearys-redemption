@@ -59,7 +59,7 @@ export class Hero extends Player {
   }
   climb(n) { this.clT = 0; this.ride = true; this.ca = this.pos.clone(); this.cb = n; const h = n.y - this.gy; this.ck = clamp(.72 + (h - .9) * .22, .55, 1); this.yaw = n.yaw; this.set('climb', 'climb', { fade: .08, speed: 1 / this.ck }); this.g.audio.play('dodge'); }
   land(v) {
-    const G = this.g; if (!G.story) return; if (this.st === 'plunge') return; if (v > 3.2) { G.audio.play('thud', clamp(v / 12, .4, 1)); G.fx.dust(this.pos, Math.min(12, v), .7); G.noise(this.pos, clamp(v * .6, 2, 8) * (this.soft ? .5 : 1), .8); if (this.st === 'free') this.anim.play('land', { fade: .04, speed: v > 9 ? 1 : 1.35 }); if (v > 15) { this.hp = Math.max(1, this.hp - (v - 15) * 3); G.shake(.3); this.bear.winceT = .4; } }
+    const G = this.g; if (!G.story) return; if (this.st === 'plunge') return; const air = this.st === 'air'; if (air) v *= .72; if (v > 3.2) { G.audio.play('thud', clamp(v / 12, .4, 1)); G.fx.dust(this.pos, Math.min(12, v), .7); G.noise(this.pos, clamp(v * .6, 2, 8) * (this.soft ? .5 : 1), .8); if (this.st === 'free') this.anim.play('land', { fade: .04, speed: v > 9 ? 1 : 1.35 }); if (v > 15) { this.hp = Math.max(1, this.hp - (v - 15) * 3); G.shake(.3); this.bear.winceT = .4; } }
   }
   // ------------------------------------------------------------------ takedowns
   /** Starts whatever the prompt is offering. */
@@ -79,7 +79,7 @@ export class Hero extends Player {
 /** Paws that hold on to the ledge while the body comes up past them. */
 Hero.prototype.pin = function (p) { if (this.st !== 'climb') return; const t = this.t / this.ck, w = smooth(.08, .15, t) * (1 - smooth(.42, .54, t)); if (w <= 0) return; const y = clamp(this.cb.y - this.gy - this.y + .03, .20, 1.12); for (const k of ['rh', 'lh']) p[k][1] = lerp(p[k][1], y, w); };
 /** States that only exist out here. Each one moves the bear; the base class then poses it. */
-const OWN = {
+export const OWN = {
   climb(dt) {
     const t = this.t / this.ck, a = this.ca, b = this.cb, u = smooth(.13, .48, t), v = smooth(.30, .58, t); this.vel.set(0, 0, 0); this.y = (b.y - this.gy) * u; const g = this.gy; this.pos.x = lerp(a.x, b.x, v); this.pos.z = lerp(a.z, b.z, v);
     if (t > .30 && !this.cd) { this.cd = true; this.g.fx.dust(c1.set(b.x, b.y, b.z), 3, .4); this.g.audio.play('step', .8); } if (t > .66) { this.cd = false; this.gy = b.y; this.y = 0; this.ride = false; this.safe.set(b.x, b.y, b.z); this.st = 'free'; this.t = 0; }

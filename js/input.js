@@ -1,8 +1,8 @@
 // Keyboard + mouse, gamepad (PlayStation layout like the concept art) and touch, merged into one action state.
 // Enter doubles as parry in play: Steam's desktop layout turns a controller into keyboard and mouse, and its A button sends Enter.
-const KEYS = { KeyJ: 'light', KeyK: 'heavy', Space: 'dodge', ShiftLeft: 'dodge', KeyF: 'parry', KeyL: 'parry', Enter: 'parry', KeyQ: 'crush', KeyE: 'use', KeyG: 'sling', KeyB: 'armc', Digit4: 'twin', Digit5: 'snip', ControlLeft: 'crouch', KeyR: 'stance', KeyV: 'stance', KeyT: 'swap', Digit1: 'needle', Digit2: 'thimble', Digit3: 'ribbon', Tab: 'lock', KeyC: 'crouch', Escape: 'pause', KeyP: 'pause', KeyM: 'map' };
+const KEYS = { KeyJ: 'light', KeyK: 'heavy', Space: 'dodge', ShiftLeft: 'dodge', KeyF: 'parry', KeyL: 'parry', Enter: 'parry', KeyQ: 'crush', KeyE: 'use', KeyG: 'sling', KeyH: 'yarn', KeyB: 'armc', Digit4: 'twin', Digit5: 'snip', ControlLeft: 'crouch', KeyR: 'stance', KeyV: 'stance', KeyT: 'swap', Digit1: 'needle', Digit2: 'thimble', Digit3: 'ribbon', Tab: 'lock', KeyC: 'crouch', Escape: 'pause', KeyP: 'pause', KeyM: 'map' };
 const DIR = { ArrowUp: 12, KeyW: 12, ArrowDown: 13, KeyS: 13, ArrowLeft: 14, KeyA: 14, ArrowRight: 15, KeyD: 15 };   // in menus
-const MOUSE = { 0: 'light', 2: 'heavy', 1: 'lock' };
+const MOUSE = { 0: 'light', 2: 'heavy', 1: 'lock', 3: 'yarn', 4: 'yarn' };
 const PAD = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'usep', 10: 'crouch', 4: 'parry', 5: 'rip', 7: 'crush', 11: 'lock', 9: 'pause', 6: 'stance', 8: 'swap', 14: 'needle', 12: 'thimble', 15: 'ribbon', 13: 'armc' };
 const PAD_RAW = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'usep', 9: 'crouch', 4: 'parry', 5: 'rip', 100: 'crush', 101: 'stance', 10: 'lock', 6: 'swap', 7: 'pause', 112: 'thimble', 113: 'armc', 114: 'needle', 115: 'ribbon' };   // a pad the browser has not remapped (100 and 101 = right and left trigger axes, 112 to 115 = D-pad axes)
 export class Input {

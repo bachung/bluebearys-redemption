@@ -93,6 +93,7 @@ export class Actor {
     const p = this.pos, r = this.r, S = this.bear.scale; if (this.ride) { p.y = this.gy + this.y; return; } this.hit = F.push(p, r, this.gy + this.y + STEP, this.gy + this.y + .9 * S); const g = F.ground(p.x, p.z, this.gy + this.y + STEP, .04);
     if (g === -Infinity) { p.x = this.safe.x; p.z = this.safe.z; this.gy = this.safe.y; this.vel.set(0, 0, 0); }
     else if (g < this.gy - STEP) { if (this.timid) { p.x = this.lx; p.z = this.lz; this.edge = .4; if (F.ground(p.x, p.z, this.gy + STEP, .04) < this.gy - STEP) { this.y += this.gy - g; this.gy = g; this.fell = true; } } else { this.y += this.gy - g; this.gy = g; if (!this.fell) { this.fell = true; this.vy = 0; this.top0 = this.gy + this.y; } } }
+    else if (this.fell) { const h = this.gy + this.y; this.gy = Math.min(g, h); this.y = h - this.gy; }   // the floor comes up to meet you, you do not go up with it
     else { this.gy = damp(this.gy, g, 17, dt); if (Math.abs(this.gy - g) < .01) { this.gy = g; if (this.y < .02 && !this.edge) this.safe.set(p.x, g, p.z); } }
     this.edge = Math.max(0, (this.edge || 0) - dt); this.lx = p.x; this.lz = p.z; if (this.fell) { this.vy -= 24 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.fell = false; this.land?.(-this.vy); this.vy = 0; } } p.y = this.gy + this.y;
     const w = this.wet = F.wet(p.x, p.z, p.y); if (w > 0) { const sp = Math.hypot(this.vel.x, this.vel.z); this.wk = (this.wk || 0) + dt * (1 + sp * 2.2); if (this.wk > 1) { this.wk = 0; this.g.open.ripple(p.x, p.z, .35 + sp * .22); } }
