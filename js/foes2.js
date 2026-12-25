@@ -8,6 +8,7 @@ import { dress } from './outfit2.js';
 import { potlid, ladle, bokken, popgun, dolly, thorn, cork, giftbox, giftlid } from './arms.js';
 import { cape } from './outfit.js';
 import { STEP } from './field.js';
+import { FOE } from './anim.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), b1 = V(), b2 = V(), b3 = V();
 const MANY = ['red', 'honey', 'cocoa', 'rust', 'slate', 'cream'];
 Object.assign(TYPES, {   // big: too strong to hug from behind without practice. eye: how far it sees
@@ -17,7 +18,7 @@ Object.assign(TYPES, {   // big: too strong to hug from behind without practice.
   jest: { kind: MANY, style: 'jest', hp: 74, gd: 46, weak: 'ribbon', sp: 3.4, moves: ['twirl', 'boing', 'twirl'], punish: ['twirl'], ring: 3.1, scale: .95, taunt: ['jig'] },
   cub: { kind: ['cub'], style: 'cub', hp: 24, gd: 12, weak: 'ribbon', sp: 3.6, moves: ['nip'], punish: ['nip'], ring: 1.9, scale: .58, eye: 8, rest: 1.25, small: true },
   wringer: { kind: ['soak'], style: 'hammer', boss: true, name: 'Old Wringer', hp: 1050, gd: 270, weak: 'thimble', sp: 2.3, moves: ['slam', 'sweep', 'poke', 'blow', 'leap'], punish: ['sweep', 'poke'], ring: 2.8, scale: 1.72, poise: true, big: true },
-  snow: { kind: ['snow'], style: 'blade', boss: true, name: 'Snowdrop', hp: 860, gd: 220, weak: 'needle', sp: 3.3, moves: ['cutA', 'flurry', 'dash', 'flurry', 'dive'], punish: ['cutB', 'flurry'], ring: 2.8, scale: 1.16, poise: true, big: true, edge: [.16, .94], tr: [.6, .9, 1.5] }
+  snow: { kind: ['snow'], style: 'blade', boss: true, name: 'Snowdrop', hp: 1020, gd: 220, weak: 'needle', sp: 3.3, chase: ['dash', 'dive'], lead: .24, moves: ['cutA', 'flurry', 'dash', 'flurry', 'dive'], punish: ['cutB', 'flurry'], ring: 2.8, scale: 1.16, poise: true, big: true, edge: [.16, .94], tr: [.6, .9, 1.5] }
 });
 Object.assign(MOVES, {
   ladle: { rng: 1.5, on: [.60, .68], dmg: 14, track: .54, lun: [.50, .64, .8], front: .5, reach: .72, arc: .9 },
@@ -33,10 +34,11 @@ Object.assign(MOVES, {
   twirl: { rng: 1.9, on: [.66, 1.06], hits: [[.66, .78, 1.0], [.90, 1.04, .9]], dmg: 9, track: .56, reach: .98, arc: 3.2 },
   boing: { rng: 5.2, min: 1.5, on: [1.03, 1.12], dmg: 17, track: .60, leap: [.65, 1.05], off: .55, hop: 1.45, far: 5.8, reach: .80, arc: 3.2, knock: true, cls: 'red', slam: true },
   nip: { rng: 2.6, on: [.58, .72], dmg: 6, track: .46, lun: [.46, .70, 2.6], reach: 1.05, arc: 1.0 },
-  wring: { rng: 6, on: [1.05, 2.40], dmg: 15, track: .9, charge: [1.05, 2.40, 2.7], reach: 1.22, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > 1.0 && t < 2.45) { e.steer(1.5, dt); if (e.hitP && (e.reT = (e.reT || 0) + dt) > .7) { e.hitP = false; e.reT = 0; } if ((e.sprT = (e.sprT || 0) - dt) < 0) { e.sprT = .06; b1.copy(e.pos).lift(.5); const a = rand(6.28); G.fx.sparks(b1.add(b2.set(Math.sin(a) * 1.4, 0, Math.cos(a) * 1.4)), b3.set(Math.cos(a), .4, -Math.sin(a)), 4, [.5, 1.1, 1.4], 5); G.open?.ripple(e.pos.x + Math.sin(a), e.pos.z + Math.cos(a), .8); } if ((e.whT = (e.whT || 0) - dt) < 0) { e.whT = .24; G.audio.play('swing', 1.1); } } } },
+  quake: { rng: 14, on: [.785, .86], dmg: 15, track: .66, reach: .01, arc: 0, knock: true, slam: true, cls: 'red', run(e, t) { const G = e.g, P = G.player; if (t < .2) e.qk = false; if (t > .785 && !e.qk) { e.qk = true; if (P.gy - e.gy > .7 && P.y < .6 && !P.dead) { G.fx.ring(P.pos, { r: 1.6, life: .4, c: [2.2, .8, .3] }); G.fx.dust(P.pos, 14, 1); if (P.hurt(15, e, { knock: true, cls: 'red', foe: e }) !== 'dodge') P.kb.copy(fwd(yawTo(P.pos, e.pos), b1)).multiplyScalar(9); } } } },   // for somebody who thinks a shelf is safe
+  wring: { rng: 3.4, on: [1.05, 2.40], dmg: 15, track: .9, charge: [1.05, 2.40, 2.7], reach: 1.22, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > 1.0 && t < 2.45) { e.steer(e.past ? .3 : 1.5, dt); if (e.past) e.hitP = true; else if (P_(e).inv > 0 && dist(e.pos, P_(e).pos) < 1.5 * e.bear.scale + .35) e.past = true; if (!e.past && e.hitP && (e.reT = (e.reT || 0) + dt) > .7) { e.hitP = false; e.reT = 0; } if ((e.sprT = (e.sprT || 0) - dt) < 0) { e.sprT = .06; b1.copy(e.pos).lift(.5); const a = rand(6.28); G.fx.sparks(b1.add(b2.set(Math.sin(a) * 1.4, 0, Math.cos(a) * 1.4)), b3.set(Math.cos(a), .4, -Math.sin(a)), 4, [.5, 1.1, 1.4], 5); G.open?.ripple(e.pos.x + Math.sin(a), e.pos.z + Math.cos(a), .8); } if ((e.whT = (e.whT || 0) - dt) < 0) { e.whT = .24; G.audio.play('swing', 1.1); } } } },
   blow: { rng: 11, min: 2.4, on: [.80, .86], dmg: 11, track: .76, shoot: e => e.g.bubble(e, 1 + e.phase) },
   flurry: { rng: 2.0, on: [.46, 1.47], hits: [[.455, .55, 1.0], [.925, 1.02, .9], [1.365, 1.46, 1.5]], flow: .30, dmg: 13, track: .40, reach: 1.10, arc: 1.0 },
-  bloom: { rng: 3.6, on: [1.19, 1.33], dmg: 20, track: .4, reach: 2.7, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > .3 && t < 1.08 && Math.random() < dt * 60) { const a = rand(6.28), r = 3.0 * (1.12 - t); b1.copy(e.pos).add(b2.set(Math.sin(a) * r, rand(.1, .8), Math.cos(a) * r)); G.fx.add.emit(b1, b2.set(-Math.sin(a) * 3, .4, -Math.cos(a) * 3), { life: .35, s0: .05, c: [1.0, 1.6, 2.6], st: .05 }); } if (t > 1.1 && !e.fired) { e.fired = true; G.audio.play('iai'); G.shake(.4); G.fx.ring(e.pos, { r: 3.2, life: .32, c: [1.4, 2.2, 3.4], w: .3 }); b1.copy(e.pos).lift(.5); G.fx.shards(b1, null, 34); G.fx.star(b1, 2.4, [1.0, 1.6, 2.6], .25); } } }
+  bloom: { rng: 2.7, on: [1.19, 1.33], dmg: 20, track: .4, reach: 2.7, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > .3 && t < 1.08 && Math.random() < dt * 60) { const a = rand(6.28), r = 3.0 * (1.12 - t); b1.copy(e.pos).add(b2.set(Math.sin(a) * r, rand(.1, .8), Math.cos(a) * r)); G.fx.add.emit(b1, b2.set(-Math.sin(a) * 3, .4, -Math.cos(a) * 3), { life: .35, s0: .05, c: [1.0, 1.6, 2.6], st: .05 }); } if (t > 1.1 && !e.fired) { e.fired = true; G.audio.play('iai'); G.shake(.4); G.fx.ring(e.pos, { r: 3.2, life: .32, c: [1.4, 2.2, 3.4], w: .3 }); b1.copy(e.pos).lift(.5); G.fx.shards(b1, null, 34); G.fx.star(b1, 2.4, [1.0, 1.6, 2.6], .25); } } }
 });
 /** Height, reach and hurry of each way of getting about while nothing is wrong. */
 const EASYGOING = ['look', 'scratch', 'look', 'stretch'];
@@ -116,7 +118,7 @@ export class Dyed extends Foe {
   settleDown() { this.wary = this.wary || false; if (this.job.doze && !this.wary) { this.mode2('doze', 'doze', { fade: .5 }); this.bear.setFace('sleep'); } else this.mode2(this.job.way ? 'patrol' : 'idle'); this.waitT = rand(1, 3); this.lookT = 2; }
   /** While fighting: gives up when you have been gone long enough, finds a way up to you, or throws things. */
   watch(dt) {
-    const G = this.g, P = G.player, p = this.pos; if (this.boss || G.sf || P.dead) return false; const d = dist(p, P.pos); this.loT = (this.loT || rand(.2)) - dt; if (this.loT <= 0) { this.loT = .2; const s = (!P.cover || d < 2.2 || this.st === 'attack') && d < 20 && G.field.sees(p, p.y + .8, P.pos, P.pos.y + (P.crK > .5 ? .4 : .7)); if (s) { this.lostT = 0; (this.last ??= V()).copy(P.pos); } else this.lostT = (this.lostT || 0) + .2; }
+    const G = this.g, P = G.player, p = this.pos; if (this.boss && !P.dead) { this.upT = P.gy - this.gy > .95 && !P.fell && dist(p, P.pos) < 13 ? (this.upT || 0) + dt : 0; if (this.upT > 1.3 && this.st === 'stalk') { this.upT = 0; this.next = null; this.token = true; this.begin('quake'); if (!G.qkd) { G.qkd = true; G.hud.tip('No hiding up there. The floor is where this gets settled', 3); } } } if (this.boss || G.sf || P.dead) return false; const d = dist(p, P.pos); this.loT = (this.loT || rand(.2)) - dt; if (this.loT <= 0) { this.loT = .2; const s = (!P.cover || d < 2.2 || this.st === 'attack') && d < 20 && G.field.sees(p, p.y + .8, P.pos, P.pos.y + (P.crK > .5 ? .4 : .7)); if (s) { this.lostT = 0; (this.last ??= V()).copy(P.pos); } else this.lostT = (this.lostT || 0) + .2; }
     if (this.st === 'stalk') {
       if (this.lostT > (d > 12 ? 3.5 : 6.5) || (d > 24 && dist(p, this.home) > 26)) { this.calm = true; this.token = false; this.next = null; this.aw = .5; this.wary = true; this.lostT = 0; this.hear = (this.last || P.pos).clone(); this.wonder(); return this.mind(0); }
       if (this.noWay > .7 && this.y < .05) { const up = P.gy - this.gy; this.vtT = (this.vtT || 0) + dt; if (Math.abs(up) < 2.9 && d < 3.4 && this.vtT > 1.1 && P.st !== 'climb' && !P.fell) { const q = this.landing(); this.vtT = 0; if (q) { this.noWay = 0; this.vault(q); return this.mind(0); } } else if (this.vtT > 2.3 && this.lostT < .5) { this.vtT = 0; if (this.type !== 'gun') { this.throwing = true; G.lob(this); this.anim.play('throw', { fade: .1, at: .25 }); } } }
@@ -135,7 +137,8 @@ export class Dyed extends Foe {
   newPhase(dir) {
     if (this.type === 'boss') return false; const f = this.hp / this.max; if (!((f < .62 && this.phase === 0) || (f < .30 && this.phase === 1))) return false; this.phase++; const G = this.g; this.y = 0; this.air = false; this.token = false; this.gd = this.gdM;
     if (this.type === 'wringer') { this.weak = this.phase === 1 ? 'ribbon' : 'thimble'; this.T = { ...TYPES.wringer, moves: this.phase === 1 ? ['wring', 'slam', 'blow', 'sweep', 'leap'] : ['wring', 'leap', 'blow', 'wring', 'poke'] }; } else { this.weak = this.phase === 1 ? 'thimble' : 'needle'; this.T = { ...TYPES.snow, moves: this.phase === 1 ? ['flurry', 'bloom', 'dash', 'cutA', 'dive'] : ['flurry', 'dash', 'bloom', 'flurry', 'dive', 'dash'] }; }
-    this.set('roar', this.type === 'snow' ? 'bloom' : 'roar'); G.miniPhase(this); return true;
+    this.set('roar', 'roar', { speed: 1.35 }); G.miniPhase(this); return true;
   }
 }
+FOE.quake = FOE.slam; const P_ = e => e.g.player;
 const W2 = { x: 0, z: 0 }, ZERO = { x: 0, z: 0 }, LQ = { pos: null, y: 0 }, LP = v => { LQ.pos = v; return LQ; };

@@ -417,7 +417,7 @@ def garden():
             xc=x_+GW[c]/2;x_+=GW[c]+.08
             for sx_,an in {'I':[(0,0)],'V':[(-.09,.22),(.09,-.22)],'X':[(0,.42),(0,-.42)]}[c]:T.of(STONE).box((0,0,0),(.09,.86,.03),srgb('#4c4f52'),M_@mv(xc+sx_,0,0)@rot('z',an),bev=.004)
     for i in range(0):a=i*pi/6;T.of(STONE).box((6.9,0,.17),(1.0 if i%3==0 else .6,.22,.05),srgb('#6c6f70'),r.P(X,Z,H0)@rot('z',a),bev=.01)
-    T.of(METAL).prism([(0,0),(2.6,0),(0,3.4)],.14,GOLD*.55,r.P(X,Z+1.0+2.2,H0+.1,pi/2)@mv(0,.07,0)@rot('x',pi/2),bev=.03);r.cbox(X,Z+3.0,.10,.5,H0,H0+2.)
+    T.of(METAL).prism([(0,0),(2.6,0),(0,3.4)],.14,GOLD*.55,r.P(X+11.3,Z+1.2,gh2(X+11.3,Z)-.12,pi/2)@rot('x',pi/2-.24),bev=.03);r.cbox(X+11.5,Z,.35,1.35,H0-3,H0+2.6)   # the fin has been pulled out and propped against the fence
     for i in range(8):a=i*pi/4+.39;r.put('gardenlamp' if i%2==0 else 'lavender',X+9.6*cos(a),Z+9.6*sin(a),None,0,.8 if i%2==0 else 1.3,PURP*1.2)
     # toadstool ring
     X,Z,_=RINGC
