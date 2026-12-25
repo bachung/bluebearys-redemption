@@ -32,9 +32,9 @@ export const COVER = [
   [-42.4, null, 41.6, 1.7, LINT], [-42.2, null, 35.6, 1.7, LINT], [-48.4, null, 47.4, 1.7, LINT], [-53.8, null, 47.8, 1.6, LINT], [-58.6, null, 40.4, 1.8, LINT], [-54.6, null, 34.6, 1.6, LINT], [-48.2, null, 41.4, 1.5, LINT], [-52.4, null, 40.6, 1.5, LINT], [-40.4, null, 22.4, 1.7, LINT],
   // garden: the long grass is there already, these fill the bare paths
   [51.6, null, 48.0, 1.8, MOSS], [57.2, null, 50.0, 1.7, MOSS], [50.0, null, 52.4, 1.6, MOSS], [58.8, null, 55.0, 1.6, MOSS], [48.6, null, 44.8, 1.9, MOSS], [62.6, null, 49.0, 1.9, MOSS], [55.0, null, 57.6, 1.6, MOSS],
-  [90.6, null, 9.6, 1.7, MOSS], [97.6, null, 9.2, 1.7, MOSS], [91.0, null, 17.6, 1.7, MOSS], [95.8, null, 16.6, 1.6, MOSS], [100.4, null, 13.2, 1.7, MOSS], [86.0, null, 9.8, 1.9, MOSS], [92.4, null, 23.2, 1.9, MOSS], [101.6, null, 20.0, 1.9, MOSS],
+  [90.6, null, 9.6, 1.7, MOSS], [97.6, null, 9.2, 1.7, MOSS], [91.0, null, 17.6, 1.7, MOSS], [95.8, null, 16.6, 1.6, MOSS], [100.4, null, 13.2, 1.7, MOSS], [86.0, null, 9.8, 1.9, MOSS], [92.4, null, 23.2, 1.9, MOSS], [101.6, null, 20.0, 1.9, MOSS], [92.0, null, 14.2, 1.5, MOSS], [88.6, null, 13.6, 1.6, MOSS],
   // fort
-  [66.2, 0, -16.6, 1.7, SHAG], [77.8, 0, -16.6, 1.7, SHAG], [63.0, 0, -21.4, 1.6, SHAG], [81.0, 0, -21.4, 1.6, SHAG], [64.0, 0, -26.8, 1.6, SHAG], [80.0, 0, -26.8, 1.6, SHAG], [71.6, 0, -19.2, 1.6, SHAG], [68.4, 0, -31.0, 1.6, SHAG], [75.6, 0, -31.0, 1.6, SHAG], [72.2, 0, -26.8, 1.4, SHAG]
+  [66.2, 0, -16.6, 1.7, SHAG], [77.8, 0, -16.6, 1.7, SHAG], [63.0, 0, -21.4, 1.6, SHAG], [81.0, 0, -21.4, 1.6, SHAG], [64.0, 0, -26.8, 1.6, SHAG], [80.0, 0, -26.8, 1.6, SHAG], [71.6, 0, -19.2, 1.6, SHAG], [68.4, 0, -31.0, 1.6, SHAG], [75.6, 0, -31.0, 1.6, SHAG], [72.2, 0, -26.8, 1.4, SHAG], [76.6, 0, -20.6, 1.4, SHAG], [68.0, 0, -24.4, 1.4, SHAG]
 ];
 /** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
 export function lay(region, floor, field) {
