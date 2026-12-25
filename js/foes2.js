@@ -76,6 +76,9 @@ export class Dyed extends Foe {
   /** No drops between here and there. */
   even(q, L) { const F = this.g.field, n = Math.ceil(L / .5); let y = this.gy; for (let i = 1; i <= n; i++) { const g = F.ground(lerp(this.pos.x, q.x, i / n), lerp(this.pos.z, q.z, i / n), y + STEP); if (g < y - STEP) return false; y = g; } return true; }
   /** One big hop to somewhere the floor does not lead. */
+  /** Hit in the middle of a hop: fall from there. Hit while somebody else is being called out: no more manners. */
+  hurt(d, from, o) { const G = this.g; if (this.st === 'vault' && this.ride) { const h = this.gy + this.y, f = G.field.ground(this.pos.x, this.pos.z, h + .3); this.gy = f === -Infinity ? Math.min(this.va.y, this.vb.y) : f; this.y = Math.max(0, h - this.gy); this.vy = 0; this.fell = this.y > .05; this.ride = false; } if (G.sf?.called && G.sf.ph === 'drop' && G.sf.e !== this) G.endDuel(); return super.hurt(d, from, o); }
+  shatter(dir, soft) { const G = this.g; if (!soft && G.story && G.has('follow')) { const P = G.player; P.thread = Math.min(100, P.thread + 35); P.heal(8); } super.shatter(dir, soft); }
   vault(to) { this.ride = true; this.token = false; this.va = this.pos.clone(); this.vb = to; this.vh = Math.max(.5, to.y - this.va.y + .55, .6); this.vD = .42 + .07 * Math.abs(to.y - this.va.y); this.yaw = yawTo(this.va, to); this.mode2('vault', this.T.style === 'hammer' ? 'leap' : 'pounce', { at: this.T.style === 'hammer' ? .45 : .30, fade: .08, speed: 1 }); this.g.audio.play('dodge'); }
   landing() { const G = this.g, F = G.field, P = G.player, y = yawTo(P.pos, this.pos); for (const a of [0, .6, -.6, 1.3, -1.3, 2.2, -2.2, 3.1]) { const r = .95 + this.r, x = P.pos.x + Math.sin(y + a) * r, z = P.pos.z + Math.cos(y + a) * r, g = F.ground(x, z, P.gy + .5); if (g > P.gy - .5 && !F.solid(x, z, this.r * .8, g + STEP + .02, g + .9)) return V(x, g, z); } return null; }
   /** Walks towards a point, round corners if need be. Returns the distance left. */

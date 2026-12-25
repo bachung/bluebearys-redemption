@@ -27,7 +27,7 @@ class Friend extends Dyed {
     if (c ? this.anim.name !== c : this.anim.clip && this.anim.name !== 'look') this.anim.play(c, { fade: .35 }); if (c && this.anim.done && c !== 'sit') this.anim.play(c, { fade: .2 }); this.mend = true; this.post(dt); return true;
   }
 }
-const FW = { x: 0, z: 0 };
+const FW = { x: 0, z: 0 }, P_ = g => g.player;
 const use_ = a => a === 'use' || a === 'usep' || a === 'light';
 /** Shortest way over the places in assets/nav.json. */
 class Nav {
@@ -48,11 +48,11 @@ export class Quest extends Game {
   knows(s) { return this.story ? this.sv.st.includes(s) : super.knows(s); }
   /** Everything an upgrade changes on Bluebeary. */
   fit() { const P = this.player, U = this.sv.up; P.max = 100 + 15 * ((U.hp1 | 0) + (U.hp2 | 0) + (U.hp3 | 0)); P.winK = U.quick ? 1.22 : 1; P.saveK = U.thread ? .75 : 1; P.zeal = U.heart ? 1.33 : 1; P.tough = this.wears('loose') ? 1.2 : 1; P.pipM = 5 + (this.wears('magpie') ? 3 : 0); P.pips = Math.min(P.pips, P.pipM); this.slots = 2 + (U.pocket ? 1 : 0); if (this.sv.wear.length > this.slots) this.sv.wear.length = this.slots; P.rack(); }
-  start(...a) { this.story = false; this.field = this.open = null; super.start(...a); this.hud.story?.(false); }
+  start(...a) { this.story = false; this.field = this.open = null; this.fx.gnd = null; super.start(...a); this.hud.story?.(false); }
   // ------------------------------------------------------------------ going in
   /** F: the solid world, O: the rooms, nav: the graph. sv: a save, or nothing for a new story. */
   enter(sv) {
-    this.clear(); this.story = true; this.field = this.F; this.open = this.O; const f = FRESH(); this.sv = { ...f, ...sv }; for (const k in f) if (typeof f[k] === 'object' && !this.sv[k]) this.sv[k] = f[k]; this.stats = this.fresh(); this.stats.hugs = this.stats.spotted = 0; this.boxes = []; this.timers = []; this.ask = null; this.talk = null; this.bossE = null; this.wave = 0; this.loop = 0; this.sf = null; this.lockT = null;
+    this.clear(); this.story = true; this.field = this.F; this.open = this.O; const f = FRESH(); this.sv = { ...f, ...sv }; for (const k in f) if (typeof f[k] === 'object' && !this.sv[k]) this.sv[k] = f[k]; this.mend(); this.stats = this.fresh(); this.stats.hugs = this.stats.spotted = 0; this.boxes = []; this.timers = []; this.ask = null; this.talk = null; this.bossE = null; this.wave = 0; this.loop = 0; this.sf = null; this.lockT = null;
     this.fx.gnd = p => { const g = this.field.ground(p.x, p.z, p.y + .4); return g === -Infinity ? p.y : g; }; if (!this.built) { this.built = {}; this.door = new Door(this.world, this.field, this.scene); this.rests = {}; this.prizes = []; this.covers = []; this.knots = {}; this.flags = {}; this.friends = {}; this.build('home'); } else this.restock(); this.door.shut(); this.door.on(true); if (this.sv.flags.door) this.door.open(true);
     this.squads = []; for (const [id, c] of Object.entries({ ...CAMPS, ...STRAYS })) if (!this.sv.done[id]) this.squads.push({ id, c, camp: !!CAMPS[id], at: V(...c.at), foes: [], left: new Set(c.squad.keys()), up: false, wave: 0 });
     this.fit(); this.hud.story(true); this.world.mood(0, true); this.wake(true);
@@ -61,6 +61,7 @@ export class Quest extends Game {
   wake(first) {
     this.quitTry();    const P = this.player, r = this.sv.rest, s = r === 'home' ? HOME.rest : CAMPS[r]?.rest || HOME.rest; for (const q of this.squads) { this.pack(q); q.left = new Set(q.c.squad.keys()); q.wave = 0; q.alert = false; } for (const e of [...this.foes]) e.dispose(); this.foes = []; for (const e of [...this.pals]) if (!e.friend && !e.home) { e.dispose(); this.pals.splice(this.pals.indexOf(e), 1); } for (const o of this.orbs) o.o.removeFromParent(); this.orbs = []; for (const o of this.props) o.o.removeFromParent(); this.props = []; for (const b of this.boxes) b.removeFromParent(); this.boxes = []; this.shocks = []; this.bossE = null; this.bossId = null; this.sf = null; this.hud.duel(null); this.lockT = null; this.talk = null; this.hud.talk?.(null); this.freshFreed = 0; this.winded = false; this.timers = []; this.duo = null; this.fin = 0; document.body.classList.remove('cine'); const dot = this.friends.dot;
     P.reset(); const f = this.sv.flags.door || r !== 'home'; if (f) { const y = s[3]; for (const a of [0, .8, -.8, 1.6, -1.6, 2.4, -2.4, 3.1]) { P.pos.set(s[0] + Math.sin(y + a) * 1.25, s[1] + .1, s[2] + Math.cos(y + a) * 1.25); const g = this.field.ground(P.pos.x, P.pos.z, s[1] + .6); if (Math.abs(g - s[1]) < .4 && !this.field.solid(P.pos.x, P.pos.z, .32, g + STEP, g + .9)) { P.pos.y = g; break; } } P.yaw = y; } else { P.pos.set(0, 0, 2.2); P.yaw = 0; } P.gy = P.pos.y; P.safe.copy(P.pos); this.cam.yaw = P.yaw; this.cam.pitch = .24; this.cam.snap(); this.state = 'play'; this.between = 9; this.live = false; this.sheathe = false; this.quietT = 9; this.peaceT = 9; if (!this.knows(P.stance) && P.arm === 'katana') { P.stance = 'needle'; } this.hud.knows(this.sv.st); this.hud.stance(P.stance); this.hud.arms?.(this); this.audio.mode = 'calm';
+    if (this.sv.done.red && !this.sv.flags.end && this.open.r.fort) { const a = BOSSES.red.at, e = this.drop('boss', V(a[0], .5, a[2])); P.pos.set(a[0], 0, a[2] + 3.2); P.gy = 0; P.pos.y = this.field.ground(a[0], a[2] + 3.2, 1); P.gy = P.pos.y; P.safe.copy(P.pos); P.yaw = this.cam.yaw = Math.PI; this.cam.snap(); e.y = 0; e.fell = false; e.counted = true; e.free(Math.PI, true); P.inv = 9; this.after_(2, () => this.finale(e)); return; }
     if (dot?.follow) { dot.pos.copy(P.pos); dot.gy = P.gy; dot.y = 0; } if (first && !this.sv.flags.door) { this.say2('patches', [['Patches', 'You are up. Good. The dye got out in the night, and it went everywhere.'], ['Patches', 'They are still our friends under all that red. Go and bring them home.'], ['Patches', 'The door sticks. Give it a proper push.']]); }
   }
   /** Sets down everything a room needs once that room has loaded. */
@@ -89,21 +90,30 @@ export class Quest extends Game {
   patch(k) { const p = PATCHES[k]; this.sv.got['p:' + k] = 1; if (this.sv.wear.length < this.slots) this.sv.wear.push(k); this.fit(); this.hud.gift('New patch', p.n, p.s); }
   buy(k) { const s = SKILLS[k], v = this.sv; if (!s || v.up[k] || v.btn < s.c || (s.need && !v.up[s.need])) return false; v.btn -= s.c; v.up[k] = 1; const m = this.player.max; this.fit(); this.player.hp += this.player.max - m; this.audio.play('full'); this.save(); return true; }
   wear(k) { const w = this.sv.wear, i = w.indexOf(k); if (i >= 0) w.splice(i, 1); else if (w.length < this.slots) w.push(k); else return false; this.fit(); this.save(); return true; }
-  gain(g) {
-    const v = this.sv, H = this.hud; if (g.buttons) this.earn(g.buttons); if (g.spool && !v.spools.includes(g.spool)) v.spools.push(g.spool);
-    if (g.arms && !v.arms.includes(g.arms)) { v.arms.push(g.arms); this.player.rack(); const K = { sling: ['Button slingshot', 'Lure bears away, or knock a hat off. Hold to aim, light attack to shoot.', 'sling'], twin: ['Twin needles', STANCE.twin.say, 'arm'], snip: ['Giant scissors', STANCE.snip.say, 'arm'] }[g.arms]; H.gift('New weapon', K[0], K[1], K[2]); H.arms(this); }
-    if (g.stance && !v.st.includes(g.stance)) { v.st.push(g.stance); this.after_(g.arms ? 6 : .5, () => { if (!this.story) return; H.knows(v.st); H.card(g.stance); this.audio.play('ready'); this.after_(5, () => H.card(null)); }); }
+  /** Puts a reward into the save straight away. Returns what there is to show for it. */
+  give(g) {
+    const v = this.sv, N = []; if (g.buttons) this.earn(g.buttons); if (g.spool && !v.spools.includes(g.spool)) v.spools.push(g.spool);
+    if (g.arms && !v.arms.includes(g.arms)) { v.arms.push(g.arms); this.player.rack(); N.push(['arms', g.arms]); } if (g.stance && !v.st.includes(g.stance)) { v.st.push(g.stance); N.push(['stance', g.stance]); } return N;
   }
+  /** The cards for a reward, one after another. */
+  present(N) {
+    const H = this.hud; H.arms?.(this); H.knows(this.sv.st); N.forEach(([k, id], i) => this.after_(i ? 6 : .3, () => { if (!this.story) return; if (k === 'stance') { H.card(id); this.audio.play('ready'); this.after_(5, () => H.card(null)); return; }
+      const K = { sling: ['Button slingshot', 'Lure bears away, or knock a hat off. Hold to aim, light attack to shoot.', 'sling'], twin: ['Twin needles', STANCE.twin.say, 'arm'], snip: ['Giant scissors', STANCE.snip.say, 'arm'] }[id]; H.gift('New weapon', K[0], K[1], K[2]); }));
+  }
+  /** Everything the freed places should have handed over, for a save that missed some of it. */
+  mend() { const v = this.sv, B = { ...CAMPS, ...BOSSES }; let n = 0; for (const k in B) if (v.done[k]) { const g = B[k].gain; if (CAMPS[k]) { n++; v.flags.camp = 1; } if (g.arms && !v.arms.includes(g.arms)) v.arms.push(g.arms); if (g.stance && !v.st.includes(g.stance)) v.st.push(g.stance); if (g.spool && !v.spools.includes(g.spool)) v.spools.push(g.spool); } if (n >= 2 && !v.st.includes('thimble')) v.st.push('thimble'); }
   after_(t, f) { this.timers.push({ t, f }); }
   // ------------------------------------------------------------------ bears come and go with distance
   /** Puts one bear down where the plan says. */
   put(s, i) { const d = s.c.squad[i], y = d.y ?? Math.max(-.45, this.field.ground(d.p[0], d.p[1], s.at.y + 1.6)), e = new Dyed(this, d.t, V(d.p[0], y, d.p[1])); e.live({ ...d, y }); e.sq = s; e.idx = i; this.foes.push(e); s.foes.push(e); return e; }
-  unpack(s) { s.up = true; s.alert = false; for (const i of s.left) this.put(s, i); }
+  unpack(s) { s.up = true; s.alert = false; for (const i of s.left) this.put(s, i); if (s.wave && !s.left.size) this.reinforce(s); }
+  /** The second half of a camp comes over the wall. */
+  reinforce(s) { const p = this.player.pos; s.c.next.forEach((t, k) => { const a = k * 2.1 + 1, e = this.drop(t, V(clamp(p.x + Math.sin(a) * 4.5, 58, 86), .6, clamp(p.z + Math.cos(a) * 4.5, -34, -15)), s); e.pid = s.id + ':n' + k; }); }
   pack(s) { for (const e of s.foes) if (!e.dead) { e.dispose(); const i = this.foes.indexOf(e); if (i >= 0) this.foes.splice(i, 1); } s.foes = []; s.up = false; s.alert = false; }
   /** Somebody who joins a fight from above. */
   drop(t, p, s) { const g = this.field.ground(p.x, p.z, p.y + 1), e = new Dyed(this, t, V(p.x, g === -Infinity ? p.y : g, p.z)); e.gy = e.pos.y; e.safe.copy(e.pos); e.home = e.pos.clone(); e.job = { p: [p.x, p.z], y: e.gy }; e.homeYaw = 0; e.calm = false; e.timid = true; e.easeK = 0; e.lx = p.x; e.lz = p.z; e.aw = 1; e.spotP = V(); e.sq = s || null; this.foes.push(e); s?.foes.push(e); return e; }
   crowd(dt) {
-    const p = this.player.pos; for (const s of this.squads) { const d = Math.hypot(p.x - s.at.x, p.z - s.at.z), lim = s.camp ? 34 : 27; if (!s.up) { if (d < lim && this.open.r[this.open.where(s.at.x, s.at.z)]) this.unpack(s); } else if (d > lim + 16 && !s.foes.some(e => !e.dead && !e.calm && dist(e.pos, p) < 26)) this.pack(s); }
+    const p = this.player.pos; for (const s of this.squads) { if (this.trial && !s.trial) { if (s.up) this.pack(s); continue; } const d = Math.hypot(p.x - s.at.x, p.z - s.at.z), lim = s.camp ? 34 : 27; if (!s.up) { if (d < lim && this.open.r[this.open.where(s.at.x, s.at.z)]) this.unpack(s); } else if (d > lim + 16 && !s.foes.some(e => !e.dead && !e.calm && dist(e.pos, p) < 26)) this.pack(s); }
     for (const id in BOSSES) { const b = BOSSES[id]; if ((this.sv.done[id] && !(this.trial?.id === id && !this.trial.done)) || !this.sv.done[b.need] || !this.open.r[this.open.where(b.at[0], b.at[2])]) continue; const d = Math.hypot(p.x - b.at[0], p.z - b.at[2]); if (this.bossId === id) { if (d > b.r + 13 || (this.bossE && !this.foes.includes(this.bossE) && !this.bossE.dead)) this.bossOff(); } else if (!this.bossId && d < b.r - .5 && Math.abs(p.y - b.at[1]) < 2 && !this.player.dead) this.bossOn(id, b); }
   }
   bossOn(id, b) { const P = this.player.pos, a = yawTo(P, V(...b.at)), k = dist(P, V(...b.at)) < 2 ? 3.2 : 1.6, e = this.drop(b.t, V(b.at[0] + Math.sin(a) * k, b.at[1] + .6, b.at[2] + Math.cos(a) * k)); e.bossId = id; this.bossId = id; this.bossE = e; this.hud.bossName?.(b.name); this.hud.say(id === 'red' ? 'The first toy' : 'Still dyed', b.name, id === 'red' ? 'His weak point changes. So should your stance.' : b.intro[1], 3.6); this.audio.play('wave'); this.audio.mode = 'boss'; }
@@ -117,21 +127,26 @@ export class Quest extends Game {
   /** A bear hugged free without a fight. */
   softly(e, kind) { if (e.counted) return; const P = this.player; this.stats.freed++; this.stats.hugs++; this.sv.hugs++; this.audio.play('free'); P.gain(7); P.thread = Math.min(100, P.thread + 20); q1.copy(e.pos).lift(.7); this.fx.hearts(q1, 4); this.fx.star(q1, .9, [1.6, .8, .8], .3); if (this.wears('warm')) { P.heal(9); this.fx.heal(P.pos, 8); } this.freshFreed = 9; this.input.rumble(.4, 120); this.count(e, true); if (!this.sv.flags.hug) { this.sv.flags.hug = 1; this.hud.tip('Hugged free. Nobody else noticed.', 3); } }
   count(e, soft) {
-    if (e.counted) return; e.counted = true; const v = this.sv, s = e.sq, T = this.trial && !this.trial.done && (s?.trial || e.bossId || e.minion); if (!T) v.freed++; const id = s ? s.id + e.idx : null; let n = id && v.paid[id] ? 0 : (WORTH[e.type] || 1) + (soft && Math.random() < .5 ? 1 : 0); if (this.wears('lucky') && v.freed % 2 && n) n++; if (id && e.idx !== undefined) v.paid[id] = 1; if (n && !e.boss && !e.minion) this.earn(n);
+    if (e.counted) return; e.counted = true; const v = this.sv, s = e.sq, T = this.trial && !this.trial.done && (s?.trial || e.bossId || e.minion); if (!T) v.freed++; const id = e.pid || (s && e.idx !== undefined ? s.id + e.idx : null); let n = id && v.paid[id] ? 0 : (WORTH[e.type] || 1) + (soft && Math.random() < .5 ? 1 : 0); if (this.wears('lucky') && v.freed % 2 && n) n++; if (id) v.paid[id] = 1; if (n && !e.boss && !e.minion) this.earn(n);
     if (e.bossId && T) { this.bossId = null; this.audio.mode = 'calm'; for (const f of [...this.foes]) if (f !== e && !f.dead && f.minion) f.free(rand(6)); return this.tried(); }
-    if (e.bossId) { const b = BOSSES[e.bossId]; v.done[e.bossId] = 1; this.bossId = null; for (const f of [...this.foes]) if (f !== e && !f.dead && f.minion) f.free(rand(6)); this.after_(2.4, () => { this.gain(b.gain); this.sv.flags[e.bossId] = 1; if (e.bossId === 'red') return this.finale(e); this.hud.say('Comforted', b.name, { wringer: 'The teal spool is yours.', snow: 'The white spool is yours.' }[e.bossId], 3.4); this.player.heal(60); this.audio.mode = 'calm'; this.save(); }); return; }
+    if (e.bossId) {
+      const id = e.bossId, b = BOSSES[id], N = this.give(b.gain); v.done[id] = 1; v.flags[id] = 1; this.bossId = null; P_(this).inv = Math.max(P_(this).inv, id === 'red' ? 9 : 3); for (const o of this.orbs) if (o.foe) o.o.removeFromParent(); this.orbs = this.orbs.filter(o => !o.foe); this.shocks = []; for (const f of [...this.foes]) if (f !== e && !f.dead && f.minion) f.free(rand(6)); this.save();
+      this.after_(2.4, () => { if (id === 'red') return this.finale(e); this.hud.say('Comforted', b.name, { wringer: 'The teal spool is yours.', snow: 'The white spool is yours.' }[id], 3.4); this.present(N); this.player.heal(60); this.audio.mode = 'calm'; this.save(); }); return;
+    }
     if (!s) return; if (e.idx !== undefined) s.left.delete(e.idx); const i = s.foes.indexOf(e); if (i >= 0) s.foes.splice(i, 1); if (s.left.size || s.foes.some(f => !f.dead)) return;
-    if (s.c.next && !s.wave) { s.wave = 1; const p = this.player.pos; this.after_(1.6, () => { if (this.state !== 'play') return; this.hud.say('', 'They heard', 'More are coming over the wall.', 2.4); this.audio.play('wave'); s.c.next.forEach((t, k) => { const a = k * 2.1 + 1; this.drop(t, V(clamp(p.x + Math.sin(a) * 4.5, 58, 86), .6, clamp(p.z + Math.cos(a) * 4.5, -34, -15)), s); }); }); return; }
-    this.squads.splice(this.squads.indexOf(s), 1); if (s.trial) return this.tried(); v.done[s.id] = 1; if (s.camp) this.after_(1.3, () => this.taken(s.id)); else this.save();
+    if (s.c.next && !s.wave) { s.wave = 1; this.after_(1.6, () => { if (this.state !== 'play' || !s.up) return; this.hud.say('', 'They heard', 'More are coming over the wall.', 2.4); this.audio.play('wave'); this.reinforce(s); }); return; }
+    const at = this.squads.indexOf(s); if (at < 0) return; this.squads.splice(at, 1); if (s.trial) return this.tried(); v.done[s.id] = 1; if (!s.camp) return this.save();
+    const first = !v.flags.camp, N = this.give({ ...s.c.gain, ...(Object.keys(CAMPS).filter(k => v.done[k]).length === 2 ? { stance: 'thimble' } : {}) }); v.flags.camp = 1; v.rest = s.id; this.goal = null; this.save(); this.after_(1.3, () => this.taken(s.id, N, first));
   }
   /** A camp comes back. */
-  taken(id) {
-    const c = CAMPS[id], r = this.rests[id], v = this.sv, first = !v.flags.camp; v.flags.camp = 1; v.rest = id; this.goal = null; if (r) { r.show(true); this.fx.ring(r.p, { r: 3, life: .9, c: [.6, 1.4, 2.6] }); q1.copy(r.p).lift(1); this.fx.fluff(q1, UP, 26); } const n = Object.keys(CAMPS).filter(k => v.done[k]).length, g = { ...c.gain }; if (n === 2) g.stance = 'thimble'; this.hud.say(`Camp ${n} of 6`, c.name, 'Quiet again.', 3.2); this.audio.play('win'); this.player.heal(45); this.sheathe = true; for (const e of this.pals) if (e.friend) e.cheerT = 3; this.blue(c); this.after_(3.4, () => { this.gain(g); this.save(); if (first) this.after_(12, () => this.hud.tip(`Sewing kit ${this.hud.key('use')} spend buttons, change patches, travel`, 6)); }); this.save();
+  taken(id, N, first) {
+    const c = CAMPS[id], r = this.rests[id], v = this.sv, n = Object.keys(CAMPS).filter(k => v.done[k]).length; if (r) { r.show(true); this.fx.ring(r.p, { r: 3, life: .9, c: [.6, 1.4, 2.6] }); q1.copy(r.p).lift(1); this.fx.fluff(q1, UP, 26); }
+    this.hud.say(`Camp ${n} of 6`, c.name, 'Quiet again.', 3.2); this.audio.play('win'); this.player.heal(45); this.sheathe = true; for (const e of this.pals) if (e.friend) e.cheerT = 3; this.blue(c); this.after_(3.4, () => { this.present(N); if (first) this.after_(12, () => this.hud.tip(`Sewing kit ${this.hud.key('use')} spend buttons, change patches, travel`, 6)); });
   }
   /** Turns the hangings of a camp back to blue. */
   blue(c) { for (const k in this.open.r) for (const K of this.open.r[k].kit) if (K.name === 'banner') for (const e of K.L) if (Math.hypot(e.s.center.x - c.at[0], e.s.center.z - c.at[2]) < c.r + 9) e.t = [.16, 3.4, 7.5]; }
   finale(e) {
-    const v = this.sv; v.flags.end = 1; v.rest = 'home'; this.save(); this.audio.mode = 'win'; this.player.sheath(true); this.duo = e; this.fin = 0; this.finK = 0; this.world.mood(5); document.body.classList.add('cine');
+    this.audio.mode = 'win'; this.player.sheath(true); this.duo = e; this.fin = 0; this.finK = 0; this.world.mood(5); document.body.classList.add('cine');
     this.say2('red', [['Big Red', 'It was only a scarf. She was knitting me a scarf.'], ['Big Red', 'The jar tipped. And then nobody would sit next to me.'], ['Bluebeary', '...'], ['Big Red', 'Is there room at yours?']], () => { this.fin = .001; });
   }
   /** The last hug: he stays sitting, Bluebeary walks over, nobody says anything. */
@@ -139,7 +154,7 @@ export class Quest extends Game {
     const e = this.duo, P = this.player; if (!e) return; if (e.st === 'sit') { e.t = 0; e.yaw += angDiff(e.yaw, yawTo(e.pos, P.pos)) * (1 - Math.exp(-3 * dt)); } P.inv = 9; if (P.st !== 'win' && !P.fell) { P.set('win', undefined); P.anim.play(null, { fade: .25 }); }
     const d = dist(P.pos, e.pos) || 1, t = this.fin, want = t ? .86 : Math.max(1.5, Math.min(d, 2.1)), k = Math.min(Math.abs(d - want), dt * (t ? .9 : 1.6)) * Math.sign(d - want) / d; P.pos.x += (e.pos.x - P.pos.x) * k; P.pos.z += (e.pos.z - P.pos.z) * k; P.yaw += angDiff(P.yaw, yawTo(P.pos, e.pos)) * (1 - Math.exp(-6 * dt)); P.vel.set(0, 0, 0);
     if (!t) return; this.fin += dt; if (t > .55 && !this.finK) { this.finK = 1; P.anim.play('hugS', { fade: .3, speed: .42 }); this.audio.play('hug'); e.bear.setFace('calm'); } if (this.finK && t > 1.2 && t < 4 && Math.random() < dt * 5) { q1.copy(P.pos).lerp(e.pos, .5).lift(1.15); this.fx.hearts(q1, 1); }
-    if (t > 4.9 && this.finK === 1) { this.finK = 2; P.anim.play('win', { fade: .3 }); this.audio.play('win'); this.state = 'won'; this.endT = 4.2; for (const f of this.pals) f.cheerT = 9; }
+    if (t > 4.9 && this.finK === 1) { this.finK = 2; this.sv.flags.end = 1; this.sv.rest = 'home'; this.save(); P.anim.play('win', { fade: .3 }); this.audio.play('win'); this.state = 'won'; this.endT = 4.2; for (const f of this.pals) f.cheerT = 9; }
   }
   win() { if (!this.story) super.win(); }
   lose() { if (!this.story) return super.lose(); const P = this.player; if (this.has('wind') && !this.winded) { this.winded = true; P.dead = false; P.hp = Math.round(P.max * .35); P.inv = 2.4; this.after_(.05, () => { P.set('knock', 'knock', { fade: .1 }); P.inv = 2.2; P.bear.setFace('hero'); this.fx.heal(P.pos, 20); this.hud.tip('Second wind', 2.4); }); return; } super.lose(); this.talk = null; this.hud.talk(null); }
@@ -223,7 +238,7 @@ export class Quest extends Game {
     if (id === 'pip') { if (v.flags.pip) return say(['Two eyes! I can see how tall you are now. Not very.']); if (v.got.eye) return say(['Is that... it is! It is my eye!', 'Hold still. No, me. I will hold still.', 'Here. I sewed this for whoever found it.'], () => { v.flags.pip = 1; e.mood = 'sit'; e.cheerT = 4; this.earn(8); this.patch('warm'); this.save(); }); return say(['Hello? Who is that? I only have the one eye and it is the worse one.', 'My good button popped off by the pond, in the garden. It went plip.', 'If you are going that way. Only if.']); }
     if (id === 'dot') { if (v.flags.dot) return say(['Can I hold your sword? Can I hold your OTHER sword?']); return say(['I hid up here when the water went red.', 'Are you going home? Can I walk behind you? I will be so quiet.'], () => { e.follow = true; e.mood = null; this.hud.tip('Dot is following you. Take her back to the workshop', 5); }); }
   }
-  wind() { const v = this.sv, n = ['key1', 'key2', 'key3'].filter(k => v.got[k]).length; if (v.flags.box) { this.lullaby(); return; } if (n < 3) { this.hud.tip(n ? `It wants three little keys. You have ${n}` : 'Three tiny keyholes, and no keys', 3.4); return; } v.flags.box = 1; this.lullaby(); this.after_(3, () => { this.earn(10); this.patch('night'); this.save(); }); }
+  wind() { const v = this.sv, n = ['key1', 'key2', 'key3'].filter(k => v.got[k]).length; if (v.flags.box) { this.lullaby(); return; } if (n < 3) { this.hud.tip(n ? `It wants three little keys. You have ${n}` : 'Three tiny keyholes, and no keys', 3.4); return; } v.flags.box = 1; this.lullaby(); this.earn(10); this.patch('night'); this.save(); }
   lullaby() { this.audio.play('win'); for (let i = 0; i < 6; i++) this.after_(i * .5, () => { q1.set(HOME.box[0], .9, HOME.box[2]); this.fx.hearts(q1, 2); }); for (const e of this.foes) if (e.calm && !e.dead && e.st !== 'box' && dist(e.pos, this.player.pos) < 30) this.pelted(e, q1.copy(e.pos).lift(.3), true); }
   // ------------------------------------------------------------------ where to next
   objective() {
@@ -243,9 +258,9 @@ export class Quest extends Game {
     if (!this.story) return super.after(dt); const P = this.player, I = this.input; this.peaceT += dt; this.freshFreed = Math.max(0, this.freshFreed - dt); const hot = this.foes.some(e => !e.dead && !e.calm && (e.boss || dist(e.pos, P.pos) < 18)); if (hot) this.peaceT = Math.min(this.peaceT, 1);
     if (!hot) { this.quietT += dt; if (this.quietT > 1.6 && !P.sh) { if (P.arm === 'katana') this.sheathe = true; else if (P.st === 'free' && this.quietT > 2.6) { P.sheath(true); P.anim.play('stowW', { fade: .1 }); } } } else { this.quietT = 0; if (P.sh && P.arm !== 'katana' && P.st === 'free' && this.foes.some(e => !e.dead && !e.calm && dist(e.pos, P.pos) < 5)) { P.sheath(false); P.anim.play('pullW', { fade: .08 }); } }
     const full = this.has('picnic'); if (this.peaceT > 5 && P.hp > 0 && P.hp < P.max * (full ? 1 : .6)) P.hp = Math.min(P.max * (full ? 1 : .6), P.hp + dt * (full ? 6 : 3)); if (this.audio.mode !== 'win' || this.state === 'play') this.audio.mode = this.bossId && this.bossE && !this.bossE.dead ? 'boss' : hot ? 'fight' : 'calm';
-    if (this.tapT !== undefined) { const d = this.time - this.tapT; if (I.down.stance && d > .17) { this.tapT = undefined; P.startAim(); } else if (!I.down.stance) { this.tapT = undefined; P.setStance('stance'); } } if (P.st === 'aim' && this.wears('steady')) this.slow(.55, .1); if (P.st === 'aim' && I.device === 'touch' && !I.down.sling && P.draw > .55 && P.t > .3) this.fire(false);
+    if (this.tapT !== undefined) { const d = this.time - this.tapT; if (I.down.stance && d > .17) { this.tapT = undefined; P.startAim(); } else if (!I.down.stance) { this.tapT = undefined; P.setStance('stance'); } } if (P.st === 'aim' && this.wears('steady')) this.slow(.55, .1);
     for (const z of [...this.prizes]) if (z.update(dt, this)) this.prizes.splice(this.prizes.indexOf(z), 1); if (this.mbox) this.mbox.visible = dist(P.pos, this.mbox.position) < 45; for (const k in this.rests) { const r = this.rests[k]; if (r.on) r.o.visible = dist(r.p, P.pos) < 50; r.f.visible = r.o.visible && r.on && k !== 'home'; }
-    const D = this.friends.dot; if (D?.follow && P.pos.z < 5.5 && Math.abs(P.pos.x) < 7 && dist(D.pos, P.pos) < 5) { D.follow = false; D.mood = 'sit'; D.home.set(D.pos.x, 0, D.pos.z); this.sv.flags.dot = 1; this.say2('dot', [['Dot', 'We did it! I was so quiet!'], ['Dot', 'I found these in the drain. You can have them.']], () => { this.earn(10); D.cheerT = 4; this.save(); }); }
+    const D = this.friends.dot; if (D?.follow && P.pos.z < 5.5 && Math.abs(P.pos.x) < 7 && dist(D.pos, P.pos) < 5) { D.follow = false; D.mood = 'sit'; D.home.set(D.pos.x, 0, D.pos.z); this.sv.flags.dot = 1; this.earn(10); this.save(); this.say2('dot', [['Dot', 'We did it! I was so quiet!'], ['Dot', 'I found these in the drain. You can have them.']], () => { D.cheerT = 4; }); }
     if (this.talk) { this.talk.t += dt; if (this.talk.t > this.talk.T || (hot && this.talk.id !== 'red')) hot && this.talk.id !== 'red' ? (this.talk = null, this.hud.talk(null)) : this.nextLine(); } this.wisp(dt);
   }
   late(dt) {

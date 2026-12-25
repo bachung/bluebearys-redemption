@@ -96,7 +96,7 @@ export class Actor {
     const w = this.wet = F.wet(p.x, p.z, p.y); if (w > 0) { const sp = Math.hypot(this.vel.x, this.vel.z); this.wk = (this.wk || 0) + dt * (1 + sp * 2.2); if (this.wk > 1) { this.wk = 0; this.g.open.ripple(p.x, p.z, .35 + sp * .22); } }
     const e = .35, h = (x, z) => { const q = F.ground(x, z, this.gy + STEP * .6); return Math.abs(q - this.gy) > .4 ? this.gy : q; }; this.sx = F.hills.length && F.hill(p.x, p.z) > -99 ? (h(p.x + e, p.z) - h(p.x - e, p.z)) / (2 * e) : 0; this.sz = this.sx || F.hills.length ? (h(p.x, p.z + e) - h(p.x, p.z - e)) / (2 * e) : 0;
   }
-  dispose() { this.bear.dispose(); this.trail?.o.removeFromParent(); this.cloth?.forEach(c => c.dispose()); }
+  dispose() { this.bear.dispose(); if (this.trail) { this.trail.o.removeFromParent(); this.trail.g.dispose(); this.trail.mat.dispose(); } this.cloth?.forEach(c => c.dispose()); }
 }
 // =============================================================== Bluebeary
 export class Player extends Actor {
@@ -395,7 +395,7 @@ export class Game {
     for (const f of this.foes) if (f !== e && !f.dead) { const a = yawTo(p, e.pos) + side * rand(.75, 1.25), r = rand(4.4, 5.6); f.pos.set(p.x + Math.sin(a) * r, 0, p.z + Math.cos(a) * r); this.reach(p, f.pos, f.r); }
     this.sf = { e, side, ph: 'drop', t: 0, lock: this.lockT }; this.lockT = null;
   }
-  endDuel() { const s = this.sf; if (!s) return; this.sf = null; this.hud.duel(null); const P = this.player; if (P.st === 'duel') { P.set('free'); P.anim.play(null, { fade: .15 }); } if (s.e.st === 'duel') { s.e.set('stalk', undefined); s.e.cool = .5; } this.lockT = s.lock && !s.lock.dead ? s.lock : null; P.buf = null; const n = this.nearest(); this.cam.yaw = n ? yawTo(P.pos, n.pos) : P.yaw; this.cam.pitch = .26; if (s.ph === 'cut') this.cam.snap(); }
+  endDuel() { const s = this.sf; if (!s) return; this.sf = null; this.hud.duel(null); const P = this.player; if (P.st === 'duel') { P.set('free'); P.anim.play(null, { fade: .15 }); } if (s.e.st === 'duel' || s.e.st === 'approach') { s.e.set('stalk', undefined); s.e.cool = .5; } this.lockT = s.lock && !s.lock.dead ? s.lock : null; P.buf = null; const n = this.nearest(); this.cam.yaw = n ? yawTo(P.pos, n.pos) : P.yaw; this.cam.pitch = .26; if (s.ph === 'cut') this.cam.snap(); }
   duel(dt) {
     const s = this.sf, P = this.player, e = s.e, I = this.input; s.t += dt; if (P.dead || (e.dead && s.ph !== 'cut')) return this.endDuel(); const T = this.D.duel;
     if (P.st !== 'duel' && s.ph !== 'cut' && s.ph !== 'drop') return this.endDuel();

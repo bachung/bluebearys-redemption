@@ -4,9 +4,15 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 ![Title screen](docs/title.jpg)
 
-## How to play
+## Two ways to play
 
-Five waves, ending with Big Red. Choose Normal or Lethal on the title screen.
+**The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and three small favours, in one connected world. Freed bears move back into the workshop.
+
+**The Arena.** The original game: five waves in the workshop, ending with Big Red.
+
+Choose Normal or Lethal on the title screen for either one.
+
+## Fighting
 
 - **Blue star:** parry only.
 - **Red cross:** dodge only.
@@ -14,11 +20,27 @@ Five waves, ending with Big Red. Choose Normal or Lethal on the title screen.
 - **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights.
 - **Standoffs:** hold light attack, and let go when the bear lunges.
 
-| Stance | Best against | Feel |
+| Stance or weapon | Best against | Feel |
 | --- | --- | --- |
-| Needle | Brawlers | Fast and straight, with the easiest perfect parry |
-| Ribbon | Throwers | Wide cuts on quicker feet |
-| Thimble | Mallet bears | Slow and crushing, and blocking costs half |
+| Needle | Brawlers, swordsbears | Fast and straight, with the easiest perfect parry |
+| Ribbon | Throwers, small quick bears | Wide cuts on quicker feet |
+| Thimble | Mallets and shields | Slow and crushing, and blocking costs half |
+| Twin needles | Anyone alone | Very quick, short reach |
+| Giant scissors | Big bears | Slow, wide and heavy |
+| Button slingshot | Lures and hats | Leads bears away, and dazes them with a hit to the head |
+
+## Sneaking
+
+Every red bear is a friend who can be freed with a hug, if you reach them unseen.
+
+- Crouch to be quiet. Tall grass and heaps of yarn hide you.
+- An eye over a bear fills as they notice you. Break line of sight before it does.
+- Drop from a ledge onto the bear below, or shoot a button at a wall to draw one away.
+- Buttons from freed bears buy skills at any sewing kit. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
+- Patches are hidden around the house. You can wear two.
+- After a camp is free, take it on again from a sewing kit for its ribbons.
+
+Golden thread drifts by to show the way when nothing is happening.
 
 ## Controls
 
@@ -29,11 +51,15 @@ Five waves, ending with Big Red. Choose Normal or Lethal on the title screen.
 | Heavy attack (hold to charge) | Right click or K | Y |
 | Dodge (twice to roll) | Space | B or A |
 | Parry (hold to guard) | F | LB / L1 |
-| Change stance | R, wheel, or 1 2 3 | LT / L2, or the d-pad |
+| Change stance | R, wheel, or 1 2 3 | LT / L2 (tap), or the d-pad |
 | Lock on | Tab | Right stick click |
 | Switch target | Flick the mouse, or T | Flick right stick, or View |
 | Comfort Crush | Q | RT / R2 |
 | Seam Rip | E | RB / R1 |
+| Hug, talk, use (story) | E | A |
+| Sneak (story) | C or Ctrl | Left stick click |
+| Aim the slingshot, light attack to shoot (story) | Hold G | Hold LT / L2 |
+| Change weapon (story) | B, or 4 5 | D-pad down |
 | Pause | Esc | Menu |
 
 Touch works too. Buttons can be changed from the pause menu.
