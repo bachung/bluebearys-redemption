@@ -112,10 +112,16 @@ body:has(#gfx:not([hidden])) :is(#hud,#pad,#marks,#tip,#ctr,#title){opacity:0;vi
 #sew .row{margin:14px 0 0;justify-content:flex-end;display:flex}#sew button:focus-visible{outline-offset:1px}
 body:has(#sew:not([hidden])) :is(#hud,#pad,#marks,#tip,#ctr,#ask,#talk,#banner,#card){opacity:0;visibility:hidden}
 body.done :is(#ask,#talk),body:has(#menu:not([hidden])) :is(#ask,#talk),body:has(#gfx:not([hidden])) :is(#ask,#talk){opacity:0}
-#pad :is(.b10,.b11,.b12,.b13){display:none;width:50px;height:50px;color:var(--cream)}.story #pad :is(.b10,.b11,.b12,.b13){display:grid}#pad .b10{right:calc(174px + var(--sr));bottom:calc(98px + var(--sb));width:58px;height:58px}#pad .b11{right:calc(186px + var(--sr));bottom:calc(30px + var(--sb))}#pad .b12{right:calc(166px + var(--sr));bottom:calc(170px + var(--sb))}#pad .b13{right:calc(246px + var(--sr));bottom:calc(30px + var(--sb))}
+#pad :is(.b10,.b11,.b12,.b13){display:none;width:50px;height:50px;color:var(--cream)}.story #pad :is(.b10,.b11,.b12,.b13){display:grid}#pad .b10{right:calc(232px + var(--sr));bottom:calc(94px + var(--sb));width:58px;height:58px}#pad .b11{right:calc(246px + var(--sr));bottom:calc(30px + var(--sb))}#pad .b12{right:calc(162px + var(--sr));bottom:calc(152px + var(--sb))}#pad .b13{right:calc(92px + var(--sr));bottom:calc(232px + var(--sb));width:46px;height:46px}
 @media(max-width:860px){#sewBody.skl,#sewBody.pat,#sewBody.trv{grid-template-columns:1fr}#sew>div{padding:14px}}
 @media(max-width:760px),(max-height:480px){#goal{font-size:16px;top:calc(56px + var(--st));max-width:40vw}#goal em{font-size:14px}#purse{top:calc(96px + var(--st))}#talk p{font-size:18px}#talk{bottom:calc(4% + var(--sb))}#arms{display:none}}
 @media(prefers-reduced-motion:reduce){#spot.on,#purse b.pop{animation:none}}
 body:has(#card.on[data-s=gift]) #goal{opacity:0}body:has(#talk.on) #stance{opacity:.2}
 .cine :is(#hud,#marks,#tip,#ask,#pad){opacity:0!important;transition:opacity .8s}
 #sewBody .wide{grid-column:1/-1;margin-top:14px}
+body:has(#card.on[data-s=gift]) #ask{opacity:0!important}body:has(#boss.on) #goal{opacity:0}
+/* talking on a phone: only the button that turns the page, clear of the words */
+body:has(#talk.on) #pad button:not(.b10){opacity:0;pointer-events:none}body:has(#talk.on) #pad .b10{right:calc(18px + var(--sr));bottom:calc(max(33%,150px) + var(--sb))}
+@media(max-width:600px){.touch #goal{top:calc(170px + var(--st));right:auto;left:calc(16px + var(--sl));max-width:calc(100vw - 32px);text-align:left}.touch #goal i{order:0}.touch #purse{top:calc(68px + var(--st))}body:has(#boss.on) #purse{opacity:0}}
+@media(max-height:480px){body:has(#boss.on) #purse{opacity:0}#pad .b13{right:calc(222px + var(--sr))!important;bottom:calc(160px + var(--sb))!important}}
+.touch kbd svg{width:17px!important;height:17px!important;fill:currentColor}.touch kbd{vertical-align:-6px}

@@ -209,7 +209,7 @@ def shop():
     T.of(CLOTH)   # rugs
     for x,z,rr,c in((18,37.5,6.4,CRIM*.55),(-3,24,3.2,TEAL*.8)):
         T.lathe([(rr,.0),(rr,.05),(rr*.92,.055)],GOLD*.8,r.P(x,z),44);T.lathe([(rr*.92,.055),(rr*.62,.056)],c,r.P(x,z),44);T.lathe([(rr*.62,.056),(rr*.56,.056)],CREAM*.8,r.P(x,z),44);T.lathe([(rr*.56,.056),(0,.057)],c*.8,r.P(x,z),44)
-    for x,z,h in((-20,20,9.4),(-3,18,9.8),(-3,33,9.2),(10,24,9.6),(19,38,8.6),(24,20,9.6),(-20,38,4.6),(-24,50,11.2),(-3,46,9.4),(14,50.5,9.4),(-26,31,8.6)):r.put('lantern',x,z,h)
+    for x,z,h in((-20,20,9.4),(-3,18,9.8),(-3,33,9.2),(10,24,9.6),(19,38,8.6),(24,20,9.6),(-20,38,4.6),(-24,50,11.2),(-3,46,9.4),(14,50.5,9.4),(-26,31,8.6),(25.6,49.6,6.6)):r.put('lantern',x,z,h)
     for n,x,z,h,a,s,c,rx in(('kite',-19,27,11.4,.5,1.2,CRIM,.5),('kite',12,20,11.6,-.6,1.1,GOLD,.5),('kite',22,28,11.2,.3,1.3,SKY,.6),('plane',-3,26,11.2,.8,1.2,CRIM,.1),('plane',9.5,34,11.5,-2.2,1.2,BLUE,.12),('kite',-2,40,11.8,2.6,1.2,GREEN,.5)):r.put(n,x,z,h,a,s,c,False,rx)
     for z,x,sx in((21,-18,22),(21,10,30),(40,-20,18),(42,14,26)):r.areas.append(dict(p=(x,z,13.2),d=(0,-1,.01),size=(sx,14),e=330,col=(1,.68,.44)))
     r.mark('camp',18,38,0,id='till',name='The Till',r=9.5);r.mark('camp',-23.2,49,7,id='loft',name='The High Shelf',r=7.5)
@@ -377,7 +377,7 @@ def garden():
     for x,z,a in((60.6,46.6,.3),(48.6,45.4,-.2),(57.6,58.6,.4)):r.put('crate',x,z,None,a,1.15)
     r.put('basket',58.6,46.2,None);r.put('basket',45.8,54,None);r.put('brazier',50,48.4,None);r.put('brazier',58.2,55,None)
     for x in(49,59):r.put('banner',x,45.7,7.7,pi)
-    r.put('lantern',54,52,6.6)
+    r.put('lantern',54,52,6.6);r.put('lantern',48.8,48.6,6.3,sc_=.8);r.put('lantern',59.6,49.6,6.2,sc_=.8);r.put('gardenlamp',49.2,42.8,None,0,.85);r.put('gardenlamp',58.6,42.6,None,0,.85)
     for x,z,s,c in((48,48,1,CLAY),(57,55.6,1.1,CLAY*.8),(61.6,51.4,1,CLAY)):r.put('flowerpot',x,z,9.05,0,s,c,False);r.put(('daisy','tulip','bell')[int(x)%3],x,z,9.05+2*s,0,1.5,[ONE,CRIM,PURP][int(x)%3],False)
     # watering can
     with T.push(r.P(68.6,58.4,gh2(68.6,58.4)-.05,-.7)):
@@ -393,11 +393,30 @@ def garden():
     # hand fork and trowel stuck in the ground
     for x,z,a,t in((44.5,16,.5,.16),(87.5,29,2.2,-.18)):
         h=gh2(x,z)
-        with T.push(r.P(x,z,h,a)@rot('x',t)):T.of(WOOD).lathe([(.28,4.2),(.36,4.6),(.30,6.0),(.38,7.2),(.2,7.5),(0,7.5)],CRIM*.8,None,16);T.of(METAL).tube([(0,0,1.8),(0,0,4.3)],.16,W(.4),8);T.prism([(-.9,0),(-.2,-1.6),(.2,-1.6),(.9,0),(.85,2.0),(-.85,2.0)],.10,W(.42),mv(0,.05,0)@rot('x',pi/2),bev=.03)
+        with T.push(r.P(x,z,h,a)@rot('x',t)):
+            T.of(WOOD).lathe([(.26,4.3),(.36,4.6),(.30,5.6),(.38,7.0),(.34,7.4),(.12,7.6),(0,7.6)],CRIM*.8,None,18);T.of(METAL).lathe([(.30,4.1),(.33,4.15),(.33,4.7),(.29,4.75)],GOLD*.6,None,18);T.torus((0,0,7.55),.16,.035,GOLD*.6) if hasattr(T,'torus') else None
+            T.tube(curve([(0,.02,1.9),(0,.30,2.7),(0,.10,3.5),(0,0,4.3)],12),.13,W(.34),10)
+            if x<60:   # a scooped blade, worn bright along its edge and rusty in the middle
+                wd=lambda v:.98*(1-max(0,(.62-v)/.62)**2.2)*(1-max(0,(v-.82)/.18)**2*.75)
+                for sd,o in((1,0),(-1,.06)):
+                    for lo,hi,co in((0,.80,None),(.80,1,W(.72))):
+                        for m in(-1,1):
+                            def f(p,v,m=m,lo=lo,hi=hi,sd=sd,o=o):e=(lo+(hi-lo)*(p if sd*m>0 else 1-p))*m;X=e*wd(v);return (X,-.34*(1-e*e)*wd(v)+.30+o-.16*v,-1.6+4.0*v),(X*.8,v*3)
+                            T.grid(f,5,14,co if co is not None else srgb('#7d6a5c')*.8)
+            else:
+                for m in(-1,0,1):T.tube(curve([(0,.02,2.0),(m*.62,.05,1.75),(m*.72,.16,.6),(m*.66,-.05,-1.0)],12),np.linspace(.12,.075,12),W(.44),8)
         r.ccyl(x,z,.55,h-1,h+7)
     # sundial hill
     X,Z,_=DIAL;H0=gh2(X,Z);T.of(STONE).lathe([(0,.0),(8.2,0),(8.25,.1),(8.1,.2),(7.7,.22),(7.6,.16),(6.2,.16),(6.1,.22),(5.7,.22),(5.6,.16),(0,.16)][::1],srgb('#a5a69f'),r.P(X,Z,H0-.02),60);r.ccyl(X,Z,8.2,H0-1,H0+.14)
-    for i in range(12):a=i*pi/6;T.of(STONE).box((6.9,0,.17),(1.0 if i%3==0 else .6,.22,.05),srgb('#6c6f70'),r.P(X,Z,H0)@rot('z',a),bev=.01)
+    T.of(STONE).grid(lambda a,b:((5.6*(1-.999*b)*cos(a*2*pi),5.6*(1-.999*b)*sin(a*2*pi),.172),(5.6*(1-b)*cos(a*2*pi),5.6*(1-b)*sin(a*2*pi))),48,5,srgb('#b3b2a6'),r.P(X,Z,H0-.0),us=.22)
+    for i in range(16):a=i*pi/8;L=(5.0,3.2)[i%2];w_=(.52,.30)[i%2];C_=(srgb('#7d8790'),srgb('#96958a'))[i%2];T.prism([(.9,-w_*.5),(L,0),(.9,w_*.5)],.012,C_,r.P(X,Z,H0)@mv(0,0,.178)@rot('z',a),bev=.002)
+    NUM=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];GW={'I':.16,'V':.42,'X':.42}
+    for i,n in enumerate(NUM):   # hours cut into the ring
+        tw=sum(GW[c] for c in n)+.08*(len(n)-1);x_=-tw/2;M_=r.P(X,Z,H0)@rot('z',-i*pi/6)@mv(0,6.9,.17)
+        for c in n:
+            xc=x_+GW[c]/2;x_+=GW[c]+.08
+            for sx_,an in {'I':[(0,0)],'V':[(-.09,.22),(.09,-.22)],'X':[(0,.42),(0,-.42)]}[c]:T.of(STONE).box((0,0,0),(.09,.86,.03),srgb('#4c4f52'),M_@mv(xc+sx_,0,0)@rot('z',an),bev=.004)
+    for i in range(0):a=i*pi/6;T.of(STONE).box((6.9,0,.17),(1.0 if i%3==0 else .6,.22,.05),srgb('#6c6f70'),r.P(X,Z,H0)@rot('z',a),bev=.01)
     T.of(METAL).prism([(0,0),(2.6,0),(0,3.4)],.14,GOLD*.55,r.P(X,Z+1.0+2.2,H0+.1,pi/2)@mv(0,.07,0)@rot('x',pi/2),bev=.03);r.cbox(X,Z+3.0,.10,.5,H0,H0+2.)
     for i in range(8):a=i*pi/4+.39;r.put('gardenlamp' if i%2==0 else 'lavender',X+9.6*cos(a),Z+9.6*sin(a),None,0,.8 if i%2==0 else 1.3,PURP*1.2)
     # toadstool ring
@@ -417,10 +436,21 @@ def garden():
             r.put(n,X,Z,None,k.uniform(0,6.28),k.uniform(*sc_),tint[k.integers(len(tint))],False)
     drift('daisy',50,20,3.4,9,[ONE]);drift('daisy',84,22,3.6,10,[ONE]);drift('tulip',60,20,3,10,[CRIM*1.1,GOLD,PINK]);drift('tulip',82,32,3.2,11,[CRIM*1.1,ORNG,PINK]);drift('bell',44,33,3.2,14,[PURP*1.3,BLUE*1.3]);drift('bell',101,8,3.4,13,[BLUE*1.4,PURP*1.3]);drift('lavender',72,33,3.0,12,[PURP*1.4]);drift('lavender',104,40,3.2,12,[PURP*1.4]);drift('daisy',41,46,3,9,[ONE,PINK*1.3]);drift('tulip',74,63,2.6,8,[GOLD,CRIM]);drift('daisy',62,1,3.6,10,[ONE]);drift('bell',84,-3,3,10,[PURP*1.3]);drift('daisy',92,40,2.8,8,[ONE]);drift('tulip',42,8,3.2,10,[PURP,PINK]);drift('lavender',56,8,3,10,[PURP*1.4]);drift('bell',88,64,2.4,7,[BLUE*1.4])
     r.scatter(['hosta','fern','fern'],46,ok,clear=clr,solid=False,sc_=(.9,1.5));r.scatter(['rock','rock','boulder'],20,ok,clear=clr,sc_=(.7,1.3));r.scatter(['bush'],9,lambda x,z:pdist(x,z)>5,clear=clr,sc_=(.7,1.1),avoid=2.4);r.scatter(['toadstool'],16,ok,tint=[CRIM,ORNG,BONE*.8],clear=clr,sc_=(.35,.8));r.scatter(['twig','acorn','fallenleaf','fallenleaf'],42,lambda x,z:True,tint=[ORNG*.7,CRIM*.6,GOLD*.6],clear=[(POND[0],POND[1],10)],solid=False,sc_=(.7,1.2))
-    for x,z in((39,21.5),(39,28.5),(52,28.2),(61.5,30.6),(68.4,24.6),(69.4,8),(74.6,-1),(69.4,-7),(84,33.6),(94.2,44),(82,13.4),(58,41)):r.put('gardenlamp',x,z,None,0,.85)
+    for x,z in((39,21.5),(39,28.5),(52,28.2),(61.5,30.6),(68.4,24.6),(69.4,8),(69.2,.6),(69.4,-7),(84,33.6),(94.2,44),(82,13.4),(58,41)):r.put('gardenlamp',x,z,None,0,.85)
     for i in range(9):t=i/8;x,z=70.4+.9*sin(i*2.),12-22*t;r.put('step',x+1.4,z,gh2(x+1.4,z)-.04,i,.8)
     r.mark('camp',54,51.4,None,id='bench',name='The Potting Bench',r=9);r.mark('camp',94,14,None,id='ring',name='Toadstool Ring',r=8);r.mark('boss',97,56,None,id='snow',name='Snowdrop',r=7.8);r.mark('spot',38,24.5,None,id='gardenIn')
 # =========================================================================================== Big Red's dollhouse
+def pane(E,P,w,h,top,col,warm=1.):
+    """a lit window: bright low down where the lamp is, with a curtain drawn back on each side. P(x,y,d): d towards the viewer"""
+    def q(a,b,c,d,k):E.add([P(*a),P(*b),P(*c),P(*d)],[[0,1,2,3]],[[(0,0)]*4],A2(tuple(np.array(col)*k)))
+    n=10
+    for i in range(n):y0,y1=h*i/n,h*(i+1)/n;v=(i+.5)/n;q((-w/2,y0,0),(w/2,y0,0),(w/2,y1,0),(-w/2,y1,0),(1.75-1.25*v**.8)*np.array([1,1+.5*(1-v),1+.6*(1-v)])*warm)
+    e=lambda v:w*(.15+.27*abs((v-.30)/.70)**1.6 if v>.30 else .15+.07*((.30-v)/.30)**.8)
+    for s in(-1,1):
+        for j in range(5):
+            for i in range(n):
+                v0,v1=i/n,(i+1)/n;f=lambda v,t:s*(w/2-e(v)*t);t0,t1=j/5,(j+1)/5;k=np.array([.42,.10,.10])*(.55+.45*(j%2))*(1.15-.6*(v0+v1)/2)
+                Q=[(f(v0,t0),h*v0,.03),(f(v0,t1),h*v0,.03),(f(v1,t1),h*v1,.03),(f(v1,t0),h*v1,.03)];q(*(Q if s<0 else Q[::-1]),k)
 def fort():
     r=Region('fort',50,94,-62,-12);T=r.T;q=r.q;r.sun=dict(dir=(-.46,-.70,-.54),e=5.2,col=(.62,.78,1.));r.sky=(.085,.12,.23);r.cbox(72,-37,24,27,-2,0)
     tiles(r.G,50,94,-36,-12,2.,srgb('#8d8a80'),srgb('#77736c'),k=STONE);tiles(r.G,56,88,-62,-36,2.,srgb('#e6d3c4'),srgb('#8a2f34'))
@@ -439,13 +469,14 @@ def fort():
     for x in(67.6,76.4):
         r.box(x,-12.6,2.4,2.4,0,7.2,CRIM*.6,bev=.08);r.box(x,-12.6,2.8,2.8,7.2,7.7,CREAM*.7,bev=.06);T.of(GLOSS).lathe([(1.75,7.7),(1.7,7.8),(.05,10.8),(0,10.8)],TEAL*.6,r.P(x,-12.6),24);r.put('banner',x,-11.2,6.6,0)
     r.box(72,-12.6,7,1.0,5.6,6.6,DARK,bev=.06);r.cbox(72,-12.6,3.5,.5,5.6,6.6)
+    r.box(72,-12.35,7.2,1.5,-.12,.09,srgb('#9a958a'),bev=.05,solid=False);[r.box(72+d,-11.4+.12*sin(d*3),1.5,.9,-.12,.045,srgb('#8b877d')*q.uniform(.85,1.1),q.uniform(-.12,.12),bev=.04,solid=False) for d in(-2.7,-1.0,.7,2.4)]
     for x in(52.,92.):
         T.of(STONE).lathe([(2.3,0),(2.2,.6),(2.0,6.0),(2.4,6.6),(2.4,7.4),(2.0,7.4)],CREAM*.6,r.P(x,-34),26);T.of(GLOSS).lathe([(2.7,7.4),(2.6,7.6),(0,12.2)],CRIM*.6,r.P(x,-34),26);r.ccyl(x,-34,2.2,-1,8)
     # the dollhouse front
     PW=srgb('#d8a7a0');TR=CREAM*.85
     def front(a,b,c,d,col=PW):
         n=max(1,round((b-a)/2));T.of(WOOD).grid(lambda s,t:((a+(b-a)*s,36,c+(d-c)*t),(c+(d-c)*t,(a+(b-a)*s))),n,max(1,round((d-c)/2)),col,us=.4)
-    def hole(x,y,w,h):r.box(x,-35.86,w+.8,.4,y-.35,y,TR,solid=False,bev=.05);r.box(x,-35.86,w+.8,.4,y+h,y+h+.4,TR,solid=False,bev=.05);[r.box(x+s*(w/2+.18),-35.86,.36,.4,y,y+h,TR,solid=False,bev=.05) for s in(-1,1)];r.box(x,-35.94,.16,.2,y,y+h,TR,solid=False,bev=.03);r.box(x,-35.94,w,.2,y+h*.5,y+h*.5+.16,TR,solid=False,bev=.03);r.E.add([(x-w/2,35.99,y),(x+w/2,35.99,y),(x+w/2,35.99,y+h),(x-w/2,35.99,y+h)],[[0,1,2,3]],[[(0,0)]*4],A2((1.7,.42,.16))*.55);r.areas.append(dict(p=(x,-35.3,y+h/2),d=(0,-.4,1),size=(w,h),e=40,col=(1,.35,.16)))
+    def hole(x,y,w,h):r.box(x,-35.86,w+.8,.4,y-.35,y,TR,solid=False,bev=.05);r.box(x,-35.86,w+.8,.4,y+h,y+h+.4,TR,solid=False,bev=.05);[r.box(x+s*(w/2+.18),-35.86,.36,.4,y,y+h,TR,solid=False,bev=.05) for s in(-1,1)];r.box(x,-35.94,.16,.2,y,y+h,TR,solid=False,bev=.03);r.box(x,-35.94,w,.2,y+h*.5,y+h*.5+.16,TR,solid=False,bev=.03);pane(r.E,lambda a,b,d,x=x,y=y:(x+a,35.99-d,y+b),w,h,0,A2((1.7,.42,.16))*.55);r.areas.append(dict(p=(x,-35.3,y+h/2),d=(0,-.4,1),size=(w,h),e=40,col=(1,.35,.16)))
     front(54,69.4,0,14);front(74.6,90,0,14);front(69.4,74.6,6.2,14)
     P=[(54,14),(90,14),(72,25)];T.add([(p[0],36,p[1]) for p in P],[[0,1,2]],[[(p[1]*.4,p[0]*.4) for p in P]],PW)
     for x,y in((58.5,1.6),(64.5,1.6),(79.5,1.6),(85.5,1.6),(58.5,8),(64.5,8),(72,8.4),(79.5,8),(85.5,8)):hole(x,y,3.0,4.0)
@@ -464,7 +495,7 @@ def fort():
     for x in(64,72,80):r.box(x,-48.3,.6,23.4,12.4,13,CREAM*.8,solid=False,bev=.05)
     for z in(-42,-48.5,-55):   # tall red windows
         for sx in(56.06,87.94):
-            s=1 if sx<72 else -1;r.E.add([(sx,-(z-1.3*s)*1,4.2),(sx,-(z+1.3*s),4.2),(sx,-(z+1.3*s),10.6),(sx,-(z-1.3*s),10.6)],[[0,1,2,3]],[[(0,0)]*4],A2((1.6,.22,.10))*.6);r.box(sx+.1*s,z,.3,.16,4.2,10.6,TR,solid=False,bev=.02);r.box(sx+.1*s,z,.3,2.6,7.3,7.5,TR,solid=False,bev=.02)
+            s=1 if sx<72 else -1;pane(r.E,lambda a,b,d,sx=sx,s=s,z=z:(sx+d*s,-(z+a*s),4.2+b),2.6,6.4,0,A2((1.6,.22,.10))*.6);r.box(sx+.1*s,z,.3,.16,4.2,10.6,TR,solid=False,bev=.02);r.box(sx+.1*s,z,.3,2.6,7.3,7.5,TR,solid=False,bev=.02)
             for d in(-1.42,1.42):r.box(sx+.1*s,z+d,.4,.28,4.,10.8,TR,solid=False,bev=.03)
             for y in(4.0,10.8):r.box(sx+.12*s,z,.5,3.2,y-.15,y+.15,TR,solid=False,bev=.03)
             r.areas.append(dict(p=(sx+.5*s,z,7.4),d=(s,-.35,0),size=(2.6,6.4),e=95,col=(1,.20,.10)))

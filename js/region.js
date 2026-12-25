@@ -5,13 +5,13 @@ import { furShared } from './fur.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6;
 import { uDoor } from './world.js';
 import { furnish } from './level.js';
-export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise };
+export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) } };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
   shop: { fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, fs: .8, rim: [1.0, .62, .42] },
-  laundry: { fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, fs: .7, rim: [.45, .85, 1.0] },
-  garden: { fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .62, ps: .29, rim: [.62, .85, 1.25] },
-  fort: { fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, fs: .62, ps: .36, sk: .72, rim: [.95, .62, .72] }
+  laundry: { fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, fs: .32, rim: [.45, .85, 1.0] },
+  garden: { fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .42, ps: .29, rim: [.62, .85, 1.25] },
+  fort: { fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, fs: .42, ps: .36, sk: .72, rim: [.95, .62, .72] }
 };
 const S0 = { r: 0, g: 0, b: 0, s: 0 };
 const COMMON = /* glsl */`
@@ -29,8 +29,8 @@ function uber({ lm = false, inst = false } = {}) {
       k=k%32; if(k==6){ float h=max(0.,w.y-org.y); float t=uTime*1.1+org.x*.35+org.z*.27; w.xz+=(vec2(sin(t)+.5*sin(t*2.3+1.),cos(t*.83)*.6)*.030*h + vec2(sin(uTime*2.7+p.x*5.+p.z*4.),cos(uTime*3.1+p.y*5.))*.010*min(1.,h)); }
       vK=k; vN=n; vP=w.xyz; vVy=w.y-(uHt.w>0.?hAt(${inst ? 'org.xz' : 'w.xz'}):0.); vS=uShM*w; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `${COMMON} varying vec3 vN,vP,vT; varying vec2 vU; varying float vVy; flat varying int vK; varying vec4 vS; ${lm ? 'varying vec2 vLm; uniform sampler2D tLm,tLs;' : ''}
-    uniform sampler2D tWd,tWn,tPl,tPn,tTi,tTn,tSo,tSn; uniform float uWet;
-    void main(){
+    uniform sampler2D tWd,tWn,tPl,tPn,tTi,tTn,tSo,tSn; uniform float uWet; uniform vec4 uSee;
+    void main(){ ${inst ? 'if(vK==6&&uSee.w>0.){ vec3 a=uSee.xyz-cameraPosition, b=vP-cameraPosition; float L=length(a); a/=L; float t=dot(b,a), e=length(b-a*t); float f=max(smoothstep(1.3,.5,length(b)),smoothstep(L*.92,L*.75,t)*step(0.,t)*smoothstep(.85,.35,e))*uSee.w; if(f>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<f*.92) discard; }' : ''}
       vec3 N=normalize(vN), V=normalize(cameraPosition-vP); if(vK==6&&dot(N,V)<0.) N=-N; vec3 Ng=N; vec2 dx=dFdx(vU),dy=dFdy(vU); vec3 a=vT, nm=vec3(0.,0.,1.); float rough=.85,spec=.04,sheen=0.,ns=.8;
       if(vK==0){ a*=textureGrad(tWd,vU,dx,dy).rgb; nm=textureGrad(tWn,vU,dx,dy).xyz*2.-1.; rough=.62; spec=.05; }
       else if(vK==1){ a*=textureGrad(tPl,vU,dx,dy).rgb; nm=textureGrad(tPn,vU,dx,dy).xyz*2.-1.; rough=.9; spec=.02; }
@@ -56,11 +56,11 @@ const WATER = {
   float N1(vec3 p){ return texture(uNoise,p).b; }
   void main(){ float t=uTime; vec2 q=vP.xz; vec2 g=vec2(0.); for(int i=0;i<2;i++){ float f=i==0?.12:.31; float e=.02; vec3 p=vec3(q*f+(i==0?vec2(t*.010,-t*.013):vec2(-t*.02,t*.017)),t*.05+float(i)*.4); float a=N1(p); g+=vec2(N1(p+vec3(e,0.,0.))-a,N1(p+vec3(0.,e,0.))-a)*(i==0?1.6:.9); }
     for(int i=0;i<8;i++){ vec4 r=uRip[i]; float age=t-r.z; if(age<0.||age>1.6||r.w<=0.) continue; vec2 d=q-r.xy; float L=length(d)+1e-3; float x=L-age*1.5; g+=d/L*sin(x*18.)*exp(-x*x*26.)*(1.-age/1.6)*r.w*.55; }
-    float depth=.4; if(uPond>.5){ depth=vP.y-textureLod(tHt,((q-uHt.xy)*uHt.z+.5)/vec2(textureSize(tHt,0)),0.).r; if(depth<-.02) discard; }
+    float depth=.4, dk=1.; if(uPond>.5){ depth=vP.y-textureLod(tHt,((q-uHt.xy)*uHt.z+.5)/vec2(textureSize(tHt,0)),0.).r; if(depth<-.02) discard; dk=smoothstep(0.,.22,depth); }
     vec3 N=normalize(vec3(-g.x*1.5,1.,-g.y*1.5)), V=normalize(cameraPosition-vP); float nv=max(0.,dot(N,V)); float F=.03+.80*pow(1.-nv,4.2); vec3 R=reflect(-V,N);
     vec3 uvw=vuv(vP,vVy); vec4 A=texture(tVa,uvw); vec3 E=A.rgb*A.rgb*6.*uAmp; vec3 rf; vec3 ru=vuv(vP+R*4.,max(.3,R.y*4.)); vec4 Ar=texture(tVa,ru); rf=Ar.rgb*Ar.rgb*6.*uAmp*.35; if(uPond>.5) rf+=vec3(.05,.08,.16)*(.4+R.y);
     if(uRk>.5){ vec4 rp=uRM*vec4(vP,1.); vec2 u=rp.xy/rp.w+N.xz*.055; rf=min(textureLod(tRf,u,1.).rgb,vec3(9.)); }
-    vec3 Dv=texture(tVb,uvw).xyz*2.-1.; float hi=pow(max(0.,dot(R,normalize(Dv+vec3(0.,.01,0.)))),160.)*length(Dv); vec3 body=uCol*(E*.30+.02); float al=mix(uPond>.5?smoothstep(0.,1.1,depth)*.85+.10:.42,1.,F); vec3 c=mix(body,rf,F)+E*hi*4.; float sh=dyn(uShMx*vec4(vP,1.)); c+=uSunC*uAmp*A.a*sh*pow(max(0.,dot(R,-uSunD)),220.)*7.;
+    vec3 Dv=texture(tVb,uvw).xyz*2.-1.; float hi=pow(max(0.,dot(R,normalize(Dv+vec3(0.,.01,0.)))),160.)*length(Dv); vec3 body=uCol*(E*.30+.02); float al=mix(uPond>.5?smoothstep(0.,1.1,depth)*.85+.10:.42,1.,F); vec3 c=mix(body,rf,F)+E*hi*(uPond>.5?4.*dk:1.1); float sh=dyn(uShMx*vec4(vP,1.)); c+=uSunC*uAmp*A.a*sh*pow(max(0.,dot(R,-uSunD)),220.)*7.*dk; c=min(c,vec3(uPond>.5?2.4:1.5));
     float foam=uPond>.5?smoothstep(.10,.0,depth)*N1(vec3(q*.5,t*.1)):0.; c+=E*foam*.12; gl_FragColor=vec4(c*uShade,min(1.,al)); }`.replace('void main(){ float t', 'uniform mat4 uShMx; void main(){ float t')
 };
 const GRASS = {
@@ -73,6 +73,13 @@ const GRASS = {
   void main(){ vec3 L=texture2D(tLm,vLm).rgb; vec3 E=L*L*6.; float ms=texture2D(tLs,vLm).r; float sh=1.; vec3 q=vS.xyz/vS.w; if(uShK>.01&&q.x>.02&&q.x<.98&&q.y>.02&&q.y<.98) sh=mix(1.,texture(tSh,vec3(q.xy,q.z-.001)),uShK); vec3 V=normalize(cameraPosition-vP); float back=pow(max(0.,dot(-V,-uSunD)),3.); E+=uSunC*ms*sh*(.75+.35*vH+back*1.4*vH);
     float ao=mix(.30,1.15,pow(vH,.8)); vec3 c=vC*mix(vec3(.75,.85,.7),vec3(1.25,1.2,.95),vH)*E*uAmp*.3183*ao*1.25; gl_FragColor=vec4(c*uShade,1.); }`
 };
+const FIRE = (() => { const P = [], U = [], I = []; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, c = Math.cos(a) * .52, s = Math.sin(a) * .52, o = P.length / 3; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(c * x, y * 1.25 - .10, s * x); U.push(x, y + k * 3); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; })();
+const FLAME = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uNoise: shared.uNoise },
+  vertexShader: 'attribute vec4 aF; varying vec2 vU; varying float vK,vS; void main(){ vK=floor(uv.y/3.+.01); vU=vec2(uv.x,uv.y-vK*3.); vS=aF.x*1.7+aF.z*2.3; vec3 w=aF.xyz+position*aF.w; vec3 n=normalize(vec3(-position.z,0.,position.x)*sign(uv.x)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }',
+  fragmentShader: `precision highp sampler3D; uniform sampler3D uNoise; uniform float uTime; varying vec2 vU; varying float vK,vS;
+  void main(){ float t=uTime, y=clamp(vU.y,0.,1.); float s=vS+vK*3.7; float n=texture(uNoise,vec3(vU.x*.22+s,y*.30-t*.55,s*.31)).b, m=texture(uNoise,vec3(vU.x*.55+s*2.,y*.62-t*.95,s*.7+.3)).b; float x=vU.x+(n-.5)*1.25*y+sin(t*3.1+s)*.10*y;
+    float w=.74*pow(1.-y,.62)*smoothstep(-.12,.16,y)*(.72+.55*m); float d=1.-abs(x)/max(.02,w); float a=smoothstep(0.,.42,d)*smoothstep(1.,.60,y+(.5-m)*.5); float h=clamp(d*1.15-y*.62+.12,0.,1.);
+    vec3 c=mix(vec3(1.05,.16,.03),mix(vec3(1.9,.70,.13),vec3(2.5,1.75,.75),smoothstep(.55,1.,h)),smoothstep(.08,.6,h)); gl_FragColor=vec4(c*a*.62,1.); }` });
 const rgbTex = async (f, srgb) => { const im = new Image(); im.src = f; await im.decode(); const t = new THREE.Texture(im); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
 /** Tuft of blades: five curved strips sharing one small mesh. */
 function tuft(n = 6) { const P = [], N = [], I = []; for (let b = 0; b < n; b++) { const a = b * 2.4, r = .05 + .14 * (b / n), c = Math.cos(a), s = Math.sin(a), h = .72 + .28 * ((b * 7) % 5) / 4, w = .040, x0 = c * r, z0 = s * r, o = P.length / 3, ln = .16 + .2 * ((b * 3) % 4) / 3; for (let i = 0; i < 3; i++) { const t = i / 2, y = h * t, u = ln * t * t, W = w * (1 - t * .92); const x = x0 + c * u, z = z0 + s * u; if (i < 2) { P.push(x - s * W, y, z + c * W, x + s * W, y, z - c * W); N.push(c * .6 - s * .5, .5, s * .6 + c * .5, c * .6 + s * .5, .5, s * .6 - c * .5); } else { P.push(x, y, z); N.push(c * .6, .7, s * .6); } } I.push(o, o + 1, o + 3, o, o + 3, o + 2, o + 2, o + 3, o + 4); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; }
@@ -87,10 +94,15 @@ export class Region {
     const gl = { tLm: { value: lm.g }, tLs: { value: lm.gs } }, tl = { tLm: { value: lm.t }, tLs: { value: lm.ts } }; this.ground = mk(geo.ground, { lm: true }, gl); this.struct = mk(geo.struct, { lm: true }, tl); if (geo.emit) mk(geo.emit, {}, {}).material.side = THREE.DoubleSide;
     const im = new THREE.ShaderMaterial({ ...uber({ inst: true }), uniforms: U, side: THREE.FrontSide }); this.kit = [];
     for (const k in geo) if (k.startsWith('i:')) {
-      const base = open.kit.geo[k.slice(2)]; if (!base) continue; base.boundingSphere || base.computeBoundingSphere(); const M = geo[k].attributes.m.array, T = geo[k].attributes.tint.array, N = M.length / 12, g = new THREE.BufferGeometry(); g.index = base.index; for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); const it = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); it.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iTint', it);
+      const base = open.kit.geo[k.slice(2)]; if (!base) continue; if (k === 'i:brazier' && !base.coals) { base.coals = 1; const p = base.attributes.position, c = base.attributes.color; for (let i = 0; i < p.count; i++) if (Math.round(c.getW(i) * 255) % 32 === 5) p.setY(i, 1.74 + (p.getY(i) - 1.86) * .22); } base.boundingSphere || base.computeBoundingSphere(); const M = geo[k].attributes.m.array, T = geo[k].attributes.tint.array, N = M.length / 12, g = new THREE.BufferGeometry(); g.index = base.index; for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); const it = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); it.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iTint', it);
       const o = new THREE.InstancedMesh(g, im, N); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; this.group.add(o); const L = []; for (let i = 0; i < N; i++) { const q = M.subarray(i * 12, i * 12 + 12), m = new THREE.Matrix4().set(...q, 0, 0, 0, 1), s = base.boundingSphere.clone().applyMatrix4(m); L.push({ m, s, t: [T[i * 4] / 255, T[i * 4 + 1] / 255, T[i * 4 + 2] / 255] }); } this.kit.push({ name: k.slice(2), o, L, it });
     }
-    if (head.water) this.pool(head.water, U); if (geo.grass) this.lawn(geo, gl); open.scene.add(this.group); this.group.traverse(o => { o.matrixAutoUpdate = false; });
+    this.flames(); if (head.water) this.pool(head.water, U); if (geo.grass) this.lawn(geo, gl); open.scene.add(this.group); this.group.traverse(o => { o.matrixAutoUpdate = false; });
+  }
+  /** Fire in every brazier: three crossed sheets of licking flame over a bed of coals. */
+  flames() {
+    const k = this.kit.find(k => k.name === 'brazier'); if (!k) return; const B = FIRE, g = new THREE.InstancedBufferGeometry(); g.index = B.index; g.setAttribute('position', B.attributes.position); g.setAttribute('uv', B.attributes.uv); const A = new Float32Array(k.L.length * 4); this.fires = k.L.map((e, i) => { const p = V3(0, 1.74, 0).applyMatrix4(e.m), s = V3().setFromMatrixColumn(e.m, 1).length(); A.set([p.x, p.y, p.z, s], i * 4); return p; });
+    g.setAttribute('aF', new THREE.InstancedBufferAttribute(A, 4)); const m = new THREE.Mesh(g, FLAME); m.frustumCulled = false; m.renderOrder = 3; this.group.add(m); this.o.world.hide.push(m);
   }
   pool(w, U) { const nx = 1, g = new THREE.PlaneGeometry(w.x1 - w.x0, w.z1 - w.z0, nx, nx).rotateX(-Math.PI / 2).translate((w.x0 + w.x1) / 2, w.y, (w.z0 + w.z1) / 2); this.wu = { ...U, uCol: { value: new THREE.Color(...w.col) }, uPond: { value: w.kind === 'pond' ? 1 : 0 }, uRk: { value: 0 }, tRf: { value: null }, uRM: { value: this.o.world.mirror.M }, uShMx: shared.uShM, uRip: this.o.rip }; this.water = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...WATER, uniforms: this.wu, transparent: true, depthWrite: true })); this.water.renderOrder = 2; this.group.add(this.water); this.o.world.hide.push(this.water); }
   lawn(geo, gl) {
@@ -141,7 +153,7 @@ export class Open {
   /** Moves the one shadow-casting light, picks the haze and decides which rooms are drawn. */
   update(dt, cam, P, bears) {
     const w = this.world, sun = w.sun, n = this.where(P.x, P.z), dz = n === 'shop' && P.z < 12 ? clamp((P.z - 9.4) / 2) : !n && P.z > 6.4 ? clamp((9.4 - P.z) / 2) : Math.abs(Math.abs(P.x) - 32) < 2.4 ? clamp((Math.abs(Math.abs(P.x) - 32) - .1) / 1.6) : 1; this.k = dz;
-    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; }
+    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; furShared.uPropS.value = n ? Math.min(1, PLACE[n].fs * 1.15) : 1; }
     const R = this.r[n]; if (R) {
       const D = R.sunD, L = 40; if (!this.lp || Math.abs(P.x - this.lp.x) + Math.abs(P.z - this.lp.z) + Math.abs(P.y - this.lp.y) > .01) this.lp = V3(P.x, P.y, P.z); const s = 2 * 15 / 2048 * 8, rx = Math.round(P.x / s) * s, rz = Math.round(P.z / s) * s, ry = Math.round(P.y / s) * s; sun.position.set(rx - D.x * L, ry - D.y * L, rz - D.z * L); sun.target.position.set(rx, ry, rz); sun.angle = Math.atan(13.5 / L); sun.shadow.camera.near = L - 18; sun.shadow.camera.far = L + 18; sun.map = w.white; this.sunS += (clamp(R.sample(P.x, P.y + .6, P.z, S0).s) - this.sunS) * (1 - Math.exp(-7 * dt)); sun.color.copy(R.sunC).multiplyScalar(R.place.amp * (R.place.ps || .46) * this.k * (.05 + .95 * this.sunS)); shared.uShK.value = this.k * (n === 'garden' || n === 'fort' ? .9 : 1); w.sunDir.copy(D).negate(); furShared.uSunDir.value.copy(w.sunDir);
     } else { w.homeSun(); sun.color.multiplyScalar(this.k); shared.uShK.value = 0; }

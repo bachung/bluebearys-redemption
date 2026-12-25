@@ -1,6 +1,6 @@
 // Shell fur for the plush bears. Everything (patches, seams, pile length, dye) is evaluated from the rest-pose position, so no UVs or textures are needed.
 import * as THREE from 'three';
-export const furShared = { uHard: { value: 0 }, uKey: { value: new THREE.Color(1.05, .98, .92) }, uNoise: { value: null }, uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, .5, -1) } };
+export const furShared = { uPropS: { value: 1 }, uHard: { value: 0 }, uKey: { value: new THREE.Color(1.05, .98, .92) }, uNoise: { value: null }, uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, .5, -1) } };
 const REST = /* glsl */`
 float ell(vec2 p, vec2 c, vec2 r){ return length((p-c)/r); }
 // x: patch (muzzle, belly, ears, pads)  y: nose  z: pile length  w: seam

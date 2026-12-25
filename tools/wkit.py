@@ -31,7 +31,13 @@ def blob(g,c,r,col,seed=0,amp=.12,nu=14,nv=9,sq=(1,1,1),flat=None):
         t=a*2*pi;p=(b-.5)*pi;d=np.array([cos(t)*cos(p),sin(t)*cos(p),sin(p)]);n=sum(w*sin(float(d@k)*1.6+o) for k,o,w in K)/3;v=d*r*(1+amp*n)*np.array(sq)
         if flat is not None and v[2]<flat*r:v[2]=flat*r
         return v+np.array(c),(t*r,p*r)
-    g.grid(f,nu,nv,col)
+    V=[];uv=[]   # the seam shares its corners, so light runs straight across it
+    for i in range(nu+1):
+        for j in range(nv+1):p,u=f(i/nu,j/nv);V.append(p);uv.append(np.array(u)*.5)
+    w=nv+1;F=[];U=[]
+    for i in range(nu):
+        for j in range(nv):q=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([k%(nu*w) for k in q]);U.append([uv[k] for k in q])
+    g.add(V[:nu*w],F,U,col,True)
 def quad2(g,P,col,uv=((0,0),(1,0),(1,1),(0,1))):g.add(P,[[0,1,2,3],[3,2,1,0]],[uv,uv[::-1]],col,False)
 # ================================================================ toy shop
 LET=['A','B','C','D','E','H','L','O','T','X']

@@ -13,7 +13,7 @@ export const ARM = {
 export class Hud2 extends Hud {
   constructor(cam) { super(cam); this.eyes = []; const m = $('marks'); for (let i = 0; i < 10; i++) { const d = document.createElement('p'); d.className = 'eye'; d.innerHTML = '<svg viewBox="0 0 40 24"><path class="o" d="M2 12C9 2 31 2 38 12 31 22 9 22 2 12z"/><path class="f" d="M2 12C9 2 31 2 38 12 31 22 9 22 2 12z"/><circle cx="20" cy="12" r="4"/></svg><b></b>'; m.append(d); this.eyes.push(d); } }
   story(on) { document.body.classList.toggle('story', on); for (const i of ['ask', 'goal', 'purse', 'talk']) $(i).hidden = !on; if (!on) return; this.c = {}; }
-  key(a) { const L = this.L[a]; return L ? kb(L[0]) : ''; }
+  key(a) { if (document.body.classList.contains('touch')) { const b = document.querySelector(`#pad [data-act="${a}"] svg`); return b ? kb(b.outerHTML) : ''; } const L = this.L[a]; return L ? kb(L[0]) : ''; }
   arms(G) { this.G = G; const L = ['katana', 'twin', 'snip'].filter(a => G.owns(a)), e = $('arms'); e.innerHTML = L.length > 1 ? L.map(a => `<li data-a="${a}">${ARM[a]}</li>`).join('') + this.key('armc') : ''; this.arm(G.player.arm, G); this.purse(G.sv.btn, 0); }
   arm(a) { for (const e of $('arms').querySelectorAll('li')) e.classList.toggle('on', e.dataset.a === a); document.body.dataset.arm = a; }
   stance(s) { super.stance(s); if (this.G?.story) $('stance').classList.toggle('armed', !!STANCE[s].arm); }
