@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import { clamp, lerp, Spring, damp } from './util.js';
+import { furMaterial, shellGeometry, setShells } from './fur.js';
+import { REST, poseCopy, poseLerp } from './anim.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
+const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
+let SRC = null;
+export function setBearSource(s) { SRC = s; }
+export const LOOKS = {
+  blue: { body: '#8399ad', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
+  red: { body: '#b81015', patch: '#eccb93', nose: '#100c0b', len: .0180 },
+  boss: { body: '#7d0a10', patch: '#c99a5c', nose: '#0c0908', len: .0195 },
+  tan: { body: '#a97a45', patch: '#b3241f', nose: '#2a1b14', len: .0180 }
+};
+const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#060506', roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.6 });
+const feltMat = new THREE.MeshStandardMaterial({ color: '#0a0808', roughness: .85 });
+const shadowMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
+  // two-bone solve in parent space; plush limbs may stretch a little
+  const S = t1.copy(off), T = t2.copy(target).sub(pp).applyQuaternion(q1.copy(pq).invert()), P = t3.copy(pole).applyQuaternion(q1), D = T.sub(S); let d = D.length();
+  const full = (L1 + L2) * .995, k = clamp(d / full, 1, 1.45); D.normalize(); d = Math.min(d, full * k); const a = L1 * k, b = L2 * k;
+  const c = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), s = Math.sqrt(1 - c * c); P.addScaledVector(D, -P.dot(D)).normalize();
+  const u = t4.copy(D).multiplyScalar(c).addScaledVector(P, s); b1.quaternion.setFromUnitVectors(r1.dir, u);
+  const f = t5.copy(D).multiplyScalar(d).addScaledVector(u, -a).normalize().applyQuaternion(q2.copy(b1.quaternion).invert());
+  b2.quaternion.setFromUnitVectors(r2.dir, f); b2.position.copy(r1.off).multiplyScalar(k); end.position.copy(r2.off).multiplyScalar(k);
+}
+export class Bear {
+  constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 18 } = {}) {
+    this.kind = kind; this.look = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
+    this.pivot = new THREE.Group(); this.pivot.position.y = .4; this.inner = new THREE.Group(); this.inner.position.y = -.4; this.group.add(this.pivot); this.pivot.add(this.inner);
+    const defs = SRC.head.bones, B = this.bones = {}, list = []; this.rest = {};
+    for (const [n, p, pos] of defs) { const b = new THREE.Bone(); b.name = n; B[n] = b; list.push(b); this.rest[n] = V(...pos); b.position.copy(this.rest[n]); if (p) { b.position.sub(this.rest[p]); B[p].add(b); } b.userData.home = b.position.clone(); }
+    this.inner.add(B.hips); this.group.updateMatrixWorld(true); this.skeleton = new THREE.Skeleton(list);
+    this.mat = furMaterial(this.look, { a2c }); this.u = this.mat.userData.u;
+    this.geoA = shellGeometry(SRC.geo.bodyA, maxShells + 1); this.geoB = shellGeometry(SRC.geo.bodyB, maxShells + 1);
+    const mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); this.inner.add(o); o.updateMatrixWorld(true); o.bind(this.skeleton, o.matrixWorld); o.frustumCulled = false; return o; };
+    this.body = mk(this.geoA, this.mat); this.body.receiveShadow = true; this.shadow = mk(SRC.geo.bodyB, shadowMat); this.shadow.castShadow = true;
+    const face = this.face = new THREE.Group(); face.position.copy(this.rest.head).negate(); B.head.add(face); this.parts = {};
+    for (const n of ['eyes', 'browAngry', 'browCalm', 'eyesClosed', 'mouthSmile', 'mouthFrown']) { const o = new THREE.Mesh(SRC.geo[n], n === 'eyes' ? eyeMat : feltMat); face.add(o); this.parts[n] = o; }
+    this.setFace(kind === 'blue' ? 'hero' : 'angry');
+    const dirOff = (a, b) => { const off = this.rest[b].clone().sub(this.rest[a]); return { off, len: off.length(), dir: off.clone().normalize() }; };
+    this.seg = {}; for (const s of ['L', 'R']) { this.seg['a' + s] = [dirOff('arm' + s, 'fore' + s), dirOff('fore' + s, 'hand' + s)]; this.seg['l' + s] = [dirOff('thigh' + s, 'shin' + s), dirOff('shin' + s, 'foot' + s)]; }
+    this.weapon = new THREE.Group(); this.inner.add(this.weapon); this.pose = poseCopy(REST); this.out = poseCopy(REST);
+    this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9) };
+    this.vel = V(); this.last = null; this.headScale = 1.12; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
+  }
+  setFace(f) {
+    const p = this.parts, on = { hero: ['eyes', 'browAngry', 'mouthSmile'], angry: ['eyes', 'browAngry', 'mouthFrown'], calm: ['eyes', 'browCalm', 'mouthSmile'], sleep: ['eyesClosed', 'browCalm', 'mouthSmile'], hurt: ['eyesClosed', 'browAngry', 'mouthFrown'] }[f];
+    for (const k in p) p[k].visible = on.includes(k); this.faceName = f;
+  }
+  setLod(dist, q) {   // q: shells at close range
+    const n = Math.max(q > 0 ? 4 : 0, Math.min(this.maxShells, Math.round(q * clamp(1.25 - dist / 11, .28, 1) * (dist < 2.4 * this.scale ? 1.4 : 1)))), g = dist < 5.5 * this.scale ? this.geoA : this.geoB;
+    if (this.body.geometry !== g) this.body.geometry = g; setShells(g, n);
+  }
+  kick(x) { this.spr.sq.v += x; }
+  /** Writes this.pose to the skeleton and runs the plush secondary motion. */
+  update(dt, time) {
+    const p = this.pose, B = this.bones, R = this.rest, W = this.group; const s = this.spr;
+    // -- secondary motion from world acceleration, in local axes
+    if (!this.last) this.last = W.position.clone();
+    if (dt > 0) {
+      const v = t1.copy(W.position).sub(this.last).divideScalar(dt); this.last.copy(W.position); if (v.lengthSq() > 900) v.set(0, 0, 0);
+      const c = Math.cos(-W.rotation.y), n = Math.sin(-W.rotation.y), lx = v.x * c + v.z * n, lz = -v.x * n + v.z * c, ax = lx - this.vel.x, az = lz - this.vel.z, ay = v.y - this.vel.y; this.vel.set(lx, v.y, lz);
+      s.earLx.v += az * 2.6 + ay * 2; s.earRx.v += az * 2.4 + ay * 2.2; s.earLz.v += -ax * 2 - ay * 1.6; s.earRz.v += -ax * 2 + ay * 1.6; s.hx.v += -az * .75; s.hz.v += ax * .75; s.tail.v += ax * 3; s.sq.v += -ay * .16;
+      s.lx.t = clamp(lx * .13, -.8, .8); s.lz.t = clamp(lz * .13, -.8, .8); s.ly.t = clamp(v.y * .13, -.8, .8);
+      for (const k in s) s[k].step(dt);
+      this.u.uLag.value.set(s.lx.x, s.ly.x, s.lz.x);
+    }
+    this.breath += dt; const br = Math.sin(this.breath * 2.3) * .5 + .5;
+    const sq = clamp(p.sq[0] + s.sq.x, -.35, .35), sy = 1 + sq, sx = 1 / Math.sqrt(sy); this.inner.scale.set(sx, sy, sx);
+    this.pivot.rotation.set(p.rt[0], p.rt[1], p.rt[2], 'YXZ');
+    const E = (b, r, ax = 0, az = 0) => b.quaternion.setFromEuler(e1.set(r[0] + ax, r[1], r[2] + az, 'YXZ'));
+    B.hips.position.set(R.hips.x + p.hp[0], R.hips.y + p.hp[1], R.hips.z + p.hp[2]); E(B.hips, p.hr); E(B.spine, p.sp); E(B.chest, p.ch, -.02 * br); E(B.head, p.hd, clamp(s.hx.x, -.35, .35) + .015 * br, clamp(s.hz.x, -.35, .35));
+    B.chest.scale.setScalar(1 + .012 * br); B.head.scale.setScalar(this.headScale / (1 + .012 * br));
+    B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7), 0, clamp(s.earLz.x, -.5, .5))); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7), 0, clamp(s.earRz.x, -.5, .5))); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
+    // -- chest and hip frames in character space
+    const cq = q3.copy(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion), hs = this._hs ??= V(), cp = this._cp ??= V(), HQ = this._hq ??= Q(), CQ = this._cq ??= Q(); CQ.copy(cq); HQ.copy(B.hips.quaternion);
+    cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
+    // -- weapon frame
+    const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const sideV = (this._x ??= V()).crossVectors(d, ed); m1.makeBasis(sideV, d, ed);
+    this.wq.setFromRotationMatrix(m1); this.handR.set(...p.rh);
+    const lh = (this._lh ??= V()).set(...p.lh), g = p.lg[0]; if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.gripOff ?? -.115), g);
+    const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
+    ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65, -.75, -.35));
+    ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65, -.75, -.35));
+    for (const [S, f, sg] of [['L', p.fl, 1], ['R', p.fr, -1]]) {
+      const [l1, l2] = this.seg['l' + S], th = B['thigh' + S], sh = B['shin' + S], ft = B['foot' + S], tgt = t1.set(R['foot' + S].x + f[0], R['foot' + S].y + f[1], R['foot' + S].z + f[2]); const T = (this._t ??= V()).copy(tgt);
+      ik(th, sh, ft, l1, l2, l1.len, l2.len, HQ, hs, th.userData.home, T, pole.set(sg * .25, .1, 1));
+      ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));
+    }
+    this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
+  }
+  /** World position of a point on the weapon axis. */
+  tip(out, y) { return out.set(0, y, 0).applyMatrix4(this.weapon.matrixWorld); }
+  dispose() { this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
+}

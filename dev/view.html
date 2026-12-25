@@ -1,0 +1,15 @@
+<!DOCTYPE html><body style="margin:0;background:#544"><script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script><script type="module">
+import * as THREE from 'three'; import {parseBin,strandNoise} from '../js/util.js'; import {furShared} from '../js/fur.js'; import {Bear,setBearSource} from '../js/bear.js'; import {HERO,FOE,Animator} from '../js/anim.js'; import {katana,mallet,scabbard} from '../js/weapons.js';
+const P=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;
+const S=new THREE.Scene();S.background=new THREE.Color('#5a4a42');S.add(new THREE.HemisphereLight('#ffe9cf','#6b4a3a',2.2));const d=new THREE.DirectionalLight('#ffdfb0',3);d.position.set(2,3,2);S.add(d);const d2=new THREE.DirectionalLight('#ffe0b0',4);d2.position.set(-2,2,-3);S.add(d2);
+furShared.uNoise.value=strandNoise();setBearSource(parseBin(Uint8Array.from(atob(await (await fetch('../assets/bear.txt')).text()), c => c.charCodeAt(0)).buffer));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#7a5a40'}));S.add(g);
+const TL=new THREE.TextureLoader(),tex={wood:await TL.loadAsync('../assets/wood.jpg'),wood_n:await TL.loadAsync('../assets/wood_n.jpg')};
+const kind=P.get('kind')||'blue',cl=P.get('clip'),n=+(P.get('n')||1),q=+(P.get('q')||14),set=kind==='blue'?HERO:FOE,style=P.get('style')||(kind==='blue'?'hero':'fists');
+const times=P.get('t')?P.get('t').split(',').map(Number):Array.from({length:n},(_,i)=>cl?set[cl].dur*i/Math.max(1,n-1)*.999:0);
+const cols=Math.min(+(P.get('cols')||6),times.length);
+times.forEach((t,i)=>{const b=new Bear(kind),a=new Animator(set,style);if(kind==='blue'){const w=katana();b.weapon.add(w);const s=scabbard();s.position.set(.03,.03,-.215);s.rotation.set(.06,0,2.12);b.bones.spine.add(s);}else if(style==='hammer')b.weapon.add(mallet(tex));if(P.get('face'))b.setFace(P.get('face'));
+ b.group.position.set((i%cols-(cols-1)/2)*+(P.get('dx')||1.3),0,-Math.floor(i/cols)*1.7);b.group.rotation.y=+(P.get('ry')||0);S.add(b.group);b.u.uDye.value=+(P.get('dye')||1);b.u.uRim.value.set('#ffcc88');
+ const st={run:+(P.get('run')||0),fx:0,fz:1,guard:+(P.get('guard')??1)};if(cl)a.play(cl,{fade:0,at:Math.max(0,t-.01)});if(!cl)a.phase=t;b.pose=a.update(.01,st);b.update(0,0);b.setLod(P.get('n')>4?6:2,q);});
+const rows=Math.ceil(times.length/cols),c=new THREE.PerspectiveCamera(+(P.get('fov')||30),innerWidth/innerHeight,.05,60);c.position.set(+(P.get('cx')||0),+(P.get('cy')||1.1),+(P.get('cz')||3));c.lookAt(0,+(P.get('ty')||.5),+(P.get('tz')||0));r.render(S,c);document.title='ok';
+</script>
