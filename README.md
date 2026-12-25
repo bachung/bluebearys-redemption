@@ -38,9 +38,16 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Drop from a ledge onto the bear below, or shoot a button at a wall to draw one away.
 - Buttons from freed bears buy skills at any sewing kit. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
 - Patches are hidden around the house. You can wear two.
-- After a camp is free, take it on again from a sewing kit for its ribbons.
+- After a camp is free, take it on again from a sewing kit for its rosettes.
 
-Golden thread drifts by to show the way when nothing is happening.
+## Finding your way
+
+- **Golden thread** drifts by to show the way when nothing is happening.
+- **The map** marks camps, friends, sewing kits and how many golden buttons are left in each room.
+- **A ladybird** turns up now and then. Follow it to something hidden.
+- **Ribbon stands** are a quick test of timing. Cut the ribbons in order for buttons and extra slingshot shots.
+- **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
+- **Photo mode** is in the pause menu, with poses and faces.
 
 ## Controls
 
@@ -60,6 +67,7 @@ Golden thread drifts by to show the way when nothing is happening.
 | Sneak (story) | C or Ctrl | Left stick click |
 | Aim the slingshot, light attack to shoot (story) | Hold G | Hold LT / L2 |
 | Change weapon (story) | B, or 4 5 | D-pad down |
+| Map (story) | M | View, when nothing is fighting you |
 | Pause | Esc | Menu |
 
 Touch works too. Buttons can be changed from the pause menu.
