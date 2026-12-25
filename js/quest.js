@@ -152,8 +152,8 @@ export class Quest extends Game {
   /** The last hug: he stays sitting, Bluebeary walks over, nobody says anything. */
   ending(dt) {
     const e = this.duo, P = this.player; if (!e) return; if (e.st === 'sit') { e.t = 0; e.yaw += angDiff(e.yaw, yawTo(e.pos, P.pos)) * (1 - Math.exp(-3 * dt)); } P.inv = 9; if (P.st !== 'win' && !P.fell) { P.set('win', undefined); P.anim.play(null, { fade: .25 }); }
-    const d = dist(P.pos, e.pos) || 1, t = this.fin, want = t ? .86 : Math.max(1.5, Math.min(d, 2.1)), k = Math.min(Math.abs(d - want), dt * (t ? .9 : 1.6)) * Math.sign(d - want) / d; P.pos.x += (e.pos.x - P.pos.x) * k; P.pos.z += (e.pos.z - P.pos.z) * k; P.yaw += angDiff(P.yaw, yawTo(P.pos, e.pos)) * (1 - Math.exp(-6 * dt)); P.vel.set(0, 0, 0);
-    if (!t) return; this.fin += dt; if (t > .55 && !this.finK) { this.finK = 1; P.anim.play('hugS', { fade: .3, speed: .42 }); this.audio.play('hug'); e.bear.setFace('calm'); } if (this.finK && t > 1.2 && t < 4 && Math.random() < dt * 5) { q1.copy(P.pos).lerp(e.pos, .5).lift(1.15); this.fx.hearts(q1, 1); }
+    const d = dist(P.pos, e.pos) || 1, t = this.fin, want = t ? .74 : Math.max(1.5, Math.min(d, 2.1)), k = Math.min(Math.abs(d - want), dt * (t ? .9 : 1.6)) * Math.sign(d - want) / d; P.pos.x += (e.pos.x - P.pos.x) * k; P.pos.z += (e.pos.z - P.pos.z) * k; P.yaw += angDiff(P.yaw, yawTo(P.pos, e.pos)) * (1 - Math.exp(-6 * dt)); P.vel.set(0, 0, 0);
+    if (!t) return; this.fin += dt; if (t > .55 && !this.finK) { this.finK = 1; P.anim.play('hugE', { fade: .3 }); e.anim.play('sitHug', { fade: .5 }); this.audio.play('hug'); e.bear.setFace('calm'); } if (this.finK && t > 1.2 && t < 4 && Math.random() < dt * 5) { q1.copy(P.pos).lerp(e.pos, .5).lift(1.15); this.fx.hearts(q1, 1); }
     if (t > 4.9 && this.finK === 1) { this.finK = 2; this.sv.flags.end = 1; this.sv.rest = 'home'; this.save(); P.anim.play('win', { fade: .3 }); this.audio.play('win'); this.state = 'won'; this.endT = 4.2; for (const f of this.pals) f.cheerT = 9; }
   }
   win() { if (!this.story) super.win(); }

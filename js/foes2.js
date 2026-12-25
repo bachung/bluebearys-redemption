@@ -22,21 +22,21 @@ Object.assign(TYPES, {   // big: too strong to hug from behind without practice.
 Object.assign(MOVES, {
   ladle: { rng: 1.5, on: [.60, .68], dmg: 14, track: .54, lun: [.50, .64, .8], front: .5, reach: .72, arc: .9 },
   bash: { rng: 2.0, on: [.69, .80], dmg: 17, track: .64, lun: [.62, .77, 1.5], reach: 1.0, arc: .9, knock: true, cls: 'blue' },
-  charge: { rng: 6.0, min: 1.9, on: [.78, 1.30], dmg: 20, track: .72, charge: [.72, 1.30, 6.2], reach: .66, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { if (t > .72 && t < 1.3 && Math.random() < dt * 26) e.g.fx.dust(e.pos, 2, .7); } },
-  cutA: { rng: 1.8, on: [.46, .56], dmg: 13, track: .42, lun: [.36, .50, 1.1], reach: 1.05, arc: 1.0, chain: 'cutB' },
+  charge: { rng: 4.6, min: 1.9, on: [.78, 1.30], dmg: 20, track: .72, charge: [.72, 1.30, 7.6], reach: .66, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { if (t > .72 && t < 1.3 && Math.random() < dt * 26) e.g.fx.dust(e.pos, 2, .7); } },
+  cutA: { rng: 1.8, on: [.58, .68], dmg: 13, track: .54, lun: [.48, .62, 1.1], reach: 1.05, arc: 1.0, chain: 'cutB' },
   cutB: { rng: 1.9, on: [.285, .36], dmg: 13, track: .24, lun: [.20, .32, .9], reach: 1.05, arc: 1.0 },
-  dash: { rng: 4.8, min: 1.3, on: [.705, .79], dmg: 19, track: .66, lun: [.65, .765, 4.2], reach: 1.02, arc: .9, cls: 'blue' },
-  dive: { rng: 4.0, min: 1.2, on: [.97, 1.05], dmg: 20, track: .54, leap: [.56, .98], hop: .95, far: 4.6, reach: .92, arc: 3.2, knock: true, cls: 'red', slam: true },
+  dash: { rng: 4.8, min: 1.3, on: [.705, .79], dmg: 19, track: .66, lun: [.60, .765, 4.2], reach: 1.02, arc: .9, cls: 'blue' },
+  dive: { rng: 4.0, min: 1.2, on: [.97, 1.05], dmg: 20, track: .54, leap: [.56, .98], off: .72, hop: .95, far: 4.6, reach: .92, arc: 3.2, knock: true, cls: 'red', slam: true },
   fire: { rng: 17, min: 2.0, on: [1.245, 1.30], dmg: 13, track: 1.13, shoot: e => e.g.shoot(e), run(e, t) { e.aimT = t < 1.25 ? clamp((t - .3) / .9) : 0; } },
   stab: { rng: 2.3, on: [.665, .75], dmg: 15, track: .60, lun: [.60, .72, 1.4], front: .5, reach: .85, arc: .8, cls: 'blue' },
   butt: { rng: 1.5, on: [.60, .70], dmg: 11, track: .52, lun: [.54, .64, .5], front: .25, reach: .95, arc: 1.5, knock: true },
   twirl: { rng: 1.9, on: [.66, 1.06], hits: [[.66, .78, 1.0], [.90, 1.04, .9]], dmg: 9, track: .56, reach: .98, arc: 3.2 },
-  boing: { rng: 5.2, min: 1.5, on: [1.03, 1.12], dmg: 17, track: .60, leap: [.65, 1.05], hop: 1.45, far: 5.8, reach: .80, arc: 3.2, knock: true, cls: 'red', slam: true },
+  boing: { rng: 5.2, min: 1.5, on: [1.03, 1.12], dmg: 17, track: .60, leap: [.65, 1.05], off: .55, hop: 1.45, far: 5.8, reach: .80, arc: 3.2, knock: true, cls: 'red', slam: true },
   nip: { rng: 2.6, on: [.58, .72], dmg: 6, track: .46, lun: [.46, .70, 2.6], reach: 1.05, arc: 1.0 },
   wring: { rng: 6, on: [1.05, 2.40], dmg: 15, track: .9, charge: [1.05, 2.40, 2.7], reach: 1.22, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > 1.0 && t < 2.45) { e.steer(1.5, dt); if (e.hitP && (e.reT = (e.reT || 0) + dt) > .7) { e.hitP = false; e.reT = 0; } if ((e.sprT = (e.sprT || 0) - dt) < 0) { e.sprT = .06; b1.copy(e.pos).lift(.5); const a = rand(6.28); G.fx.sparks(b1.add(b2.set(Math.sin(a) * 1.4, 0, Math.cos(a) * 1.4)), b3.set(Math.cos(a), .4, -Math.sin(a)), 4, [.5, 1.1, 1.4], 5); G.open?.ripple(e.pos.x + Math.sin(a), e.pos.z + Math.cos(a), .8); } if ((e.whT = (e.whT || 0) - dt) < 0) { e.whT = .24; G.audio.play('swing', 1.1); } } } },
   blow: { rng: 11, min: 2.4, on: [.80, .86], dmg: 11, track: .76, shoot: e => e.g.bubble(e, 1 + e.phase) },
   flurry: { rng: 2.0, on: [.46, 1.47], hits: [[.455, .55, 1.0], [.925, 1.02, .9], [1.365, 1.46, 1.5]], flow: .30, dmg: 13, track: .40, reach: 1.10, arc: 1.0 },
-  bloom: { rng: 3.6, on: [1.10, 1.26], dmg: 20, track: .4, reach: 2.7, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > .3 && t < 1.08 && Math.random() < dt * 60) { const a = rand(6.28), r = 3.0 * (1.12 - t); b1.copy(e.pos).add(b2.set(Math.sin(a) * r, rand(.1, .8), Math.cos(a) * r)); G.fx.add.emit(b1, b2.set(-Math.sin(a) * 3, .4, -Math.cos(a) * 3), { life: .35, s0: .05, c: [1.0, 1.6, 2.6], st: .05 }); } if (t > 1.1 && !e.fired) { e.fired = true; G.audio.play('iai'); G.shake(.4); G.fx.ring(e.pos, { r: 3.2, life: .55, c: [1.4, 2.2, 3.4], w: .3 }); b1.copy(e.pos).lift(.5); G.fx.shards(b1, null, 34); G.fx.star(b1, 2.4, [1.0, 1.6, 2.6], .25); } } }
+  bloom: { rng: 3.6, on: [1.19, 1.33], dmg: 20, track: .4, reach: 2.7, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { const G = e.g; if (t > .3 && t < 1.08 && Math.random() < dt * 60) { const a = rand(6.28), r = 3.0 * (1.12 - t); b1.copy(e.pos).add(b2.set(Math.sin(a) * r, rand(.1, .8), Math.cos(a) * r)); G.fx.add.emit(b1, b2.set(-Math.sin(a) * 3, .4, -Math.cos(a) * 3), { life: .35, s0: .05, c: [1.0, 1.6, 2.6], st: .05 }); } if (t > 1.1 && !e.fired) { e.fired = true; G.audio.play('iai'); G.shake(.4); G.fx.ring(e.pos, { r: 3.2, life: .32, c: [1.4, 2.2, 3.4], w: .3 }); b1.copy(e.pos).lift(.5); G.fx.shards(b1, null, 34); G.fx.star(b1, 2.4, [1.0, 1.6, 2.6], .25); } } }
 });
 /** Height, reach and hurry of each way of getting about while nothing is wrong. */
 const EASYGOING = ['look', 'scratch', 'look', 'stretch'];
