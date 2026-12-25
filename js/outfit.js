@@ -11,6 +11,9 @@ function weave(base, edge, thread, worn = 0) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 let M = null; const mats = () => M ??= { sash: propMat({ map: weave('#e6dcc6', '#1d3566', '#8fa9d6'), roughness: .9, side: THREE.DoubleSide }), band: propMat({ color: '#1d3566', roughness: .85, side: THREE.DoubleSide }), cape: propMat({ map: weave('#4a1210', '#2a0a0a', '#a8743c', 26), roughness: .95, side: THREE.DoubleSide }), rope: propMat({ color: '#8a5a2c', roughness: .9, side: THREE.DoubleSide }) };
+/** Colours for Bluebeary's sash: cloth, edge, stitching. */
+const SASH = { plain: ['#e6dcc6', '#1d3566', '#8fa9d6'], sky: ['#3f7fc0', '#f3e2c4', '#f3e2c4'], leaf: ['#4d8f52', '#f0d36a', '#f3e2c4'], berry: ['#b02a3a', '#3a0d12', '#f0c25f'], gold: ['#e2a733', '#7a4b14', '#fff0c0'], ink: ['#1c1a24', '#c9a24a', '#c9a24a'] }, bolts = {};
+export function dyeSash(k) { const m = mats(); k = SASH[k] ? k : 'plain'; if ((m.sk || 'plain') === k) return; m.sk = k; bolts.plain ??= m.sash.map; m.sash.map = bolts[k] ??= weave(...SASH[k]); m.sash.needsUpdate = true; m.band.color.set(k === 'plain' ? '#1d3566' : SASH[k][1]); }
 const v = new THREE.Vector3();
 /** point on the resting body, carried by a bone */
 const on = (bear, bone, x, y, z, out) => { const r = bear.rest[bone]; return out.set(x - r.x, y - r.y, z - r.z).applyMatrix4(bear.bones[bone].matrixWorld); };

@@ -2,17 +2,17 @@
 const PI = Math.PI;
 /** Every camp: middle, size, who keeps it, and what comes back with it. p: [x, z], y: floor to look for. way: patrol points, with an optional way to face. */
 export const CAMPS = {
-  till: { name: 'The Till', at: [18, 0, 38], r: 10, rest: [9.7, 0, 27.6, 0], gain: { arms: 'sling', stance: 'ribbon', buttons: 6 }, say: 'Bring the shop counter back', squad: [
+  till: { name: 'The Till', at: [18, 0, 38], r: 10, rest: [9.7, 0, 27.6, 0], gain: { arms: 'sling', stance: 'ribbon', buttons: 6 }, say: 'Free the bears at the Till', back: 'The shop is open again.', tell: ['Shopkeeper', 'It was all over Big Red’s paws. He only wanted to come in and sit down.'], squad: [
     { t: 'brawler', p: [11.4, 36.0], way: [[11.4, 36.0, 0], [16.6, 36.9], [20.6, 32.4, -.6], [15.4, 28.6]] }, { t: 'brawler', p: [17.4, 40.6], yaw: PI, turn: .7 }, { t: 'brawler', p: [21.2, 42.6], doze: true, yaw: 2.4 }, { t: 'thrower', p: [12.6, 47.4], y: 5, yaw: PI, turn: .5 } ] },
-  loft: { name: 'The High Shelf', at: [-23.2, 7, 49], r: 8.5, rest: [-28, 7, 45, 2.2], gain: { arms: 'twin', buttons: 8 }, say: 'Climb to the High Shelf', squad: [
+  loft: { name: 'The High Shelf', at: [-23.2, 7, 49], r: 8.5, rest: [-28, 7, 45, 2.2], gain: { arms: 'twin', buttons: 8 }, say: 'Climb to the High Shelf', back: 'Books in order. Mostly.', tell: ['Shelf bear', 'The girl upstairs was knitting him a scarf, you know. Red wool. She had not finished it.'], squad: [
     { t: 'blade', p: [-22.8, 49.4], y: 7, yaw: .4, turn: 1.1 }, { t: 'brawler', p: [-20, 50.0], y: 7, way: [[-19.6, 49.0, 1.5], [-25.8, 49.9], [-26.0, 47.6, -2.6]] }, { t: 'gun', p: [-21.0, 51.0], y: 7, yaw: -2.1, turn: .5 }, { t: 'cub', p: [-20.3, 47.6], y: 7, way: [[-20.8, 47.0], [-24.6, 47.2]] }, { t: 'cub', p: [-20.9, 46.6], y: 7, way: [[-21.6, 47.4], [-25.2, 48.4]] }, { t: 'cub', p: [-26.0, 52.9], y: 7, doze: true } ] },
-  soap: { name: 'The Soap Works', at: [-50.3, .1, 40.4], r: 9.5, rest: [-43.6, -.4, 47.6, 2.6], gain: { buttons: 9 }, say: 'Quiet the Soap Works', squad: [
+  soap: { name: 'The Soap Works', at: [-50.3, .1, 40.4], r: 9.5, rest: [-43.6, -.4, 47.6, 2.6], gain: { buttons: 9 }, say: 'Quiet the Soap Works', back: 'The water runs nearly clear.', tell: ['Laundry bear', 'We tried to wash it out of him. It got in the water. Then it got in us.'], squad: [
     { t: 'shield', p: [-50.3, 38.4], yaw: PI, turn: .8 }, { t: 'thrower', p: [-54.8, 38.2], way: [[-54.8, 38.2], [-47.2, 38.4], [-46.8, 42.4, 0]] }, { t: 'shield', p: [-44.2, 40.6], way: [[-44.0, 40.4, 1.2], [-42.8, 38.2], [-46.6, 38.2]] }, { t: 'thrower', p: [-51.2, 42.8], doze: true, yaw: 1.1 }, { t: 'brawler', p: [-59.0, 45.6], way: [[-59.2, 46.0], [-59.4, 37.4, 1.2]] } ] },
-  bench: { name: 'The Potting Bench', at: [54, 0, 51.4], r: 10, rest: [46.6, 0, 52.4, 1.6], gain: { buttons: 9 }, say: 'Clear the Potting Bench', squad: [
+  bench: { name: 'The Potting Bench', at: [54, 0, 51.4], r: 10, rest: [46.6, 0, 52.4, 1.6], gain: { buttons: 9 }, say: 'Clear the Potting Bench', back: 'Something might grow here now.', tell: ['Gardener', 'Big Red used to have the seat by the window. Then everybody moved down one.'], squad: [
     { t: 'hammer', p: [54.6, 50.6], yaw: PI, turn: 1 }, { t: 'shield', p: [50.4, 47.4], way: [[50.4, 47.2, PI], [57.6, 48.2], [59.4, 51.6, 1.4]] }, { t: 'brawler', p: [49.0, 57.1], way: [[48.8, 57.1], [57.2, 56.6, 0]] }, { t: 'jest', p: [57.4, 53.4], box: true, yaw: 2.6 }, { t: 'thrower', p: [52.6, 58.1], y: 3.4, yaw: PI, turn: .4 } ] },
-  ring: { name: 'Toadstool Ring', at: [94, 1.1, 14], r: 9.5, rest: [86.8, .8, 21.0, 1.9], gain: { buttons: 10 }, say: 'Break up the Toadstool Ring', squad: [
+  ring: { name: 'Toadstool Ring', at: [94, 1.1, 14], r: 9.5, rest: [86.8, .8, 21.0, 1.9], gain: { buttons: 10 }, say: 'Break up the Toadstool Ring', back: 'Every stool has a sitter.', tell: ['Toadstool bear', 'He asked who would sit next to him. We all looked at the floor. I think about that.'], squad: [
     { t: 'blade', p: [94.6, 13.0], yaw: 1.7, turn: 1.1 }, { t: 'blade', p: [97.0, 21.2], way: [[95.0, 21.5], [97.0, 21.2, 0], [100.4, 15.8]] }, { t: 'gun', p: [93.0, 9.6], yaw: PI, turn: .7 }, { t: 'jest', p: [98.6, 12.0], box: true, yaw: -1.6 }, { t: 'cub', p: [97.2, 14.6], way: [[97.2, 14.6], [92.6, 11.6]] }, { t: 'cub', p: [94.6, 18.4], way: [[94.6, 18.4], [96.8, 16.4]] }, { t: 'cub', p: [97.2, 18.6], doze: true } ] },
-  yard: { name: 'The Courtyard', at: [72, 0, -24], r: 13, rest: [72, 0, -15.4, PI], gain: { buttons: 14 }, say: 'Take the Courtyard', squad: [
+  yard: { name: 'The Courtyard', at: [72, 0, -24], r: 13, rest: [72, 0, -15.4, PI], gain: { buttons: 14 }, say: 'Take the Courtyard', back: 'The gate stays open.', tell: ['Sentry', 'It is only him in there. That is the whole fort. One bear on his own.'], squad: [
     { t: 'brawler', p: [67.6, -23.4], way: [[67.4, -23.2], [76.6, -23.4], [76.8, -28.8, PI]] }, { t: 'gun', p: [59.8, -28.6], y: 2.4, yaw: .6, turn: .5 }, { t: 'gun', p: [84.2, -18.2], y: 2.4, yaw: -.7, turn: .5 }, { t: 'shield', p: [72, -32.4], yaw: 0, turn: .6 }, { t: 'blade', p: [62.0, -24.4], way: [[61.6, -24.0], [66.0, -29.0], [70.6, -28.6, 0]] }, { t: 'hammer', p: [79.0, -28.9], yaw: 2.4, turn: .9 } ], next: ['jest', 'brawler', 'thrower'] }
 };
 /** Bears between the camps, on their own or in pairs. */
@@ -49,4 +49,4 @@ export const FINDS = [
 export const PALS = {
   patches: { name: 'Patches', p: [3.6, 0, 4.7], yaw: -2.6 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }
 };
-export const HOME = { rest: [3.5, 0, 1.4, -1.9], door: [.4, 0, 6.0], box: [-20.2, 0, 18.6] };
+export const HOME = { gate: [72, 0, -9.6, PI], rest: [3.5, 0, 1.4, -1.9], door: [.4, 0, 6.0], box: [-20.2, 0, 18.6] };

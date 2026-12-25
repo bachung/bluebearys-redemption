@@ -28,6 +28,6 @@ export const Trials = {
   /** The last bear is free. */
   tried() {
     const T = this.trial, v = this.sv, id = T?.id; if (!T || T.done) return; T.done = true; const got = ribbonsFor(id).filter(r => r[1] === 1 ? !T.seen : r[1] === 2 ? !T.hurt : T.t <= PAR[id]), old = v.rib[id] | 0, fresh = got.filter(r => !(old & r[1])); for (const r of got) v.rib[id] = (v.rib[id] | 0) | r[1]; if (fresh.length) this.earn(4 * fresh.length); this.save();
-    this.after_(1.6, () => { this.trial = null; this.goal = null; this.audio.play('win'); this.player.heal(60); this.sheathe = true; this.hud.gift(fresh.length ? `${fresh.length} new ribbon${fresh.length > 1 ? 's' : ''}` : 'Free again', spotOf(id).name, `${[...got.filter(r => r[1] !== 4).map(r => r[0].toLowerCase()), clock(T.t)].join(', ').replace(/^./, m => m.toUpperCase())}. ${ribbonsWon(v, id)} of ${ribbonsFor(id).length} ribbons.`); });
+    this.after_(1.6, () => { this.trial = null; this.goal = null; this.audio.play('win'); this.player.heal(60); this.sheathe = true; this.hud.gift(fresh.length ? `${fresh.length} new rosette${fresh.length > 1 ? 's' : ''}` : 'Free again', spotOf(id).name, `${[...got.filter(r => r[1] !== 4).map(r => r[0].toLowerCase()), clock(T.t)].join(', ').replace(/^./, m => m.toUpperCase())}. ${ribbonsWon(v, id)} of ${ribbonsFor(id).length} rosettes.`); });
   }
 };

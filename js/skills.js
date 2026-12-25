@@ -20,6 +20,8 @@ export const SKILLS = {
   pocket: { b: 2, n: 'Patch pocket', c: 13, s: 'Wear a third patch.' },
   wind: { b: 2, n: 'Second wind', c: 15, need: 'hp1', s: 'Once per rest, get back up when you come undone.' }
 };
+/** Sashes are only for looks. ok: [have, need]. */
+export const SASHES = { plain: { n: 'Plain sash', s: 'The one you woke up in.', c: '#e6dcc6' }, sky: { n: 'Sky sash', s: 'For 4 rosettes.', c: '#3f7fc0' }, leaf: { n: 'Leaf sash', s: 'For cutting every ribbon stand.', c: '#4d8f52' }, berry: { n: 'Berry sash', s: 'For giving Big Red a hug.', c: '#b02a3a' }, gold: { n: 'Gold sash', s: 'For every golden button in the house.', c: '#e2a733' }, ink: { n: 'Ink sash', s: 'For all 24 rosettes.', c: '#1c1a24' } };
 export const BRANCH = ['Quiet', 'Blade', 'Stuffing'];
 export const PATCHES = {
   quiet: { n: 'Quiet paws', s: 'Everything you do makes a third less noise.', c: '#5b6f9a' }, thorny: { n: 'Thorny', s: 'Bears that hit you get pricked.', c: '#4d7f4f' }, lucky: { n: 'Lucky button', s: 'Every second bear drops an extra button.', c: '#d9a83a' },
