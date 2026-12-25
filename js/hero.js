@@ -104,6 +104,7 @@ const OWN = {
     this.move(0, 0, dt, 3); if (this.t < .12) { this.vy = Math.max(this.vy, .6); } else this.vy = Math.min(this.vy, -13); if (!this.fell && !this.hitG) { this.hitG = true; this.t = 1; this.anim.play('plungeL', { fade: .03 }); const f = Math.min(1.6, .7 + this.fall_ * .16); G.audio.play('boom'); G.shake(.5); G.stop(.08); G.cam.punch(8); G.fx.dust(this.pos, 24, 1.4); G.fx.ring(this.pos, { r: 2.5, life: .5, c: STANCE[this.stance].tr.map(x => x * 2) }); G.fx.gust(this.pos, null, 2.6, 4); G.noise(this.pos, 10, 1); this.hitSet = new Set(); for (const e of [...G.foes]) if (!e.dead && dist(e.pos, this.pos) < 2.3 + e.r && Math.abs(e.gy - this.gy) < 1.2) { this.hitSet.add(e); const r = e.hurt(24 * f, this, { kb: 5, heavy: true, gd: 95 * f, stance: this.stance, launch: true }); if (r === 'block') G.clank(e, true); else if (r && r !== 'break') G.landed(e, 1.4); } }
     if (this.hitG && this.t > 1.5) { this.hitG = false; this.inv = 0; this.set('free'); }
   },
+  cut(dt, I, G) { this.vel.set(0, 0, 0); const q = this.cutP, k = 1 - Math.exp(-12 * dt); if (q) { this.pos.x += (q.x - this.pos.x) * k; this.pos.z += (q.z - this.pos.z) * k; this.face(this.cutY, 14, dt); } this.trT = Math.max(0, (this.trT || 0) - dt); },
   pick(dt) { this.move(0, 0, dt, 14); if (this.t > .55) this.set('free'); },
   bomb(dt, I, G) { this.move(0, 0, dt, 12); if (this.t > .22 && !this.hitG) { this.hitG = true; G.fluffBomb(this.pos); } if (this.t > .5) { this.hitG = false; this.set('free'); } }
 };

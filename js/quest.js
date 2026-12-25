@@ -6,6 +6,7 @@ import { Dyed } from './foes2.js';
 import { Hero, ARMS } from './hero.js';
 import { CAMPS, STRAYS, BOSSES, TANGLES, GOLD, FINDS, PALS, HOME } from './camps.js';
 import { Trials, clock } from './trials.js';
+import { Extras } from './extras.js';
 import { SKILLS, PATCHES } from './skills.js';
 import { COVER } from './level.js';
 import { Cover, Door, Tangle, Prize, goldButton, spool, patchTile, eyeButton, boxKey, sewing, flag, musicBox } from './things.js';
@@ -47,7 +48,7 @@ export class Quest extends Game {
   has(k) { return !!this.sv?.up[k]; } wears(k) { return !!this.sv && this.sv.wear.includes(k); } owns(a) { return !this.story ? a === 'katana' : this.sv.arms.includes(a); }
   knows(s) { return this.story ? this.sv.st.includes(s) : super.knows(s); }
   /** Everything an upgrade changes on Bluebeary. */
-  fit() { const P = this.player, U = this.sv.up; P.max = 100 + 15 * ((U.hp1 | 0) + (U.hp2 | 0) + (U.hp3 | 0)); P.winK = U.quick ? 1.22 : 1; P.saveK = U.thread ? .75 : 1; P.zeal = U.heart ? 1.33 : 1; P.tough = this.wears('loose') ? 1.2 : 1; P.pipM = 5 + (this.wears('magpie') ? 3 : 0); P.pips = Math.min(P.pips, P.pipM); this.slots = 2 + (U.pocket ? 1 : 0); if (this.sv.wear.length > this.slots) this.sv.wear.length = this.slots; P.rack(); }
+  fit() { const P = this.player, U = this.sv.up; P.max = 100 + 15 * ((U.hp1 | 0) + (U.hp2 | 0) + (U.hp3 | 0)); P.winK = U.quick ? 1.22 : 1; P.saveK = U.thread ? .75 : 1; P.zeal = U.heart ? 1.33 : 1; P.tough = this.wears('loose') ? 1.2 : 1; P.pipM = 5 + (this.wears('magpie') ? 3 : 0) + (this.cuts() >> 1); P.pips = Math.min(P.pips, P.pipM); this.slots = 2 + (U.pocket ? 1 : 0); if (this.sv.wear.length > this.slots) this.sv.wear.length = this.slots; P.rack(); }
   start(...a) { this.story = false; this.field = this.open = null; this.fx.gnd = null; super.start(...a); this.hud.story?.(false); }
   // ------------------------------------------------------------------ going in
   /** F: the solid world, O: the rooms, nav: the graph. sv: a save, or nothing for a new story. */
@@ -75,6 +76,7 @@ export class Quest extends Game {
   }
   /** What can be found or met in a room, according to the save. Runs again whenever a story is opened. */
   stock(n) {
+    this.stock2(n);
     const O = this.open, F = this.field, S = this.scene, in_ = (x, z) => (O.where(x, z) || 'home') === n, fy = (x, y, z) => { const g = F.ground(x, z, y + .7); return g === -Infinity ? y : g; };
     const prize = (id, o, p, opt, get) => { if (this.sv.got[id]) return; const g = fy(p[0], p[1], p[2]); this.prizes.push(new Prize(S, o, { x: p[0], y: g, z: p[2] }, { tag: id, ...opt, get: z => { this.sv.got[id] = 1; this.audio.play('ready'); this.fx.star(z.o.position, 1.1, YELLOW, .3); get(); this.save(); } })); };
     GOLD.forEach((p, i) => { if (in_(p[0], p[2])) prize('g' + i, goldButton(), p, {}, () => { this.earn(3); const k = Object.keys(this.sv.got).filter(q => /^g\d/.test(q)).length; this.hud.tip(`Golden button. ${k} of ${GOLD.length}`, 3); }); });
@@ -209,6 +211,7 @@ export class Quest extends Game {
     if (!this.sv.flags.door) see(DOOR, 1.9, 'Push', () => { this.sv.flags.door = 1; this.door.open(); this.audio.play('creak'); this.goal = null; this.save(); this.hud.tip(`Sneak ${this.hud.key('crouch')} and stay behind them`, 6); });
     for (const k in this.knots) { const o = this.knots[k], D = o.def; if (o.gone || this.sv.flags[k]) continue; const ok = D.need.every(n => this.sv.done[n]); see(o.pos, D.w / 2 + 1.2, ok ? 'Undo the knot' : D.why, ok ? () => { this.sv.flags[k] = 1; o.undo(); this.audio.play('zip'); this.audio.play('rip'); this.goal = null; this.save(); q1.copy(o.pos).lift(1.6); this.fx.shards(q1, null, 20); this.fx.fluff(q1, UP, 24, [.8, .1, .12]); } : null); }
     for (const id in this.friends) { const e = this.friends[id]; if (!this.talk && !e.follow) see(e.pos, 1.7, 'Talk', () => this.chat(id)); } if (this.mbox) see(q2.set(HOME.box[0], 0, HOME.box[2]).clone(), 1.7, this.sv.flags.box ? 'Listen' : 'Wind it up', () => this.wind());
+    for (const c of this.stands || []) if (!c.done) see(c.p, 1.6, 'Cut the ribbons', () => this.cutStart(c));
     if (!b && calm && P.crK < .3) for (const s of this.squads) if (s.camp && s.up && !s.alert && s.foes.length > 1) { const d = Math.hypot(p.x - s.at.x, p.z - s.at.z); if (d < s.c.r + 6 && Math.abs(p.y - s.at.y) < 1.2 && Math.abs(angDiff(this.cam.yaw, yawTo(p, s.at))) < 1 && s.foes.some(e => (e.type === 'brawler' || e.type === 'blade') && dist(e.pos, p) < 15 && this.field.sees(p, p.y + .8, e.pos, e.pos.y + .8))) b = { k: 'call', s, label: 'Call them out', use: () => this.challenge(s) }; } return b;
   }
   ripe(e) { return !e.dead && !e.boss && !e.ride && (e.calm || e.st === 'dazed') && e.st !== 'box' && e.st !== 'hugged' && e.st !== 'spot' && e.st !== 'pop'; }
@@ -216,6 +219,7 @@ export class Quest extends Game {
   command(a) {
     const P = this.player, I = this.input; if (!this.story) return a === 'use' ? 'rip' : a === 'usep' ? 'dodge' : a === 'crouch' ? (I.device === 'pad' ? true : 'lock') : a === 'armc' ? (I.device === 'pad' ? 'stance' : true) : a === 'sling' || a === 'twin' || a === 'snip' ? true : false;
     if (this.duo) { if (this.talk && this.talk.t > .25 && (use_(a))) this.nextLine(); return true; }
+    if (this.cut) return this.cutKey(a);
     const k = this.ask, T = P.st === 'sneak' || P.st === 'drop' || P.st === 'tug', use = a === 'use' || a === 'usep';
     if (T) { if (use || a === 'light') { P.buf = 'grab'; P.bufT = .5; } return true; } if (P.st === 'climb') return a !== 'dodge' && a !== 'usep';
     if (this.talk && use && !k?.hot && !(k?.use && k.label !== 'Talk')) { if (this.talk.t > .25) this.nextLine(); return true; }
@@ -267,7 +271,7 @@ export class Quest extends Game {
     if (!this.story) return; if (this.duo) this.ending(dt); if (this.trial && this.state === 'play') this.tryTick(dt); for (let i = this.timers.length - 1; i >= 0; i--) { const T = this.timers[i]; if ((T.t -= dt) <= 0) { this.timers.splice(i, 1); T.f(); } } this.ask = this.offer(); if ((this.obT = (this.obT || 0) - dt) <= 0) { this.obT = .5; this.obj = this.objective(); }
     this.door.update(dt); for (const k in this.knots) this.knots[k].update(dt); for (const c of this.covers) c.update(); const P = this.player;
     for (let i = this.pals.length - 1; i >= 0; i--) { const e = this.pals[i]; if (e.friend || e.home_) continue; if (e.st === 'hugged' || (e.st === 'freed' && e.t < (e.boss ? 9 : 3.4))) continue; if (e.bossId === 'red') continue; e.offT = (e.offT || 0) + dt; if (e.offT > 5.5 || (e.offT > 1.5 && !this.onScreen(e.pos))) { q1.copy(e.pos).lift(.5); this.fx.hearts(q1, 6); this.fx.fluff(q1, UP, 14); const j = this.foes.indexOf(e); if (j >= 0) this.foes.splice(j, 1); this.pals.splice(i, 1); e.dispose(); } }
-    this.homely();
+    this.homely(); this.extras(dt);
   }
   /** Freed bears turn up at home, a few more after every camp. */
   homely() { const P = this.player.pos, near = P.z < 15 && P.z > -9 && Math.abs(P.x) < 10, n = Math.min(8, Math.floor(this.sv.freed / 4) + (this.sv.done.till ? 1 : 0)), W = [...SEAT.slice(0, n).map((s, i) => [HK[i % HK.length], s]), ...['boss', 'wringer', 'snow'].filter((_, i) => this.sv.done[['red', 'wringer', 'snow'][i]]).map(k => [k, SEAT2[k]])], L = this.pals.filter(e => e.home_); if (!near) { if (L.length && P.z > 20) for (const e of L) { e.dispose(); this.pals.splice(this.pals.indexOf(e), 1); } return; } if (L.length < W.length && P.z > (this.sv.flags.end ? -99 : 6.5)) { const i = L.length, [kd, s] = W[i], e = new Dyed(this, kd, V(s[0], 0, s[1])); e.live({ p: s, yaw: yawTo({ x: s[0], z: s[1] }, { x: 0, z: 0 }) }); e.dead = true; e.home_ = true; e.st = 'homely'; e.bear.u.uDye.value = 0; e.bear.setFace('calm'); e.anim.style = 'calm'; if (e.mal) { e.mal.removeFromParent(); e.mal = null; } if (e.hand) e.hand.visible = false; e.lid?.removeFromParent(); e.anim.play('sit', { fade: 0 }); e.mind = function (dt) { this.t += dt; this.move(0, 0, dt, 9); this.lookP = P2(this.g); this.lookW = .6; if (this.t > 4 + i && Math.random() < dt * .2) { this.t = 0; this.anim.play(i % 2 ? 'wave' : 'clap', { fade: .3 }); } else if (this.t > 1.8 && this.anim.name !== 'sit') this.anim.play('sit', { fade: .4 }); this.post(dt); return true; }; this.pals.push(e); } }
@@ -275,4 +279,4 @@ export class Quest extends Game {
 }
 const P2 = g => g.player, DOOR = V(...HOME.door), SEAT = [[-5.9, -5.2], [6.4, -4.2], [-4.2, -5.7], [6.5, -1.4], [-6.4, 1.2], [5.4, -5.4], [-6.4, -3.6], [-1, -5.8]], SEAT2 = { boss: [1.5, -5.5], wringer: [-6.3, 3.6], snow: [3.6, -5.6] }, HK = ['brawler', 'thrower', 'cub', 'blade', 'gun', 'jest']; let bubbleG, bubbleM, lavM;
 export { Nav };
-Object.assign(Quest.prototype, Trials);
+Object.assign(Quest.prototype, Trials, Extras);

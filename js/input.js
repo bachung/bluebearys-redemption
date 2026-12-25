@@ -51,7 +51,7 @@ export class Input {
       const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, gx = dz(gp.axes[0]), gy = dz(gp.axes[1]), six = this.padInfo.raw && gp.axes.length > 4, rx = dz(gp.axes[six ? 3 : 2] || 0), ry = dz(gp.axes[six ? 4 : 3] || 0); if (gx || gy || rx || ry) this.set('pad'); x += gx; y += gy; this.rx = rx; this.lx += rx * Math.abs(rx) * dt * 3.6 * this.sens; this.ly += ry * Math.abs(ry) * dt * 2.2 * this.sens; if (rx || ry) this.lookT = 0;
       const st = gp.buttons.map(b => b.pressed || b.value > .5); if (six) { st[100] = gp.axes[5] > .3; st[101] = gp.axes[2] > .3; }
       for (const i in st) { const d = st[i], a = this.act('g' + i); if (d && !this.pad[i]) { this.set('pad'); if (this.capture) this.capture('g' + i); else { if (a) this.press(a); this.nav.push(+i); if (+i === 0 || a === 'pause') this.hit.push('start'); } } else if (!d && this.pad[i] && a) this.release(a); this.pad[i] = d; }
-      const sy = Math.abs(gx) > .6 || Math.abs(gy) > .6 ? (Math.abs(gx) > Math.abs(gy) ? (gx > 0 ? 15 : 14) : gy > 0 ? 13 : 12) : 0; if (sy && sy !== this.navS) this.nav.push(sy); this.navS = sy;
+      const sy = Math.abs(gx) > .6 || Math.abs(gy) > .6 ? (Math.abs(gx) > Math.abs(gy) ? (gx > 0 ? 15 : 14) : gy > 0 ? 13 : 12) : 0; if (sy && sy !== this.navS && !this.still) this.nav.push(sy); this.navS = sy;
     }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.mx = x; this.my = y;
   }

@@ -234,7 +234,7 @@ export class Player extends Actor {
         if (d > 1.02 && !this.hug) { this.move(Math.sin(y) * 2.4, Math.cos(y) * 2.4, dt, 8); } else { this.move(0, 0, dt, 14); if (!this.hug && this.sh) { this.hug = true; this.anim.play('hug', { fade: .3 }); this.bear.setFace('sleep'); G.audio.play('ready'); } if (Math.random() < dt * 5) G.fx.hearts(a1.set((this.pos.x + b.pos.x) / 2, this.pos.y + 1.1, (this.pos.z + b.pos.z) / 2), 1); } break; }
     }
     const bm = this.sword.userData.bladeMat.uniforms, col = STANCE[this.stance].col; this.col.lerp(a4.setRGB(...col), 1 - Math.exp(-9 * dt)); bm.c.value.copy(this.col); bm.k.value = damp(bm.k.value, .85 + this.thread * .005 + (trail ? 1.0 : 0) + (this.ctrT > 0 ? 1.4 : 0) + (this.st === 'charge' ? clamp(this.t) * 1.6 : 0), 14, dt); bm.uT.value += dt;
-    this.trailK = trail; this.scabbard(dt); this.post(dt); this.bear.group.updateMatrixWorld(); this.bear.tip(a1, .24); this.bear.tip(a2, BLADE.b); this.trail.update(G.time, a1, a2, trail);
+    if (this.trT > 0) trail = 1; this.trailK = trail; this.scabbard(dt); this.post(dt); this.bear.group.updateMatrixWorld(); this.bear.tip(a1, .24); this.bear.tip(a2, BLADE.b); this.trail.update(G.time, a1, a2, trail);
   }
   wave() { if (this.thread >= 25) { this.thread -= 25; this.g.slashWave(this, 30); } }
   heal(n) { this.hp = Math.min(this.max, this.hp + n); this.healed = 1; }
