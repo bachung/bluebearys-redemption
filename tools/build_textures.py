@@ -3,7 +3,7 @@ import sys,numpy as np
 from PIL import Image,ImageFilter
 from scipy import ndimage as ndi
 from concurrent.futures import ProcessPoolExecutor
-out=sys.argv[1]
+out=sys.argv[1] if len(sys.argv)>1 else '.'
 ss=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 def pn(shape,fy,fx,seed,oct=4,g=.5):
     """periodic smooth noise, ~[-1,1]"""
