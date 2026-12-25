@@ -14,9 +14,9 @@ Choose Normal or Lethal on the title screen for either one.
 
 ## Fighting
 
-- **Blue star:** parry only.
+- **Blue star:** parry only. It follows any dodge.
 - **Red cross:** dodge only.
-- **No glint:** parry, guard or dodge.
+- **No glint:** parry it for a big opening, or guard. A dodge works too, but it has to be late (bears follow an early one), and the opening is smaller.
 - **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights.
 - **Standoffs:** hold light attack, and let go when the bear lunges.
 
