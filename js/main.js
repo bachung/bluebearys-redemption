@@ -9,6 +9,7 @@ import { Fx } from './fx.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { inputName } from './hud.js';
+import { Menus } from './nav.js';
 import { Hud2 } from './hud2.js';
 import { Quest, Nav } from './quest.js';
 import { Sewing } from './tree.js';
@@ -134,7 +135,7 @@ function endPoster() { for (const c of cast) { c.cloth?.forEach(q => q.dispose()
 let paused = false, fade = 0, fadeT = 0;
 function mode(m) { body.className = m + (input.device === 'touch' ? ' touch' : ''); }
 function begin(w) { audio.start(); audio.play('ui'); fade = 1; endPoster(); game.player.bear.group.visible = true; game.start(w); audio.mode = 'calm'; camera.far = 60; mode('play'); input.active = true; input.take(); input.lock(); $('menu').hidden = true; paused = false; }
-function sheet(t, text, stats, btns, opts) { $('mTitle').textContent = t; $('mText').textContent = text; $('mText').hidden = !text; $('mStats').textContent = stats; $('mStats').hidden = !stats; $('opts').hidden = $('mKeys').hidden = $('how').hidden = !opts; const r = $('mBtns'); r.replaceChildren(...btns.map(([l, f], i) => { const b = document.createElement('button'); b.textContent = l; if (i) b.className = 'alt'; b.onclick = f; return b; })); $('menu').hidden = false; $('menu').classList.toggle('end', !opts); $('banner').classList.remove('on'); input.active = false; input.unlock(); r.firstElementChild?.focus({ preventScroll: true }); }
+function sheet(t, text, stats, btns, opts) { nav.forget($('menu')); $('mTitle').textContent = t; $('mText').textContent = text; $('mText').hidden = !text; $('mStats').textContent = stats; $('mStats').hidden = !stats; $('opts').hidden = $('mKeys').hidden = $('how').hidden = !opts; const r = $('mBtns'); r.replaceChildren(...btns.map(([l, f], i) => { const b = document.createElement('button'); b.textContent = l; if (i) b.className = 'alt'; b.onclick = f; return b; })); $('menu').hidden = false; $('menu').classList.toggle('end', !opts); $('banner').classList.remove('on'); input.active = false; input.unlock(); r.firstElementChild?.focus({ preventScroll: true }); }
 function pause() { if (game.state !== 'play' || paused) return; paused = true; audio.ctx?.suspend?.(); sheet('Paused', '', '', [['Resume', resume], ['Graphics', openGfx], ['Take a photo', openPhoto], ...(game.story ? [['Map', openMap]] : []), ['Set buttons', rebind], ...(game.story ? [['Back to the last sewing kit', () => { audio.ctx?.resume?.(); wake2(); }], ['Save and leave', () => { game.save(); location.reload(); }]] : [['Restart wave', () => { audio.ctx?.resume?.(); begin2(game.wave); }]])], true); padNote(); }
 function padNote() {
   const p = input.padInfo, desk = input.glyphs === 'desk'; $('padNote').hidden = input.device === 'touch';
@@ -144,27 +145,30 @@ function padNote() {
 const ACTS = [['use', 'Hug, talk, use'], ['crouch', 'Sneak'], ['sling', 'Aim slingshot'], ['armc', 'Change weapon'], ['map', 'Map'], ['light', 'Light attack'], ['heavy', 'Heavy attack'], ['dodge', 'Dodge'], ['parry', 'Parry and guard'], ['stance', 'Change stance'], ['crush', 'Comfort Crush'], ['rip', 'Seam Rip'], ['lock', 'Lock on'], ['swap', 'Switch target'], ['pause', 'Pause']];
 function rebind() {
   let i = 0, t = 0; const next = {}, used = new Set(), show = () => { $('bStep').textContent = `${i + 1} of ${ACTS.length}`; $('bAct').textContent = ACTS[i][1]; };
-  const close = save => { input.capture = null; clearTimeout(t); $('bind').hidden = true; if (save) { input.custom = { ...input.custom }; for (const [id, a] of Object.entries(next)) for (const k in input.custom) if (input.custom[k] === a && (k[0] === 'g') === (id[0] === 'g')) delete input.custom[k]; Object.assign(input.custom, next); store.set({ binds: input.custom }); hud.device(input.device, input); padNote(); } input.down = {}; input.take(); input.takeNav(); setTimeout(() => $('mBtns').firstElementChild?.focus({ preventScroll: true }), 60); };
+  const close = save => { input.capture = input.held = null; clearTimeout(t); $('bind').hidden = true; if (save) { input.custom = { ...input.custom }; for (const [id, a] of Object.entries(next)) for (const k in input.custom) if (input.custom[k] === a && (k[0] === 'g') === (id[0] === 'g')) delete input.custom[k]; Object.assign(input.custom, next); store.set({ binds: input.custom }); hud.device(input.device, input); padNote(); } input.down = {}; input.take(); input.takeNav(); };
   const step = () => { input.capture = null; clearTimeout(t); t = setTimeout(() => { if (++i >= ACTS.length) return close(true); $('bGot').textContent = ''; show(); input.capture = got; }, 380); };
   const got = id => { if (used.has(id)) { $('bGot').textContent = `${inputName(id, input.glyphs)} is already taken`; return; } used.add(id); next[id] = ACTS[i][0]; $('bGot').textContent = inputName(id, input.glyphs); step(); };
-  $('bSkip').onclick = step; $('bStop').onclick = () => close(false); $('bDef').onclick = () => { input.custom = {}; store.set({ binds: {} }); hud.device(input.device, input); padNote(); close(false); }; $('bGot').textContent = ''; show(); $('bind').hidden = false; document.activeElement?.blur(); setTimeout(() => { if (!$('bind').hidden) input.capture = got; }, 250);
+  $('bSkip').onclick = step; $('bStop').onclick = () => close(false); $('bDef').onclick = () => { input.custom = {}; store.set({ binds: {} }); hud.device(input.device, input); padNote(); close(false); }; $('bGot').textContent = ''; show(); $('bind').hidden = false; document.activeElement?.blur(); input.held = b => b === 1 ? close(false) : step(); $('bHold').hidden = input.device !== 'pad'; $('bHold').textContent = `Hold any button to skip, or hold ${/ps/.test(input.glyphs) ? 'Circle' : 'B'} to cancel.`; setTimeout(() => { if (!$('bind').hidden) input.capture = got; }, 250);
 }
 /** The graphics panel sits beside a live picture: the frozen fight, or the title scene. */
-const photo = new Photo({ camera, el: canvas, G: () => game, input, done() { $('menu').hidden = false; input.take(); input.takeNav(); setTimeout(() => $('mBtns').firstElementChild?.focus({ preventScroll: true }), 30); } }); function openPhoto() { $('menu').hidden = true; photo.open(cam); }
+const photo = new Photo({ camera, el: canvas, G: () => game, input, done() { $('menu').hidden = false; input.take(); input.takeNav(); } }); function openPhoto() { $('menu').hidden = true; photo.open(cam); }
 const chart = new HouseMap({ G: () => game, close: closeMap }); let mapFrom = false;
 function openMap() { mapFrom = paused; if (!paused) { paused = true; input.active = false; input.unlock(); audio.ctx?.suspend?.(); } $('menu').hidden = true; chart.show(); }
-function closeMap() { chart.hide(); if (mapFrom) { $('menu').hidden = false; $('mBtns').firstElementChild?.focus({ preventScroll: true }); input.take(); input.takeNav(); } else resume(); }
+function closeMap() { chart.hide(); if (mapFrom) { $('menu').hidden = false; input.take(); input.takeNav(); } else resume(); }
 let gfxBack = null;
-function openGfx() { gfxBack = document.activeElement; $('menu').hidden = true; $('gfx').hidden = false; gfx.sync(); $('gRows').scrollTop = 0; $('g_q').focus({ preventScroll: true }); }
+function openGfx() { nav.forget($('gfx')); gfxBack = document.activeElement; $('menu').hidden = true; $('gfx').hidden = false; gfx.sync(); $('gRows').scrollTop = 0; $('g_q').focus({ preventScroll: true }); }
 function closeGfx() { $('gfx').hidden = true; if (paused) $('menu').hidden = false; input.take(); input.takeNav(); gfxBack?.focus?.({ preventScroll: true }); }
-/** Lets a gamepad drive the menus: move between controls, press them, or go back. */
-function menuNav() {
-  const G = !$('gfx').hidden, W = !$('sew').hidden, box = chart.on ? $('map') : photo.on ? $('photo') : G ? $('gfx') : W ? $('sew') : $('menu'), N = input.takeNav(); if (box.hidden || !$('bind').hidden || !N.length) return; const L = [...box.querySelectorAll('button,select,input')].filter(e => e.offsetParent && !e.disabled); let i = L.indexOf(document.activeElement); const f = L[i];
-  for (const b of N) { if (b === 12 || b === 13 || ((b === 14 || b === 15) && !(f && /range|select/.test(f.type)))) { i = i < 0 ? 0 : (i + (b === 13 || b === 15 ? 1 : -1) + L.length) % L.length; L[i]?.focus(); L[i]?.scrollIntoView({ block: 'nearest' }); }
-    else if (b === 14 || b === 15) { const d = b === 15 ? 1 : -1; if (f.type === 'range') f.value = +f.value + d * f.step; else f.selectedIndex = Math.max(0, Math.min(f.options.length - 1, f.selectedIndex + d)); f.dispatchEvent(new Event('input')); f.dispatchEvent(new Event('change')); }
-    else if (b === 0) { (L[i] || L[0])?.click(); return; } else if (b === 1 || input.act('g' + b) === 'pause') { if (chart.on) return closeMap(); if (photo.on) return photo.close(); if (G) return closeGfx(); if (W) return closeSew(); if (paused) return resume(); } }
-}
-function resume() { paused = false; $('menu').hidden = true; input.active = true; input.take(); audio.ctx?.resume?.(); input.lock(); }
+/** Every screen a controller can be on, topmost first. */
+const nav = new Menus(input, [
+  { el: $('bind'), open: () => !$('bind').hidden, hold: () => true, quiet: true },
+  { el: photo.box, open: () => photo.on, back: () => photo.close() },
+  { el: $('map'), open: () => chart.on, back: closeMap, scroll: 'mapBox', pan: true, also: ['map', 'swap'] },
+  { el: $('gfx'), open: () => !$('gfx').hidden, back: closeGfx, scroll: 'gRows', list: 'gRows' },
+  { el: $('sew'), open: () => !$('sew').hidden, back: closeSew, scroll: 'sew', tabs: 'sewTabs' },
+  { el: $('menu'), open: () => !$('menu').hidden, get back() { return paused ? resume : null; }, scroll: 'menu', list: 'opts' },
+  { el: $('begin'), open: () => body.classList.contains('title') && !tale.busy, title: true, quiet: true, first: () => $('tale') }
+], inputName);
+function resume() { paused = false; $('menu').hidden = true; input.active = true; input.take(); input.down = {}; audio.ctx?.resume?.(); input.lock(); }
 /** Story: the rooms load behind the title, so wait for the one the save is in. */
 let loading = null;
 function fetchWorld() { return loading ??= (async () => { const n = fetch('assets/nav.json').then(r => r.json()).then(j => { game.nav = new Nav(j); }).catch(() => { }); try { await open.load(); await n; } catch (e) { console.error(e); loading = null; throw e; } })(); }
@@ -175,7 +179,7 @@ async function tale(fresh) {
 }
 function wake2(again) { paused = false; $('menu').hidden = true; fade = 1; game.save(); if (game.trial && again) game.again(game.trial.id); else game.wake(); mode('play'); body.classList.add('story'); input.active = true; input.take(); input.lock(); }
 const sew = new Sewing({ G: () => game, close: closeSew, go(id) { closeSew(); game.sv.rest = id; fade = 1; game.wake(); }, again(id) { closeSew(); fade = 1; game.again(id); } });
-function openSew(id) { paused = true; input.active = false; input.unlock(); sew.show(id); } function closeSew() { sew.hide(); paused = false; input.active = true; input.take(); input.takeNav(); input.down = {}; input.lock(); }
+function openSew(id) { paused = true; input.active = false; input.unlock(); nav.forget($('sew')); sew.show(id); } function closeSew() { sew.hide(); paused = false; input.active = true; input.take(); input.takeNav(); input.down = {}; input.lock(); }
 function begin2(w) { paused = false; $('menu').hidden = true; fade = 1; game.start(w, true); audio.mode = 'calm'; mode('play'); input.active = true; input.take(); input.lock(); }
 function ended(s) {
   const S = game.stats, n = (v, a, b) => `${v} ${v === 1 ? a : b || a + 's'}`, mm = Math.floor(S.time / 60) + ':' + String(Math.floor(S.time % 60)).padStart(2, '0'), st = `${n(S.freed, 'bear')} comforted · ${n(S.parries, 'perfect parry', 'perfect parries')} · ${n(S.counters, 'counter')} · longest combo ${S.best} · ${mm}`;
@@ -194,7 +198,7 @@ $('sens').value = store.get().sens || 1; input.sens = +$('sens').value; $('sens'
 input.custom = store.get().binds || {}; input.style = $('glyph').value = store.get().glyph || 'auto'; if (!$('glyph').value) input.style = $('glyph').value = 'auto';
 $('glyph').onchange = e => { input.style = e.target.value; store.set({ glyph: input.style }); hud.device(input.device, input); padNote(); };
 $('snd').checked = store.get().snd !== false; audio.muted = !$('snd').checked; $('snd').onchange = e => { audio.mute(!e.target.checked); store.set({ snd: e.target.checked }); };
-input.onDevice = d => { hud.device(d, input); if (paused) padNote(); }; hud.device(input.device, input); addEventListener('resize', resize);
+input.onDevice = d => { hud.device(d, input); nav.hint(); if (paused) padNote(); }; hud.device(input.device, input); addEventListener('resize', resize);
 let last = 0, warm = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (gfx.skip(now)) return; const rdt = Math.min(.05, (now - last) / 1000 || .016), raw = (now - last) / 1000; last = now; if (!DBG.has('manual')) tick(rdt, raw);
@@ -202,7 +206,7 @@ function frame(now) {
 /** Whoever is close enough to bend the grass. */
 const nb = [], near = () => { nb.length = 0; nb.push(game.player); const p = game.player.pos; for (const L of [game.foes, game.pals]) for (const e of L) if (nb.length < 10 && !nb.includes(e) && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 14) nb.push(e); return nb; };
 function tick(rdt, raw) {
-  input.poll(rdt); if (input.active) input.nav.length = 0; else { if (body.classList.contains('title') && $('gfx').hidden) for (const b of input.takeNav()) { if (b === 14 || b === 15) { diff0 = setDiff(b === 14 ? 'normal' : 'lethal'); audio.play('ui'); } else if (b === 12 || b === 13) { const L = [...document.querySelectorAll('#begin button')].filter(e => e.offsetParent), i = L.indexOf(document.activeElement); L[(i + (b === 13 ? 1 : i < 0 ? 0 : -1) + L.length) % L.length].focus(); } } menuNav(); } if (body.classList.contains('title')) { const h = input.take(), a = document.activeElement, own = a?.closest?.('#begin') && a.tagName === 'BUTTON', pad = input.device === 'pad'; if (!$('gfx').hidden) ; else if (h.includes('start') || (pad && h.includes('dodge'))) { if (!own) return tale(false); if (pad) return a.click(); } }
+  input.poll(rdt); if (input.active) input.nav.length = 0; nav.tick(rdt); if (!input.active && !photo.on) input.lx = input.ly = 0; if (body.classList.contains('title')) input.take();
   if (input.hit.includes('pause')) { input.hit = input.hit.filter(x => x !== 'pause'); if (!paused) pause(); } { const m = input.hit.includes('map'), s = game?.story && input.hit.includes('swap') && !game.foes.some(e => !e.dead && !e.calm); if (m || s) { input.hit = input.hit.filter(x => x !== 'map' && x !== 'swap'); if (game?.story && !paused && game.state === 'play' && !game.duo) openMap(); } } if (paused) { input.take(); if (photo.on) { photo.update(rdt); if (game.story) open.update(.0001, camera, game.player.pos, near()); renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); return; } if (!$('gfx').hidden && !cast.length) { renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); gfx.frame(raw || .016); } return; }
   furShared.uTime.value += rdt; orbMat.uniforms.uT.value += rdt; const f = post.fin.uniforms;
   if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); open.update(rdt, camera, game.player.pos, near()); } lods(rdt); hud.update(game, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut'; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = 1.0; }
@@ -217,7 +221,7 @@ function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, 0, 1.2, 9, 0, 9); 
   game = new Quest({ scene, world, fx, input, audio, hud, cam, tex: a }); game.diff = diff0; game.onEnd = ended; game.saveA = () => store.set({ wave: game.wave }); game.store = q => store.set({ quest: q }); game.F = field; game.O = open; game.lens = camera; game.onSew = openSew; game.player.bear.group.visible = false; buildPoster();
   const sv = store.get(); if (sv.wave > 0 && sv.wave < WAVES.length) { $('cont').hidden = false; $('cont').textContent = `Arena, wave ${sv.wave + 1}`; } if (sv.quest?.flags?.door) { $('tale').textContent = 'Continue story'; $('anew').hidden = false; }
   window.claude?.hot?.snapshot?.(() => { if (game.story) { game.save(); return { wave: null, story: true }; } return { wave: game.state === 'play' ? game.wave : null, loop: game.loop }; }); 
-  try { await renderer.compileAsync(scene, camera); } catch { } poster(.016); post.render(scene, camera, .016, bears()); $('load').querySelector('i').style.width = '100%'; mode('title'); if (!DBG.has('manual')) setTimeout(() => fetchWorld().catch(() => { }), 400); window.G = { open, field, game, cam, camera, scene, tale, fetchWorld, hud, post, tick, begin, input, renderer, THREE, world, fx, gfx, get tier() { return gfx.tier; }, poster };
+  try { await renderer.compileAsync(scene, camera); } catch { } poster(.016); post.render(scene, camera, .016, bears()); $('load').querySelector('i').style.width = '100%'; mode('title'); if (!DBG.has('manual')) setTimeout(() => fetchWorld().catch(() => { }), 400); window.G = { open, field, game, cam, nav, camera, scene, tale, fetchWorld, hud, post, tick, begin, input, renderer, THREE, world, fx, gfx, get tier() { return gfx.tier; }, poster };
   window.claude?.hot?.ready?.(d => { if (d?.story) tale(false).then(() => { if (game.story) pause(); }); else if (d?.wave != null) { game.loop = d.loop || 0; begin(d.wave); pause(); } });
   document.title = "Bluebeary's Redemption"; body.dataset.ready = 1; last = performance.now(); requestAnimationFrame(frame);
 })();

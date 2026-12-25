@@ -12,7 +12,7 @@ const LAB = {
 };
 const DESK = { kEnter: 'A', kSpace: 'Y', kTab: 'View', kEscape: 'B', m0: 'R2', m2: 'L2' }, MB = { 0: 'Click', 1: 'Middle click', 2: 'Right click', 3: 'Mouse 4', 4: 'Mouse 5' };
 /** Readable name for a captured input such as 'kKeyF', 'm2' or 'g5'. */
-export function inputName(id, style) { const n = id.slice(1); if (id[0] === 'g') return (B[style] || B.xbox)[n] || (n === '100' ? 'RT' : n === '101' ? 'LT' : 'Button ' + n); if (style === 'desk' && DESK[id]) return DESK[id]; return id[0] === 'm' ? MB[n] || 'Mouse ' + n : n.replace(/^(Key|Digit)/, '').replace(/^(Control|Shift|Alt)(Left|Right)$/, '$1').replace(/^Numpad/, 'Num ').replace('Escape', 'Esc'); }
+export function inputName(id, style) { const n = id.slice(1); if (id[0] === 'g') return (B[style] || B.xbox)[n] || ({ 112: '↑', 113: '↓', 114: '←', 115: '→' })[n] || (n === '100' ? 'RT' : n === '101' ? 'LT' : 'Button ' + n); if (style === 'desk' && DESK[id]) return DESK[id]; return id[0] === 'm' ? MB[n] || 'Mouse ' + n : n.replace(/^(Key|Digit)/, '').replace(/^(Control|Shift|Alt)(Left|Right)$/, '$1').replace(/^Numpad/, 'Num ').replace('Escape', 'Esc'); }
 export const ICON = { needle: '<svg viewBox="0 0 20 20"><path d="M10 1.500l1.400 14-1.400 3-1.400-3z"/><path d="M6 6.500h8" fill="none" stroke="currentColor" stroke-width="1.600"/></svg>', thimble: '<svg viewBox="0 0 20 20"><path d="M5 15V8a5 5 0 0 1 10 0v7z"/><path d="M3 17h14" fill="none" stroke="currentColor" stroke-width="2.200"/></svg>', ribbon: '<svg viewBox="0 0 20 20"><path d="M2 12c3-8 6-8 8-2s5 6 8-2" fill="none" stroke="currentColor" stroke-width="3"/></svg>' };
 const kb = a => a.map(k => `<kbd>${k}</kbd>`).join(''), v = new THREE.Vector3();
 export class Hud {

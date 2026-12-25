@@ -37,7 +37,7 @@ export const Quiet = {
   },
   museTick(dt) {
     const q = this.muse, P = this.player; for (const c of this.seats || []) if (c) { const d = dist(c.p, P.pos); c.g.visible = d < 40; if (d < 9 && !this.sv.flags['qx' + c.i]) this.sv.flags['qx' + c.i] = 1; c.l.material.color.setRGB(2.6, 1.55, .62).multiplyScalar(1 + Math.sin(this.time * 2.3 + c.i) * .06 + Math.sin(this.time * 7.1) * .03); } if (!q) return; if (P.st !== 'muse' || P.dead || this.peaceT < 1) return this.museEnd(false); q.t += dt;
-    const x = this.input.mx || 0; if (Math.abs(x) < .3) q.arm = true; else if (q.arm && Math.abs(x) > .55 && !q.end) { q.arm = false; q.sel = (q.sel + (x > 0 ? 1 : 2)) % 3; this.audio.play('ui'); [...$('muse').querySelectorAll('button')].forEach((b, k) => b.classList.toggle('cur', k === q.sel)); }
+    const D = this.input.pad, x = this.input.mx || (D[15] || D[115] ? 1 : D[14] || D[114] ? -1 : 0); if (Math.abs(x) < .3) q.arm = true; else if (q.arm && Math.abs(x) > .55 && !q.end) { q.arm = false; q.sel = (q.sel + (x > 0 ? 1 : 2)) % 3; this.audio.play('ui'); [...$('muse').querySelectorAll('button')].forEach((b, k) => b.classList.toggle('cur', k === q.sel)); }
     const C = this.cam, y = q.c.s.p[3] - (q.end ? 0 : (q.sel - 1) * .42); if (Math.abs(this.input.rx || 0) < .1) { C.yaw += angDiff(C.yaw, y) * (1 - Math.exp(-1.8 * dt)); C.pitch = damp(C.pitch, q.end ? .20 : .11, 1.8, dt); } if (Math.random() < dt * 3) { a1.copy(P.pos); a1.x += (Math.random() - .5) * 5; a1.z += (Math.random() - .5) * 5; a1.y += .3 + Math.random() * 1.3; this.fx.add.emit(a1, UP.clone().multiplyScalar(.08), { life: 2.4, s0: .02, s1: .01, c: [1.3, 1.0, .5] }); }
     if (q.end) { q.end += dt; if (q.end > 6.5) this.museEnd(true); }
   },
