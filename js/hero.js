@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, angDiff, rand, smooth } from './util.js';
 import { Player, STANCE, STANCES, RIP, fwd, yawTo, dist } from './game.js';
+import './moves2.js';
 import { HERO } from './anim.js';
 import { STEP, CLIMB } from './field.js';
 import { Trail } from './fx.js';
@@ -19,9 +20,9 @@ export class Hero extends Player {
   // ------------------------------------------------------------------ what is in the paws and what is on the back
   /** Puts every weapon where it belongs right now. */
   rack() {
-    const a = this.arm, st = this.g.story, own = a => !!this.g.owns?.(a), out = !this.sh; this.scab.visible = true; this.sword.visible = true;
+    const a = this.arm, st = this.g.story , out = !this.sh; this.scab.visible = true; this.sword.visible = true;
     const put = (o, on, home, x, y, z, rx, ry, rz) => { const p = on ? home : this.back; if (o.parent !== p) p.add(o); if (on) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); } else { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); } };
-    this.nR.visible = this.nL.visible = !!st && own('twin'); this.sci.visible = !!st && own('snip'); const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .10, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .10, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .30, -.075, .10, 1.571, 3.02);
+    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .10, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .10, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .30, -.075, .10, 1.571, 3.02);
     this.bear.blades = a === 'snip' ? this.sci.userData.blades : null; if (!this.bear.blades) for (const [i, b] of this.sci.userData.blades.entries()) b.rotation.x = i ? -.05 : .05; this.sl.visible = false;
   }
   sheath(v) {
@@ -35,7 +36,7 @@ export class Hero extends Player {
   setStance(s) { if (!this.g.story) return super.setStance(s); if (STANCE[s]?.arm) { this.wield(s); return; } if (this.arm !== 'katana') { if (this.g.knows(s || this.lastSt)) this.lastSt = s || this.lastSt; this.wield('katana'); return; } super.setStance(s); this.lastSt = this.stance; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const G = this.g; if (!G.story) { this.crK = 0; return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st];
+    const G = this.g; if (!G.story) { this.crK = 0; return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
     if (this.cr && (st === 'attack' || st === 'charge' || st === 'parry' || st === 'riposte' || st === 'duel' || st === 'knock' || st === 'rip')) this.cr = false; if (this.cr && st === 'free' && this.run > .3 && I.down.dodge && this.t > .6) this.cr = false;
     this.crK = damp(this.crK, this.cr && (st === 'free' || st === 'noto' || st === 'aim') ? 1 : 0, 12, dt); this.top = lerp(4.6, 2.5, this.crK); this.pace = lerp(1, this.soft ? .62 : .50, this.crK) * (this.wet > .05 ? .90 : 1) * (G.has('spring') ? 1.07 : 1) * (this.wait > 0 ? .4 : 1);
     const cv = G.inCover(this.pos), low = this.crK > .5 || st === 'sneak'; this.cover = cv && low && this.st !== 'attack' && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 2); if (this.cover !== this.wasCover) { this.wasCover = this.cover; G.audio.play('rustle', .8); G.hud.hide?.(this.cover); }

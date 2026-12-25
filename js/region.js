@@ -8,11 +8,12 @@ import { furnish } from './level.js';
 export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
-  shop: { fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, rim: [1.0, .62, .42] },
-  laundry: { fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, rim: [.45, .85, 1.0] },
-  garden: { fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, rim: [.62, .85, 1.25] },
-  fort: { fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, rim: [.95, .62, .72] }
+  shop: { fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, fs: .8, rim: [1.0, .62, .42] },
+  laundry: { fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, fs: .7, rim: [.45, .85, 1.0] },
+  garden: { fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .62, ps: .29, rim: [.62, .85, 1.25] },
+  fort: { fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, fs: .62, ps: .36, sk: .72, rim: [.95, .62, .72] }
 };
+const S0 = { r: 0, g: 0, b: 0, s: 0 };
 const COMMON = /* glsl */`
 precision highp sampler3D; precision highp sampler2DShadow;
 #define saturate(a) clamp(a,0.,1.)
@@ -64,7 +65,7 @@ const WATER = {
 };
 const GRASS = {
   vertexShader: `attribute vec4 aO; attribute vec4 aR; varying vec3 vC,vN,vP; varying vec2 vLm; varying float vH,vW; varying vec4 vS; uniform mat4 uShM; uniform float uTime,uGrow; uniform vec4 uLu; uniform vec4 uBend[10]; uniform float uFar;
-  void main(){ float s=aR.x*uGrow, tall=aR.z; float c=cos(aO.w),n=sin(aO.w); vec3 p=position; float d=distance(cameraPosition.xz,aO.xz); float fade=smoothstep(uFar,uFar*.72,d+aR.w*uFar*.12); s*=fade; p*=vec3(s*mix(1.,.62,tall),s,s*mix(1.,.62,tall)); vec3 q=vec3(p.x*c+p.z*n,p.y,-p.x*n+p.z*c); vec3 w=q+aO.xyz; float h=q.y;
+  void main(){ float s=aR.x*uGrow, tall=aR.z; float c=cos(aO.w),n=sin(aO.w); vec3 p=position; float d=distance(cameraPosition.xz,aO.xz); float fade=smoothstep(uFar,uFar*.72,d+aR.w*uFar*.12); s*=fade*mix(1.,mix(.30,1.,smoothstep(.9,2.5,d)),tall); p*=vec3(s*mix(1.,.62,tall),s,s*mix(1.,.62,tall)); vec3 q=vec3(p.x*c+p.z*n,p.y,-p.x*n+p.z*c); vec3 w=q+aO.xyz; float h=q.y;
     float g=sin(uTime*1.3+aO.x*.42+aO.z*.31)*.5+sin(uTime*2.1+aO.x*.9-aO.z*.7)*.25+.35; w.x+=g*h*h*.22; w.z+=g*h*h*.13; w.xz+=vec2(sin(uTime*5.+aR.w*40.),cos(uTime*4.3+aR.w*70.))*.018*h;
     for(int i=0;i<10;i++){ vec4 b=uBend[i]; if(b.w<=0.) continue; vec2 e=w.xz-b.xz; float L=length(e)+1e-3; float k=smoothstep(b.w,b.w*.15,L)*step(abs(aO.y-b.y),1.2); w.xz+=e/L*k*h*.75; w.y-=k*h*.50; }
     vH=clamp(position.y,0.,1.); vW=tall; vN=normalize(vec3(normal.x*c+normal.z*n,normal.y+.5,-normal.x*n+normal.z*c)); vP=w; vLm=(aO.xz-uLu.xy)*uLu.zw; vC=mix(vec3(.060,.125,.045),vec3(.115,.175,.065),aR.y)*mix(vec3(1.),vec3(1.10,1.02,.72),tall); vS=uShM*vec4(w,1.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
@@ -78,7 +79,7 @@ function tuft(n = 6) { const P = [], N = [], I = []; for (let b = 0; b < n; b++)
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere(), m4 = new THREE.Matrix4();
 export class Region {
   constructor(open, bin, lm) {
-    const { head, geo } = this.bin = bin; this.o = open; this.name = head.name; this.head = head; this.group = new THREE.Group(); this.group.visible = false; const S = head.sun, P = this.place = PLACE[this.name], v = head.vol; this.sunD = V3(...S.dir).normalize(); this.sunC = new THREE.Color(...S.col).multiplyScalar(S.e);
+    const { head, geo } = this.bin = bin; this.o = open; this.name = head.name; this.head = head; this.group = new THREE.Group(); this.group.visible = false; const S = head.sun, P = this.place = PLACE[this.name], v = head.vol; this.sunD = V3(...S.dir).normalize(); this.sunC = new THREE.Color(...S.col).multiplyScalar(S.e * (P.sk || 1));
     const tx = (a, f = THREE.RGBAFormat) => { const t = new THREE.Data3DTexture(new Uint8Array(a), v.dim[0], v.dim[2], v.dim[1]); t.format = f; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; }, n = v.dim[0] * v.dim[1] * v.dim[2]; this.va = geo.vol ? geo.vol.attributes.a.array : new Uint8Array(n * 4).fill(110); this.vb = geo.vol ? geo.vol.attributes.b.array : new Uint8Array(n * 4).fill(128);
     let ht = null, hu = new THREE.Vector4(0, 0, 0, 0); if (head.terrain) { const t = head.terrain, h = geo.terrain.attributes.h.array, d = new Uint16Array(h.length); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(h[i]); ht = new THREE.DataTexture(d, t.nx, t.nz, THREE.RedFormat, THREE.HalfFloatType); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.needsUpdate = true; hu.set(t.x0, t.z0, 1 / t.step, 1); this.hill = { ...t, h }; }
     const D = v.dim, U = this.u = { ...shared, tVa: { value: tx(this.va) }, tVb: { value: tx(this.vb) }, uVmin: { value: V3(...v.min) }, uVinv: { value: V3(1 / v.step[0], 1 / v.step[1], 1 / v.step[2]) }, uVdim: { value: V3(1 / D[0], 1 / D[1], 1 / D[2]) }, uAmp: { value: P.amp }, uSunC: { value: this.sunC }, uSunD: { value: this.sunD }, uShade: { value: 1 }, tHt: { value: ht }, uHt: { value: hu }, uHasH: { value: ht ? 1 : 0 }, uWet: { value: head.water ? head.water.y : -99 } };
@@ -123,7 +124,7 @@ function skyDome() {
 /** Everything outside the workshop, streamed in behind the first screen. */
 export class Open {
   constructor(scene, world, field, tex) {
-    Object.assign(this, { scene, world, field, tex }); this.r = {}; this.zone = null; this.k = 1; this.bend = { value: Array.from({ length: 10 }, () => new THREE.Vector4()) }; this.rip = { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -9, 0)) }; this.ri = 0; this.q = 1; this.sm = { r: 0, g: 0, b: 0, s: 0 }; this.sky = skyDome(); this.sky.visible = false; scene.add(this.sky); this.room = [];
+    Object.assign(this, { scene, world, field, tex }); this.r = {}; this.zone = null; this.sunS = 0; this.k = 1; this.bend = { value: Array.from({ length: 10 }, () => new THREE.Vector4()) }; this.rip = { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -9, 0)) }; this.ri = 0; this.q = 1; this.sm = { r: 0, g: 0, b: 0, s: 0 }; this.sky = skyDome(); this.sky.visible = false; scene.add(this.sky); this.room = [];
   }
   async load(onStep) {
     const { fromBase64 } = await import('./util.js'), get = async f => { const r = await fetch('assets/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return fromBase64([new Uint8Array(await r.arrayBuffer())]); }, tl = async (f, c) => { const t = await rgbTex('assets/' + f); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -139,9 +140,9 @@ export class Open {
   /** Moves the one shadow-casting light, picks the haze and decides which rooms are drawn. */
   update(dt, cam, P, bears) {
     const w = this.world, sun = w.sun, n = this.where(P.x, P.z), dz = n === 'shop' && P.z < 12 ? clamp((P.z - 9.4) / 2) : !n && P.z > 6.4 ? clamp((9.4 - P.z) / 2) : Math.abs(Math.abs(P.x) - 32) < 2.4 ? clamp((Math.abs(Math.abs(P.x) - 32) - .1) / 1.6) : 1; this.k = dz;
-    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); }
+    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; }
     const R = this.r[n]; if (R) {
-      const D = R.sunD, L = 40; if (!this.lp || Math.abs(P.x - this.lp.x) + Math.abs(P.z - this.lp.z) + Math.abs(P.y - this.lp.y) > .01) this.lp = V3(P.x, P.y, P.z); const s = 2 * 15 / 2048 * 8, rx = Math.round(P.x / s) * s, rz = Math.round(P.z / s) * s, ry = Math.round(P.y / s) * s; sun.position.set(rx - D.x * L, ry - D.y * L, rz - D.z * L); sun.target.position.set(rx, ry, rz); sun.angle = Math.atan(13.5 / L); sun.shadow.camera.near = L - 18; sun.shadow.camera.far = L + 18; sun.map = w.white; sun.color.copy(R.sunC).multiplyScalar(R.place.amp * .72 * this.k); shared.uShK.value = this.k * (n === 'garden' || n === 'fort' ? .9 : 1); w.sunDir.copy(D).negate(); furShared.uSunDir.value.copy(w.sunDir);
+      const D = R.sunD, L = 40; if (!this.lp || Math.abs(P.x - this.lp.x) + Math.abs(P.z - this.lp.z) + Math.abs(P.y - this.lp.y) > .01) this.lp = V3(P.x, P.y, P.z); const s = 2 * 15 / 2048 * 8, rx = Math.round(P.x / s) * s, rz = Math.round(P.z / s) * s, ry = Math.round(P.y / s) * s; sun.position.set(rx - D.x * L, ry - D.y * L, rz - D.z * L); sun.target.position.set(rx, ry, rz); sun.angle = Math.atan(13.5 / L); sun.shadow.camera.near = L - 18; sun.shadow.camera.far = L + 18; sun.map = w.white; this.sunS += (clamp(R.sample(P.x, P.y + .6, P.z, S0).s) - this.sunS) * (1 - Math.exp(-7 * dt)); sun.color.copy(R.sunC).multiplyScalar(R.place.amp * (R.place.ps || .46) * this.k * (.05 + .95 * this.sunS)); shared.uShK.value = this.k * (n === 'garden' || n === 'fort' ? .9 : 1); w.sunDir.copy(D).negate(); furShared.uSunDir.value.copy(w.sunDir);
     } else { w.homeSun(); sun.color.multiplyScalar(this.k); shared.uShK.value = 0; }
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); shared.uShM.value.copy(sun.shadow.matrix); shared.tSh.value = sun.shadow.map?.depthTexture || null; if (!shared.tSh.value) shared.uShK.value = 0;
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const c = cam.position, near = (x, z, d) => Math.hypot(c.x - x, c.z - z) < d;
