@@ -44,7 +44,7 @@ export class Dyed extends Foe {
   equip() {
     const T = this.T, B = this.bear, g = this.g, t = this.type; if (g.story || t !== 'boss') dress(B, { boss: 'king' }[t] || t); if (this.boss) B.setFace?.('angry');
     if (t === 'shield') { this.mal = ladle(); B.weapon.add(this.mal); this.lid = potlid(); B.hold(this.lid, true); } else if (t === 'blade') { this.mal = bokken(); B.weapon.add(this.mal); } else if (t === 'snow') { this.mal = thorn(); B.weapon.add(this.mal); } else if (t === 'gun') { this.mal = popgun(); B.weapon.add(this.mal); } else if (t === 'wringer') { this.mal = dolly(); B.weapon.add(this.mal); this.trail = new Trail(g.scene, [.35, .9, 1.1]); }
-    if (T.tr) this.trail = new Trail(g.scene, T.tr); if (t === 'snow') { B.group.updateMatrixWorld(true); this.cloth = cape(B, g.scene, '#dfe9f4', '#3f6f9a'); }
+    if (T.tr) this.trail = new Trail(g.scene, T.tr); if (t === 'snow') { B.group.updateMatrixWorld(true); this.cloth = cape(B, g.scene, '#8fa9c6', '#2f5a86'); }
   }
   /** Set down in the world going about its business. job: { p:[x,z], yaw, way:[[x,z],...], doze, box } */
   live(job) {
