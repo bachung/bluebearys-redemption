@@ -20,10 +20,11 @@ export class Post {
     // ambient occlusion from depth alone, half res: grounds the bears against the floor and each other
     this.ao = pass({ tD: { value: null }, uIP: { value: new THREE.Matrix4() }, uP: { value: new THREE.Vector2(1, 1) }, px: { value: new THREE.Vector2() }, uR: { value: .30 } }, `
       varying vec2 vU; uniform sampler2D tD; uniform mat4 uIP; uniform vec2 uP,px; uniform float uR;
-      vec3 P(vec2 u){ vec4 p=uIP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.); return p.xyz/p.w; }
-      void main(){ vec3 p=P(vU); if(-p.z>16.){ gl_FragColor=vec4(1.,-p.z,0.,1.); return; } vec3 r=P(vU+vec2(px.x,0.))-p,l=p-P(vU-vec2(px.x,0.)),u=P(vU+vec2(0.,px.y))-p,d=p-P(vU-vec2(0.,px.y)); vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));
+      // always read the middle of a depth texel: a half-res pixel sits on the corner of four, and rounding there turned whole rows into creases
+      vec3 P(vec2 u){ u=(floor(u/px)+.5)*px; vec4 p=uIP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.); return p.xyz/p.w; }
+      void main(){ vec2 U=clamp((floor(gl_FragCoord.xy)*2.+.5)*px,px*1.5,1.-px*1.5); vec3 p=P(U); if(-p.z>16.){ gl_FragColor=vec4(1.,-p.z,0.,1.); return; } vec3 r=P(U+vec2(px.x,0.))-p,l=p-P(U-vec2(px.x,0.)),u=P(U+vec2(0.,px.y))-p,d=p-P(U-vec2(0.,px.y)); vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));
         float j=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); vec2 R=min(vec2(.22),uP*uR/max(.4,-p.z)*.5); float o=0.;
-        for(int i=0;i<12;i++){ float k=(float(i)+j)/12., a=(float(i)+j)*2.39996; vec3 v=P(vU+vec2(cos(a),sin(a))*R*k)-p; float L=length(v); o+=max(0.,dot(v,n)/(L+1e-4)-.14)*smoothstep(uR*1.6,uR*.35,L); }
+        for(int i=0;i<12;i++){ float k=(float(i)+j)/12., a=(float(i)+j)*2.39996; vec3 v=P(U+vec2(cos(a),sin(a))*R*k)-p; float L=length(v); o+=max(0.,dot(v,n)/(L+1e-4)-.14)*smoothstep(uR*1.6,uR*.35,L); }
         gl_FragColor=vec4(1.-min(1.,o/12.*2.3),-p.z,0.,1.); }`);
     this.aob = pass({ t: { value: null }, px: { value: new THREE.Vector2() } }, `varying vec2 vU; uniform sampler2D t; uniform vec2 px; void main(){ vec2 c=texture2D(t,vU).rg; float s=0.,W=0.; for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){ vec2 q=texture2D(t,vU+(vec2(x,y)+.5)*px).rg; float w=max(1e-3,1.-abs(q.g-c.g)*5.); s+=q.r*w; W+=w; } gl_FragColor=vec4(s/W,c.g,0.,1.); }`);
     // depth of field: half-res gather; sharp foreground never bleeds into the blur behind it
