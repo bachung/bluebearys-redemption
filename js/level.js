@@ -1,0 +1,52 @@
+// The second pass over the map, made for sneaking: crates to climb, planks to cross above a camp, and loose yarn to hide in.
+// Pieces come from the same kit as the baked rooms and read the same baked light, so they can be moved without baking anything again.
+const TAU = Math.PI * 2;
+/** Solid shape of each piece at scale 1: [half x, half z, height] for boxes, [radius, height] for round ones. */
+const SOLID = { block: [.56, .56, 1.13], bigblock: [1.12, 1.12, 2.26], crate: [.68, .68, 1.33], book: [.97, 1.28, .42], thinbook: [.97, 1.28, .28], gift: [.62, .62, 1.18], giftflat: [1.22, .92, .62], drum: [.86, 1.09], spool: [.42, .92], bigspool: [1.02, 2.10], towels: [1.18, .88, 1.24], soap: [.92, .60, .62], basket: [1.35, 1.34], flowerpot: [1.36, 2.24], smallpot: [.78, 1.34], bucket: [1.0, 2.1], domino: [.40, .12, 1.62], bookup: [.22, 1.28, 1.92], chair: [.58, .58, 1.2], peg: [.2, 1.9] };
+const WOOD = [.86, .80, .72], RED = [.95, .62, .58], BLUE = [.66, .80, .98], GOLD = [1, .86, .60];
+/** Every piece: kit name, x, y, z, turn, size, tint. */
+function pieces(P) {
+  const { put, plank } = P;
+  // ---- the Till: steps up to the counter, and a high road over the rug
+  P.at('shop'); put('crate', 10.35, 0, 44.6, .2); put('bigblock', 10.6, 0, 46.9, 0, 1, GOLD); put('crate', 10.75, 2.26, 47.3, .12); put('bigspool', 13.6, 0, 34.2, 0, 1, BLUE); put('crate', 11.6, 0, 33.4, .5); put('bigspool', 20.2, 0, 34.8, 0, 1, RED); plank(13.9, 2.10, 34.2, 19.9, 2.10, 34.8); put('bigblock', 25.0, 0, 39.4, .15, 1, BLUE); plank(20.6, 2.10, 35.1, 24.5, 2.26, 38.7); put('drum', 25.4, 0, 41.6, 0, 1); put('book', 8.6, 0, 37.0, .3, 1, RED); put('gift', 14.9, 0, 44.2, .4); put('crate', 22.6, 0, 44.4, -.2); put('crate', 24.0, 0, 44.6, .1); put('crate', 23.3, 1.33, 44.5, .25); put('bigblock', 26.0, 0, 44.4, 0, 1, GOLD); put('crate', 26.0, 2.26, 44.7, .3);
+  // ---- the High Shelf
+  put('bigblock', -19.2, 7, 45.4, .1, 1, BLUE); put('crate', -19.0, 7, 47.4, .3); put('bigspool', -25.4, 7, 45.6, 0, 1, GOLD); plank(-20.0, 9.26, 45.4, -25.0, 9.10, 45.6); put('crate', -27.4, 7, 46.2, .2); put('crate', -20.6, 7, 52.6, -.3); put('bigblock', -22.4, 7, 53.4, 0, 1, RED); put('drum', -26.6, 7, 51.0, 0);
+  put('crate', -6.2, 0, 34.5, .3); put('bigblock', -4.3, 0, 35.2, .1, 1, GOLD); put('drum', 1.6, 0, 40.2, 0); put('crate', 3.0, 0, 41.2, .2); put('gift', -9.4, 0, 47.2, .3);
+  // ---- the Soap Works
+  P.at('laundry'); put('crate', -44.6, -.4, 45.2, .2); put('crate', -46.0, -.4, 45.6, -.1); put('crate', -45.4, .93, 45.4, .3); put('towels', -56.6, -.4, 41.2, .2); put('crate', -57.6, -.4, 43.4, .1); put('crate', -56.2, -.4, 43.6, 0); put('crate', -56.8, .93, 43.5, .2); plank(-56.0, 2.26, 43.5, -50.4, 2.12, 44.0); put('bigspool', -50.0, 0.02, 44.0, 0, 1, BLUE); plank(-49.6, 2.12, 44.2, -45.7, 2.26, 45.3); put('basket', -44.6, -.4, 37.4, 0); put('soap', -56.8, -.4, 37.0, .6, 1.2); put('towels', -52.4, -.4, 33.4, 1.3); put('crate', -46.4, .1, 34.0, .4); put('basket', -40.0, -.4, 33.4, 0); put('towels', -38.6, -.4, 26.0, .4);
+  // ---- the Potting Bench
+  P.at('garden'); put('crate', 48.6, null, 54.4, .3); put('flowerpot', 50.4, null, 55.8, 0); put('bigspool', 55.4, null, 54.8, 0, 1, GOLD); plank(50.9, 2.24, 55.7, 55.0, 2.12, 54.9); plank(55.9, 2.12, 55.1, 58.4, 3.16, 57.6); put('crate', 60.4, null, 53.2, .4); put('crate', 61.6, null, 52.4, .1); put('crate', 61.0, 1.33, 52.8, .3); put('flowerpot', 47.6, null, 48.6, 0); put('smallpot', 46.0, null, 49.6, 0); put('smallpot', 57.8, null, 46.4, 0); put('crate', 53.0, null, 46.0, .2);
+  // ---- Toadstool Ring
+  put('flowerpot', 88.6, null, 12.4, 0); put('smallpot', 88.2, null, 14.6, 0); put('flowerpot', 94.6, null, 7.4, 0); plank(89.2, 'top', 12.0, 94.1, 'top', 7.7); put('crate', 99.6, null, 17.4, .3); put('bigspool', 98.6, null, 19.2, 0, 1, RED); put('crate', 96.2, null, 7.0, .4);
+  // ---- the Courtyard
+  P.at('fort'); for (const s of [-1, 1]) { const X = 72 + s * 12.2; put('crate', X + s * 1.8, 0, -17.6, .2 * s); put('bigblock', X, 0, -18.2, 0, 1, RED); put('bigblock', X, 0, -28.6, 0, 1, s > 0 ? GOLD : BLUE); plank(X, 2.26, -18.9, X, 2.26, -23.4); put('bigspool', X, 0, -23.4, 0, 1, GOLD); plank(X, 2.12, -23.6, X, 2.26, -28.0); plank(X - s * .4, 2.26, -28.4, X - s * 5.0, 2.12, -30.4); put('bigspool', X - s * 5.4, 0, -30.5, 0, 1, RED); put('drum', X - s * 5.6, 0, -20.6, 0); } put('crate', 69.2, 0, -27.8, .2); put('crate', 75.4, 0, -20.2, -.3); put('gift', 66.4, 0, -25.4, .5); put('gift', 78.4, 0, -26.4, .2);
+}
+const YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
+/** Hiding places. y is the floor they grow on; null asks the ground. */
+export const COVER = [
+  // shop and Till
+  [2.6, 0, 20.4, 1.8, YARN], [-3.4, 0, 27.4, 1.7, YARN], [9.4, 0, 30.6, 1.9, OCHRE], [13.0, 0, 37.6, 1.6, OCHRE], [17.0, 0, 30.6, 1.7, OCHRE], [12.8, 0, 42.2, 1.8, OCHRE], [18.6, 0, 43.4, 1.6, OCHRE], [22.6, 0, 40.6, 1.7, OCHRE], [25.2, 0, 34.0, 1.6, OCHRE], [24.4, 0, 29.2, 1.7, OCHRE], [-8.6, 0, 38.8, 1.8, YARN], [1.4, 0, 47.6, 1.8, YARN], [-13.6, 0, 40.0, 1.5, YARN], [-24.6, 0, 33.6, 1.7, YARN],
+  [-17.8, 7, 50.4, 1.5, SHAG], [-20.6, 7, 48.8, 1.5, SHAG], [-24.2, 7, 48.0, 1.4, SHAG], [-28.2, 7, 49.2, 1.5, SHAG], [-24.6, 7, 52.6, 1.5, SHAG], [-22.0, 7, 43.9, 1.3, SHAG],
+  // laundry
+  [-42.4, null, 41.6, 1.7, LINT], [-42.2, null, 35.6, 1.7, LINT], [-48.4, null, 47.4, 1.7, LINT], [-53.8, null, 47.8, 1.6, LINT], [-58.6, null, 40.4, 1.8, LINT], [-54.6, null, 34.6, 1.6, LINT], [-48.2, null, 41.4, 1.5, LINT], [-52.4, null, 40.6, 1.5, LINT], [-40.4, null, 22.4, 1.7, LINT],
+  // garden: the long grass is there already, these fill the bare paths
+  [51.6, null, 48.0, 1.8, MOSS], [57.2, null, 50.0, 1.7, MOSS], [50.0, null, 52.4, 1.6, MOSS], [58.8, null, 55.0, 1.6, MOSS], [48.6, null, 44.8, 1.9, MOSS], [62.6, null, 49.0, 1.9, MOSS], [55.0, null, 57.6, 1.6, MOSS],
+  [90.6, null, 9.6, 1.7, MOSS], [97.6, null, 9.2, 1.7, MOSS], [91.0, null, 17.6, 1.7, MOSS], [95.8, null, 16.6, 1.6, MOSS], [100.4, null, 13.2, 1.7, MOSS], [86.0, null, 9.8, 1.9, MOSS], [92.4, null, 23.2, 1.9, MOSS], [101.6, null, 20.0, 1.9, MOSS],
+  // fort
+  [66.2, 0, -16.6, 1.7, SHAG], [77.8, 0, -16.6, 1.7, SHAG], [63.0, 0, -21.4, 1.6, SHAG], [81.0, 0, -21.4, 1.6, SHAG], [64.0, 0, -26.8, 1.6, SHAG], [80.0, 0, -26.8, 1.6, SHAG], [71.6, 0, -19.2, 1.6, SHAG], [68.4, 0, -31.0, 1.6, SHAG], [75.6, 0, -31.0, 1.6, SHAG], [72.2, 0, -26.8, 1.4, SHAG]
+];
+/** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
+export function lay(region, floor, field) {
+  const out = []; let cur = ''; const P = {
+    at(n) { cur = n; },
+    put(k, x, y, z, yaw = 0, s = 1, tint = [1, 1, 1]) { if (cur !== region) return; const S = SOLID[k]; if (y === null) { const R = S.length === 3 ? Math.max(S[0], S[1]) : S[0]; y = Infinity; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) y = Math.min(y, floor(x + a * R * .7, z + b * R * .7)); y -= .03; } const h = S[S.length - 1] * s; if (S.length === 3) field.box(x, z, S[0] * s, S[1] * s, y, y + h, yaw); else field.cyl(x, z, S[0] * s, y, y + h); P.tops.push([x, z, y + h]); const c = Math.cos(yaw) * s, i = Math.sin(yaw) * s; out.push([k, [c, 0, i, x, 0, s, 0, y, -i, 0, c, z], tint]); },
+    /** A ruler laid between two points. 'top' rests it on whatever was put there. */
+    plank(x0, y0, z0, x1, y1, z1) { if (cur !== region) return; const T = (x, z) => P.tops.filter(t => Math.hypot(t[0] - x, t[1] - z) < 1.6).reduce((a, t) => Math.max(a, t[2]), 0); if (y0 === 'top') y0 = T(x0, z0); if (y1 === 'top') y1 = T(x1, z1); const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) + .5, yaw = Math.atan2(dx, dz), dy = (y1 - y0) * L / (L - .5), D = Math.hypot(L, dy), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (y0 + y1) / 2, w = .58; field.ramp(mx, mz, w, L / 2, yaw, Math.min(y0, y1) - .12, my - dy / 2 + .10, my + dy / 2 + .10); const c = Math.cos(yaw), s = Math.sin(yaw), cp = L / D, sp = dy / D, k = D / 6, q = w / .45; out.push(['ruler', [c * q, -s * sp, s * cp * k, mx, 0, cp, sp * k, my, -s * q, -c * sp, c * cp * k, mz], WOOD]); },
+    tops: []
+  }; pieces(P); return out;
+}
+/** Adds the pieces to a room's instance lists before it is built. */
+export function furnish(bin, field) {
+  const list = lay(bin.head.name, (x, z) => { const g = field.ground(x, z, 6); return g === -Infinity ? 0 : g; }, field), by = {}; for (const [k, m, t] of list) (by[k] ??= []).push([m, t]);
+  for (const k in by) { const g = bin.geo['i:' + k], n = g ? g.attributes.m.array.length / 12 : 0, M = new Float32Array((n + by[k].length) * 12), T = new Uint8Array((n + by[k].length) * 4).fill(255), mk = (a, s) => ({ array: a, itemSize: s, count: a.length / s }); if (g) { M.set(g.attributes.m.array); T.set(g.attributes.tint.array); } by[k].forEach(([m, t], i) => { M.set(m, (n + i) * 12); T.set(t.map(v => v * 255 | 0), (n + i) * 4); }); bin.geo['i:' + k] = { attributes: { m: mk(M, 12), tint: mk(T, 4) } }; }
+}

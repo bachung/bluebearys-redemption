@@ -11,7 +11,15 @@ export const LOOKS = {
   blue: { body: '#8399ad', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
   red: { body: '#b81015', patch: '#eccb93', nose: '#100c0b', len: .0180 },
   boss: { body: '#7d0a10', patch: '#c99a5c', nose: '#0c0908', len: .0195 },
-  tan: { body: '#a97a45', patch: '#b3241f', nose: '#2a1b14', len: .0180 }
+  tan: { body: '#a97a45', patch: '#b3241f', nose: '#2a1b14', len: .0180 },
+  cocoa: { body: '#b0131b', patch: '#d9a878', nose: '#100c0b', len: .0180, tan: '#6d4630', tanPad: '#d8b48a' },
+  honey: { body: '#c21a14', patch: '#f0d39a', nose: '#100c0b', len: .0185, tan: '#cf9440', tanPad: '#8a4a26' },
+  cream: { body: '#c0202a', patch: '#f3e2c4', nose: '#1a100e', len: .0185, tan: '#dcc7a0', tanPad: '#b98560' },
+  slate: { body: '#a81018', patch: '#cfc3b0', nose: '#100c0b', len: .0180, tan: '#7d7a78', tanPad: '#d9cdbb' },
+  rust: { body: '#b5160f', patch: '#e8b98a', nose: '#100c0b', len: .0180, tan: '#a4532a', tanPad: '#ecc9a0' },
+  cub: { body: '#d02430', patch: '#f6dcb0', nose: '#1a100e', len: .0165, tan: '#d8b070', tanPad: '#7a4a2c' },
+  soak: { body: '#7a2448', patch: '#5d8f96', nose: '#0f0c10', len: .0240, tan: '#8a6a4a', tanPad: '#4f8f95' },
+  snow: { body: '#e9edf4', patch: '#c3d3e6', nose: '#39405a', len: .0200, tan: '#f2f5fa', tanPad: '#9fc3df' }
 };
 const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#060506', roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.6 });
 const feltMat = new THREE.MeshStandardMaterial({ color: '#0a0808', roughness: .85 });

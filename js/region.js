@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { clamp, parseBin, rand } from './util.js';
 import { furShared } from './fur.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6;
-export const shared = { uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise };
+import { uDoor } from './world.js';
+import { furnish } from './level.js';
+export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
   shop: { fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, rim: [1.0, .62, .42] },
@@ -126,7 +128,7 @@ export class Open {
   async load(onStep) {
     const { fromBase64 } = await import('./util.js'), get = async f => { const r = await fetch('assets/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return fromBase64([new Uint8Array(await r.arrayBuffer())]); }, tl = async (f, c) => { const t = await rgbTex('assets/' + f); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const [k, ti, tn, so, sn] = await Promise.all([get('w_kit.txt'), tl('tile.jpg', 1), tl('tile_n.jpg'), tl('soil.jpg', 1), tl('soil_n.jpg')]); this.kit = parseBin(k); shared.tWd.value = this.tex.wood; shared.tWn.value = this.tex.wood_n; shared.tPl.value = this.tex.plaster; shared.tPn.value = this.tex.plaster_n; shared.tTi.value = ti; shared.tTn.value = tn; shared.tSo.value = so; shared.tSn.value = sn;
-    const one = async n => { const [b, g, gs, t, ts] = await Promise.all([get(`w_${n}.txt`), ...['g', 'gs', 't', 'ts'].map(s => rgbTex(`assets/w_${n}_${s}.webp`))]); return [n, parseBin(b), { g, gs, t, ts }]; }, add = ([n, b, l]) => { if (b.head.terrain) this.field.hills.push({ ...b.head.terrain, h: b.geo.terrain.attributes.h.array }); this.field.load(b.head.col); if (b.head.water) this.field.water.push(b.head.water); this.r[n] = new Region(this, b, l); onStep?.(n); };
+    const one = async n => { const [b, g, gs, t, ts] = await Promise.all([get(`w_${n}.txt`), ...['g', 'gs', 't', 'ts'].map(s => rgbTex(`assets/w_${n}_${s}.webp`))]); return [n, parseBin(b), { g, gs, t, ts }]; }, add = ([n, b, l]) => { if (b.head.terrain) this.field.hills.push({ ...b.head.terrain, h: b.geo.terrain.attributes.h.array }); this.field.load(b.head.col); furnish(b, this.field); if (b.head.water) this.field.water.push(b.head.water); this.r[n] = new Region(this, b, l); onStep?.(n); };
     add(await one('shop')); this.ready = true; for (const n of ['garden', 'laundry', 'fort']) add(await one(n)); this.all = true;
   }
   /** Name of the place a point is in. Null is the workshop. */
@@ -145,7 +147,7 @@ export class Open {
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const c = cam.position, near = (x, z, d) => Math.hypot(c.x - x, c.z - z) < d;
     const vis = { shop: n === 'shop' || (!n && c.z > -9) || (n === 'garden' && near(33, 24.5, 26)) || (n === 'laundry' && near(-33, 30, 24)), laundry: n === 'laundry' || (n === 'shop' && near(-31, 30, 46)), garden: n === 'garden' || (n === 'fort' && !this.hall(P.x, P.z)) || (n === 'fort' && c.z > -52) || (n === 'shop' && near(31, 24.5, 48)), fort: n === 'fort' || (n === 'garden' && c.z < 60) };
     for (const k in this.r) { const g = this.r[k]; g.group.visible = !!vis[k]; if (vis[k]) g.cull(cam, this.q); } this.sky.visible = !!(vis.garden && this.r.garden); const home = !n || (n === 'shop' && near(.4, 10, 30)); for (const o of this.room) o.visible = home;
-    this.mirrorY = n === 'laundry' ? this.r.laundry.head.water.y : n === 'garden' && near(77, 46, 34) ? this.r.garden.head.water.y : 0;
+    const wa = n === 'laundry' && R ? R : n === 'garden' && R && near(77, 46, 34) ? R : null, Mi = w.mirror; Mi.use = !n || (n === 'shop' && c.z < 9 && home) || !!wa; Mi.h = wa ? wa.head.water.y : 0; const live = Mi.on && !!Mi.rt; Mi.u.uRk.value = live && !wa ? 1 : 0; for (const k of ['laundry', 'garden']) { const u = this.r[k]?.wu; if (u) { u.tRf.value = Mi.rt?.texture || null; u.uRk.value = live && wa === this.r[k] ? 1 : 0; } }
     const B = this.bend.value; for (let i = 0; i < 10; i++) { const b = bears[i]; if (b) B[i].set(b.pos.x, b.pos.y, b.pos.z, .62 * b.bear.scale); else B[i].w = 0; }
   }
 }

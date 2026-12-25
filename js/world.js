@@ -9,9 +9,9 @@ export function collide(p, r) {
   for (const [x, z, R] of ROCKS) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = R + r; if (d < m && d > 1e-4) { p.x = x + dx / d * m; p.z = z + dz / d * m; } }
   p.x = clamp(p.x, -BOUNDS.x + r, BOUNDS.x - r); p.z = clamp(p.z, BOUNDS.z0 + r, BOUNDS.z1 - r);
 }
-function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null } = {}) {
+function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null, hole = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, ...opt });
-  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V') + (mirror ? 'M' : '');
+  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V') + (mirror ? 'M' : '') + (hole ? 'H' : '');
   m.onBeforeCompile = s => {
     s.uniforms.tLM = { value: lm }; s.uniforms.uLmax = { value: lmax }; s.uniforms.uEnvK = { value: env }; s.uniforms.uSat = { value: sat }; s.uniforms.uLift = { value: lift }; s.uniforms.uAmb = uAmb;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; varying vec3 vTint; ${lm ? 'attribute vec2 uv1; varying vec2 vLM;' : 'attribute vec4 light; varying vec3 vL;'}`)
@@ -23,6 +23,7 @@ function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null } = {}
         { vec3 gN = normalize(vNormal); float up = dot(geometryNormal-gN, normalize(viewMatrix[1].xyz*.6+vec3(0.,0.,.4))); bl *= clamp(1.+up*.9,.35,1.7); }   // keep the normal map alive under baked light
         irradiance += bl;
         radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness)*uEnvK*clamp(dot(bl,vec3(.33))*1.6,0.,1.);`);
+    if (hole) { s.uniforms.uDoor = uDoor; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform float uDoor;').replace('#include <color_fragment>', 'if(uDoor>0.&&vWP.z>7.&&vWP.x>-1.42&&vWP.x<2.22&&vWP.y<4.27&&vWP.y>-.1) discard;\n#include <color_fragment>'); }
     if (mirror) {
       Object.assign(s.uniforms, mirror.u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; uniform sampler2D tRf,tRd; uniform mat4 uRM,uRI; uniform float uRk; uniform vec2 uRn;`).replace('#include <opaque_fragment>', `
@@ -48,7 +49,7 @@ const MOODS = [
   { sun: [1.75, .26, .13], amb: [.62, .25, .21], key: [.86, .60, .58], glass: [.95, .105, .05], tint: [1.10, .88, .84], fog: [.42, .055, .030], rim: [1.9, .42, .22], shaft: 1.8 },
   { sun: [1.10, 1.02, .88], amb: [1.10, 1.02, .92], key: [1.12, 1.02, .92], glass: [1.1, 1.02, .9], tint: [1.07, 1.0, .91], fog: [.36, .24, .13], rim: [1.1, 1, .85], shaft: 1.2 }
 ];
-const uAmb = { value: new THREE.Color(1, 1, 1) };
+export const uDoor = { value: 0 }; const uAmb = { value: new THREE.Color(1, 1, 1) };
 /** Planar reflection for the boards. The blur grows with the distance between the floor and what it reflects, like worn varnish. */
 class Mirror {
   constructor() { this.cam = new THREE.PerspectiveCamera(); this.on = false; this.h = 0; this.use = true; this.M = new THREE.Matrix4(); this.pl = new THREE.Plane(); this.cp = new THREE.Vector4(); this.q = new THREE.Vector4(); this.div = 2; this.u = { tRf: { value: null }, tRd: { value: null }, uRM: { value: this.M }, uRk: { value: 0 }, uRn: { value: new THREE.Vector2(.08, 60) } }; }
@@ -85,7 +86,7 @@ export class World {
     const nm = (k, s) => ({ map: tex[k], normalMap: tex[k + '_n'], normalScale: new THREE.Vector2(s, s) });
     const mats = {
       floor: baked({ ...nm('wood', .6), roughness: .58 }, { lm: tex.lm_floor, lmax: L.floor, env: 1.1, sat: .74, lift: .012, mirror: this.mirror }),
-      shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7 }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4 }),
+      shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7, hole: true }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4, hole: true }),
       furn: baked({ ...nm('wood', .8), roughness: .62 }, { lm: tex.lm_furn, lmax: L.furn, env: .9 }),
       wood: baked({ ...nm('wood', .8), roughness: .62 }, { lmax: L.small, env: .9 }), cloth: baked({ roughness: .95 }, { lmax: L.small, env: .3 }), gloss: baked({ roughness: .28 }, { lmax: L.small, env: 1 }), metal: baked({ roughness: .36, metalness: .75 }, { lmax: L.small, env: 1.6 }),
       banner: baked({ map: tex.banner, roughness: .95, side: THREE.DoubleSide }, { lmax: L.small, env: .3 }), under: new THREE.MeshBasicMaterial({ color: '#050302' }),

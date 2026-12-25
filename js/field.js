@@ -56,15 +56,16 @@ export class Field {
     return best;
   }
   sees(a, ay, b, by) { const dx = b.x - a.x, dy = by - ay, dz = b.z - a.z, L = Math.hypot(dx, dy, dz) || 1; return this.ray(a.x, ay, a.z, dx / L, dy / L, dz / L, L) >= L - .02; }
+  map() { const n = 72 * 72; return { d: new Uint16Array(n), y: new Float32Array(n), q: new Int32Array(n) }; }
   /** Fills a small map around a point with the way to get there, climbing only what a bear can walk up. */
-  flow(p, y) {
-    const N = 72, s = .5, F = this.f ??= { d: new Uint16Array(N * N), y: new Float32Array(N * N), q: new Int32Array(N * N) }, x0 = p.x - N * s / 2, z0 = p.z - N * s / 2; F.x0 = x0; F.z0 = z0; F.d.fill(65535); const c = (N / 2) * N + N / 2; F.d[c] = 0; F.y[c] = y; let h = 0, t = 0; F.q[t++] = c;
+  flow(p, y, own) {
+    const N = 72, s = .5, F = own || (this.f ??= this.map()), x0 = p.x - N * s / 2, z0 = p.z - N * s / 2; F.x0 = x0; F.z0 = z0; F.d.fill(65535); const c = (N / 2) * N + N / 2; F.d[c] = 0; F.y[c] = y; let h = 0, t = 0; F.q[t++] = c;
     while (h < t) { const k = F.q[h++], i = k % N, j = k / N | 0, d = F.d[k]; for (let m = 0; m < 8; m++) { const a = i + DX[m], b = j + DZ[m]; if (a < 0 || b < 0 || a >= N || b >= N) continue; const n = b * N + a; if (F.d[n] !== 65535) continue; const X = x0 + a * s, Z = z0 + b * s, g = this.ground(X, Z, F.y[k] + STEP); if (g < F.y[k] - STEP || g === -Infinity || this.solid(X, Z, .3, g + STEP + .02, g + 1)) continue; if (m > 3) { const e = F.d[j * N + a], f = F.d[b * N + i]; if (e === 65535 && f === 65535) continue; } F.d[n] = d + (m > 3 ? 3 : 2); F.y[n] = g; F.q[t++] = n; } }
     F.N = N; F.s = s; return F;
   }
   solid(x, z, r, y0, y1) { for (const o of this.near(x, z)) if (!o.off && o.y0 < y1 && o.y1 > y0) { const t = this.top(o, x, z, r); if (t !== null && t > y0) return true; } return false; }
   /** Direction to walk from p along the last flow map, or null. */
-  way(p, out) { const F = this.f; if (!F || F.N === undefined) return null; const i = Math.round((p.x - F.x0) / F.s), j = Math.round((p.z - F.z0) / F.s); if (i < 1 || j < 1 || i >= F.N - 1 || j >= F.N - 1) return null; let b = F.d[j * F.N + i], q = -1; for (let m = 0; m < 8; m++) { const n = (j + DZ[m]) * F.N + i + DX[m]; if (F.d[n] < b) { b = F.d[n]; q = m; } } if (q < 0) return null; const x = F.x0 + (i + DX[q]) * F.s - p.x, z = F.z0 + (j + DZ[q]) * F.s - p.z, l = Math.hypot(x, z) || 1; out.x = x / l; out.z = z / l; return out; }
+  way(p, out, F = this.f) { if (!F || F.N === undefined) return null; const i = Math.round((p.x - F.x0) / F.s), j = Math.round((p.z - F.z0) / F.s); if (i < 1 || j < 1 || i >= F.N - 1 || j >= F.N - 1) return null; let b = F.d[j * F.N + i], q = -1; for (let m = 0; m < 8; m++) { const n = (j + DZ[m]) * F.N + i + DX[m]; if (F.d[n] < b) { b = F.d[n]; q = m; } } if (q < 0) return null; const x = F.x0 + (i + DX[q]) * F.s - p.x, z = F.z0 + (j + DZ[q]) * F.s - p.z, l = Math.hypot(x, z) || 1; out.x = x / l; out.z = z / l; return out; }
   wet(x, z, y) { for (const w of this.water) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && y < w.y + .02) return w.y - y; return 0; }
 }
 const NONE = [], DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
