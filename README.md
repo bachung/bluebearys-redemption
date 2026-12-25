@@ -11,7 +11,7 @@ Five waves, ending with Big Red. Choose Normal or Lethal on the title screen.
 - **Blue star:** parry only.
 - **Red cross:** dodge only.
 - **No glint:** parry, guard or dodge.
-- **Heavies** drain the gold guard bar. Once it breaks, switch to lights.
+- **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights.
 - **Standoffs:** hold light attack, and let go when the bear lunges.
 
 | Stance | Best against | Feel |
