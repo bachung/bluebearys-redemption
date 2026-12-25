@@ -118,3 +118,4 @@ body.done :is(#ask,#talk),body:has(#menu:not([hidden])) :is(#ask,#talk),body:has
 @media(prefers-reduced-motion:reduce){#spot.on,#purse b.pop{animation:none}}
 body:has(#card.on[data-s=gift]) #goal{opacity:0}body:has(#talk.on) #stance{opacity:.2}
 .cine :is(#hud,#marks,#tip,#ask,#pad){opacity:0!important;transition:opacity .8s}
+#sewBody .wide{grid-column:1/-1;margin-top:14px}
