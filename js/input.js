@@ -1,9 +1,9 @@
 // Keyboard + mouse, gamepad (PlayStation layout like the concept art) and touch, merged into one action state.
 // Enter doubles as parry in play: Steam's desktop layout turns a controller into keyboard and mouse, and its A button sends Enter.
-const KEYS = { KeyJ: 'light', KeyK: 'heavy', Space: 'dodge', ShiftLeft: 'dodge', KeyF: 'parry', KeyL: 'parry', Enter: 'parry', KeyQ: 'crush', KeyE: 'rip', KeyR: 'stance', KeyV: 'stance', KeyT: 'swap', Digit1: 'needle', Digit2: 'thimble', Digit3: 'ribbon', Tab: 'lock', KeyC: 'lock', Escape: 'pause', KeyP: 'pause' };
+const KEYS = { KeyJ: 'light', KeyK: 'heavy', Space: 'dodge', ShiftLeft: 'dodge', KeyF: 'parry', KeyL: 'parry', Enter: 'parry', KeyQ: 'crush', KeyE: 'use', KeyG: 'sling', KeyB: 'armc', Digit4: 'twin', Digit5: 'snip', ControlLeft: 'crouch', KeyR: 'stance', KeyV: 'stance', KeyT: 'swap', Digit1: 'needle', Digit2: 'thimble', Digit3: 'ribbon', Tab: 'lock', KeyC: 'crouch', Escape: 'pause', KeyP: 'pause' };
 const MOUSE = { 0: 'light', 2: 'heavy', 1: 'lock' };
-const PAD = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'dodge', 4: 'parry', 5: 'rip', 7: 'crush', 11: 'lock', 9: 'pause', 6: 'stance', 8: 'swap', 14: 'needle', 12: 'thimble', 15: 'ribbon', 13: 'stance' };
-const PAD_RAW = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'dodge', 4: 'parry', 5: 'rip', 100: 'crush', 101: 'stance', 10: 'lock', 6: 'swap', 7: 'pause' };   // a pad the browser has not remapped (100 and 101 = right and left trigger axes)
+const PAD = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'usep', 10: 'crouch', 4: 'parry', 5: 'rip', 7: 'crush', 11: 'lock', 9: 'pause', 6: 'stance', 8: 'swap', 14: 'needle', 12: 'thimble', 15: 'ribbon', 13: 'armc' };
+const PAD_RAW = { 2: 'light', 3: 'heavy', 1: 'dodge', 0: 'usep', 9: 'crouch', 4: 'parry', 5: 'rip', 100: 'crush', 101: 'stance', 10: 'lock', 6: 'swap', 7: 'pause' };   // a pad the browser has not remapped (100 and 101 = right and left trigger axes)
 export class Input {
   constructor(el) {
     this.el = el; this.down = {}; this.hit = []; this.mx = this.my = 0; this.lx = this.ly = this.rx = 0; this.device = matchMedia('(pointer:coarse)').matches ? 'touch' : 'kb'; this.pad = {}; this.keys = {}; this.touch = { x: 0, y: 0 }; this.lookT = 0; this.onDevice = () => { }; this.active = false; this.sens = 1; this.custom = {}; this.style = 'auto'; this.capture = null; this.padInfo = null; this.nav = []; this.arrows = this.wasd = this.mouse = false;

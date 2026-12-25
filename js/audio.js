@@ -56,6 +56,22 @@ export class Audio {
       case 'win': [0, 4, 7, 11, 12, 16, 19, 24].forEach((s, i) => this.box(t + i * .13, 293.66 * 2 ** (s / 12), .22)); break;
       case 'lose': [12, 10, 7, 3, 0].forEach((s, i) => this.box(t + i * .28, 220 * 2 ** (s / 12), .2)); break;
       case 'ui': this.box(t, 880, .12); break;
+      case 'huh': this.tn(t, { f: 290 * k * v, f2: 470 * k, ty: 'triangle', a: .03, d: .22, g: .20, rev: .4 }); this.tn(t, { f: 580 * k * v, f2: 930 * k, a: .03, d: .18, g: .05, rev: .5 }); break;
+      case 'alert': for (const [f, d] of [[740, 0], [784, 9]]) this.tn(t, { f, f2: f * 1.5, ty: 'sawtooth', a: .008, d: .26, g: .09, rev: .6, det: d }); this.taiko(t, .9); break;
+      case 'call': for (const d of [0, 13]) this.tn(t, { f: 210 * k, f2: 330 * k, ty: 'sawtooth', a: .04, d: .34, g: .11, rev: .5, det: d }); this.nz(t, { f: 700 * k, f2: 1100 * k, q: 1.5, a: .04, d: .28, g: .22, rev: .4 }); break;
+      case 'boing': this.tn(t, { f: 130, f2: 720, ty: 'triangle', a: .01, d: .42, g: .26, rev: .4 }); this.tn(t + .06, { f: 260, f2: 940, ty: 'sine', a: .01, d: .36, g: .12, rev: .4 }); break;
+      case 'pop': this.tn(t, { f: 720, f2: 160, a: .001, d: .09, g: .6 }); this.nz(t, { f: 1500, f2: 500, q: .8, a: .001, d: .08, g: .7, rev: .25 }); break;
+      case 'bubble': this.tn(t, { f: 420 * k * v, f2: 1300 * k, a: .004, d: .10, g: .20, rev: .4 }); break;
+      case 'stretch': this.nz(t, { f: 420, f2: 900, q: 6, a: .10, d: .14, g: .20 }); break;
+      case 'sling': this.tn(t, { f: 210 * v, f2: 120, ty: 'triangle', a: .001, d: .16, g: .34 }); this.nz(t, { f: 2200, f2: 700, q: 1.4, a: .001, d: .08, g: .4 }); break;
+      case 'clink': this.tn(t, { f: 2093 * v, a: .001, d: .22, g: .10, rev: .6 }); this.tn(t + .09, { f: 2637 * v, a: .001, d: .16, g: .06, rev: .6 }); this.nz(t, { f: 4200, q: 3, a: .001, d: .03, g: .3 }); break;
+      case 'button': this.tn(t, { f: 1568 * v, a: .001, d: .16, g: .10, rev: .4 }); this.tn(t + .06, { f: 2093 * v, a: .001, d: .24, g: .09, rev: .5 }); break;
+      case 'rustle': this.nz(t, { f: 2600 * v, f2: 4600, q: .8, a: .03, d: .14, g: .16 * k }); this.nz(t + .07, { f: 3400 * v, f2: 2200, q: .8, a: .02, d: .12, g: .10 * k }); break;
+      case 'hug': this.nz(t, { f: 480, f2: 260, ty: 'lowpass', a: .03, d: .22, g: .7 }); this.tn(t + .04, { f: 330, f2: 262, ty: 'triangle', a: .03, d: .3, g: .14, rev: .4 }); break;
+      case 'flump': this.nz(t, { f: 340, f2: 90, ty: 'lowpass', a: .004, d: .3, g: 1.1, rev: .15 }); this.tn(t, { f: 120, f2: 50, a: .003, d: .22, g: .5 }); break;
+      case 'yelp': this.tn(t, { f: 520 * v, f2: 820, ty: 'triangle', a: .01, d: .13, g: .20, rev: .4 }); this.tn(t + .10, { f: 760 * v, f2: 420, ty: 'triangle', a: .01, d: .16, g: .14, rev: .4 }); break;
+      case 'creak': for (let i = 0; i < 9; i++) this.tn(t + i * .11 + R() * .04, { f: 150 + i * 14 + R() * 30, f2: 190 + i * 10, ty: 'sawtooth', a: .02, d: .09, g: .05, rev: .5 }); this.nz(t + 1, { f: 260, ty: 'lowpass', a: .01, d: .3, g: .7, rev: .4 }); break;
+      case 'talk': for (let i = 0; i < 4; i++) this.tn(t + i * .075, { f: (240 + R() * 130) * k, f2: (230 + R() * 150) * k, ty: 'triangle', a: .012, d: .07, g: .11, rev: .2 }); break;
     }
   }
   taiko(t, g) { this.tn(t, { f: 96, f2: 44, a: .002, d: .42, g: .8 * g, rev: .25, bus: this.mus }); this.nz(t, { f: 500, f2: 160, ty: 'lowpass', a: .001, d: .09, g: .7 * g, rev: .2, bus: this.mus }); }

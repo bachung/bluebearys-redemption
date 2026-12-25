@@ -20,7 +20,7 @@ export function sash(bear, scene) {
   const B = bear.bones, balls = [[B.hips, .195], [B.thighL, .125, -.05], [B.thighR, .125, -.05], [B.shinL, .095], [B.shinR, .095]], tx = Math.cos(an), tz = -Math.sin(an);
   return [[-.012, .27, .056], [.014, .345, .062]].map(([o, len, w]) => new Cloth(scene, { cols: 3, rows: 10, width: w, length: len, flare: .35, mat: m.sash, balls, scale: bear.scale, drag: 1.9, wind: .8, pins: (out, u) => { const k = o + (u - .5) * .034; return on(bear, 'hips', kx + tx * k + Math.sin(an) * .016, Y - .008, kz + tz * k + Math.cos(an) * .016, out); } }));
 }
-export function cape(bear, scene) {
-  const m = mats(), Y = .612, col = waistband(bearSource().geo.bodyA, Y, .022, m.rope, .022, .185); col.position.copy(bear.rest.chest).negate(); bear.bones.chest.add(col); const B = bear.bones;
+export function cape(bear, scene, c1, c2) {
+  let m = mats(); if (c1) { const T = (k, c) => { const n = m[k].clone(); n.onBeforeCompile = m[k].onBeforeCompile; n.customProgramCacheKey = m[k].customProgramCacheKey; if (n.color) n.color.set(c); if (n.uniforms) n.uniforms = m[k].uniforms; return n; }; m = { ...m, cape: T('cape', c1), rope: T('rope', c2 || c1) }; for (const k of ['cape', 'rope']) m[k].map = null; } const Y = .612, col = waistband(bearSource().geo.bodyA, Y, .022, m.rope, .022, .185); col.position.copy(bear.rest.chest).negate(); bear.bones.chest.add(col); const B = bear.bones;
   return [new Cloth(scene, { cols: 8, rows: 9, width: .40, length: .50, flare: .45, ragged: .30, mat: m.cape, scale: bear.scale, drag: 2.2, wind: 1.3, stiff: 5, balls: [[B.chest, .215], [B.spine, .22], [B.hips, .225], [B.thighL, .13], [B.thighR, .13], [B.armL, .12], [B.armR, .12]], pins: (out, u) => { const an = 1.30 + u * (6.28318 - 2.60), r = col.userData.r(an) + .012; return on(bear, 'chest', Math.sin(an) * r, Y - .004, Math.cos(an) * r, out); } })];
 }

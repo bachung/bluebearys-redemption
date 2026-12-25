@@ -9,6 +9,7 @@ function pieces(P) {
   const { put, plank } = P;
   // ---- the Till: steps up to the counter, and a high road over the rug
   P.at('shop'); put('crate', 10.35, 0, 44.6, .2); put('bigblock', 10.6, 0, 46.9, 0, 1, GOLD); put('crate', 10.75, 2.26, 47.3, .12); put('bigspool', 13.6, 0, 34.2, 0, 1, BLUE); put('crate', 11.6, 0, 33.4, .5); put('bigspool', 20.2, 0, 34.8, 0, 1, RED); plank(13.9, 2.10, 34.2, 19.9, 2.10, 34.8); put('bigblock', 25.0, 0, 39.4, .15, 1, BLUE); plank(20.6, 2.10, 35.1, 24.5, 2.26, 38.7); put('drum', 25.4, 0, 41.6, 0, 1); put('book', 8.6, 0, 37.0, .3, 1, RED); put('gift', 14.9, 0, 44.2, .4); put('crate', 22.6, 0, 44.4, -.2); put('crate', 24.0, 0, 44.6, .1); put('crate', 23.3, 1.33, 44.5, .25); put('bigblock', 26.0, 0, 44.4, 0, 1, GOLD); put('crate', 26.0, 2.26, 44.7, .3);
+  P.wall(0, 56.6, 31, .5, -1, 15);   // the far wall is only baked solid up to the skirting
   // ---- the High Shelf
   put('bigblock', -19.2, 7, 45.4, .1, 1, BLUE); put('crate', -19.0, 7, 47.4, .3); put('bigspool', -25.4, 7, 45.6, 0, 1, GOLD); plank(-20.0, 9.26, 45.4, -25.0, 9.10, 45.6); put('crate', -27.4, 7, 46.2, .2); put('crate', -20.6, 7, 52.6, -.3); put('bigblock', -22.4, 7, 53.4, 0, 1, RED); put('drum', -26.6, 7, 51.0, 0);
   put('crate', -6.2, 0, 34.5, .3); put('bigblock', -4.3, 0, 35.2, .1, 1, GOLD); put('drum', 1.6, 0, 40.2, 0); put('crate', 3.0, 0, 41.2, .2); put('gift', -9.4, 0, 47.2, .3);
@@ -42,7 +43,7 @@ export function lay(region, floor, field) {
     put(k, x, y, z, yaw = 0, s = 1, tint = [1, 1, 1]) { if (cur !== region) return; const S = SOLID[k]; if (y === null) { const R = S.length === 3 ? Math.max(S[0], S[1]) : S[0]; y = Infinity; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) y = Math.min(y, floor(x + a * R * .7, z + b * R * .7)); y -= .03; } const h = S[S.length - 1] * s; if (S.length === 3) field.box(x, z, S[0] * s, S[1] * s, y, y + h, yaw); else field.cyl(x, z, S[0] * s, y, y + h); P.tops.push([x, z, y + h]); const c = Math.cos(yaw) * s, i = Math.sin(yaw) * s; out.push([k, [c, 0, i, x, 0, s, 0, y, -i, 0, c, z], tint]); },
     /** A ruler laid between two points. 'top' rests it on whatever was put there. */
     plank(x0, y0, z0, x1, y1, z1) { if (cur !== region) return; const T = (x, z) => P.tops.filter(t => Math.hypot(t[0] - x, t[1] - z) < 1.6).reduce((a, t) => Math.max(a, t[2]), 0); if (y0 === 'top') y0 = T(x0, z0); if (y1 === 'top') y1 = T(x1, z1); const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) + .5, yaw = Math.atan2(dx, dz), dy = (y1 - y0) * L / (L - .5), D = Math.hypot(L, dy), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (y0 + y1) / 2, w = .58; field.ramp(mx, mz, w, L / 2, yaw, Math.min(y0, y1) - .12, my - dy / 2 + .10, my + dy / 2 + .10); const c = Math.cos(yaw), s = Math.sin(yaw), cp = L / D, sp = dy / D, k = D / 6, q = w / .45; out.push(['ruler', [c * q, -s * sp, s * cp * k, mx, 0, cp, sp * k, my, -s * q, -c * sp, c * cp * k, mz], WOOD]); },
-    tops: []
+    wall(x, z, hx, hz, y0, y1) { if (cur === region) field.box(x, z, hx, hz, y0, y1); }, tops: []
   }; pieces(P); return out;
 }
 /** Adds the pieces to a room's instance lists before it is built. */

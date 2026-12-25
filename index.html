@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bluebeary's Redemption</title>
-<meta name="claude:search" content="A third-person 3D action game about a gray-blue plush bear with a glowing katana, fighting red-dyed teddy bears in a sunlit toy workshop. Three sword stances, guard breaks, perfect parries with counters, dodge-only and parry-only attacks, and standoffs, across four waves and a boss, on Normal or Lethal difficulty. Plays with keyboard and mouse, a gamepad or touch.">
+<meta name="claude:search" content="A third-person 3D action game about a gray-blue plush bear with a katana. Story mode is a small open world: a workshop, toy shop, moonlit garden, flooded laundry and dollhouse fortress, with stealth, falling hugs, three sword stances, twin needles, giant scissors, a slingshot, skills, camps, three bosses and side stories. Arena mode is the wave game. Normal or Lethal difficulty. Keyboard and mouse, gamepad or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya:wght@500;700&display=swap">
@@ -27,7 +27,12 @@
   <div id="combo"><b></b><span>stitches</span></div>
   <div id="boss"><h2>Big Red</h2><div class="bar"><i></i><b></b></div><div class="post"><b></b></div></div>
   <dl id="keys"></dl>
+  <div id="goal" hidden><i></i><span></span><em></em></div>
+  <div id="purse" hidden><p><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e9b542" stroke="#8f5f18" stroke-width="1.600"/><g fill="#6b4312"><circle cx="9" cy="9" r="1.500"/><circle cx="15" cy="9" r="1.500"/><circle cx="9" cy="15" r="1.500"/><circle cx="15" cy="15" r="1.500"/></g></svg><b>0</b></p><ul id="arms"></ul><div id="pips"></div></div>
 </section>
+<div id="veil"></div><div id="spot"></div><div id="reticle"></div>
+<div id="ask" hidden></div>
+<div id="talk" role="status" hidden></div>
 <div id="marks" aria-hidden="true"></div>
 <div id="lb"></div>
 <div id="tip"></div>
@@ -46,13 +51,17 @@
   <button data-act="rip" class="b6" aria-label="Seam Rip"><svg viewBox="0 0 24 24"><path d="M4 2l8 8 8-8 2 2-8 8 8 8-2 2-8-8-8 8-2-2 8-8-8-8z"/></svg></button>
   <button data-act="lock" class="b7" aria-label="Lock on"><svg viewBox="0 0 24 24"><path d="M11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg></button>
   <button data-act="stance" class="b9" aria-label="Change stance"><svg viewBox="0 0 24 24"><path d="M7 3L2 8l5 5V9h11V7H7zM17 11l5 5-5 5v-4H6v-2h11z"/></svg></button>
+  <button data-act="use" class="b10" aria-label="Hug, talk or use"><svg viewBox="0 0 24 24"><path d="M12 21C3 14 1 9 2 6c1-5 8-6 10 0 2-6 9-5 10 0 1 3-1 8-10 15z" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M8 11l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.200"/></svg></button>
+  <button data-act="crouch" class="b11" aria-label="Sneak"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.500" ry="4.500"/><circle cx="5" cy="10" r="2.200"/><circle cx="9.500" cy="6.500" r="2.200"/><circle cx="14.500" cy="6.500" r="2.200"/><circle cx="19" cy="10" r="2.200"/></svg></button>
+  <button data-act="sling" class="b12" aria-label="Aim the slingshot, let go to shoot"><svg viewBox="0 0 24 24" ><path d="M12 22v-8M12 14c-5 0-6-4-6-9M12 14c5 0 6-4 6-9M6 5c4 4 8 4 12 0" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></button>
+  <button data-act="armc" class="b13" aria-label="Change weapon"><svg viewBox="0 0 24 24"><path d="M4 20L19 5M20 20L5 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>
   <button data-act="pause" class="b8" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 </div>
 
 <main id="title">
   <h1><span>Bluebeary’s</span> <b>Redemption</b></h1>
   <div id="load"><div><i></i></div><p>Threading needles…</p></div>
-  <div id="begin"><fieldset id="diff"><legend>Difficulty</legend><label><input type="radio" name="diff" value="normal"><span>Normal</span></label><label><input type="radio" name="diff" value="lethal"><span>Lethal</span></label><p id="diffNote"></p></fieldset><button id="play">Begin</button><button id="cont" class="alt" hidden>Continue</button><button id="tGfx" class="alt">Graphics</button></div>
+  <div id="begin"><fieldset id="diff"><legend>Difficulty</legend><label><input type="radio" name="diff" value="normal"><span>Normal</span></label><label><input type="radio" name="diff" value="lethal"><span>Lethal</span></label><p id="diffNote"></p></fieldset><button id="tale">Story</button><button id="play" class="alt">Arena</button><button id="anew" class="alt" hidden>New story</button><button id="cont" class="alt" hidden>Continue</button><button id="tGfx" class="alt">Graphics</button></div>
 </main>
 
 <div id="menu" class="sheet" hidden>
@@ -72,6 +81,9 @@
   <header><h2 id="gHead">Graphics</h2><p id="gNow"></p></header>
   <div id="gRows"></div>
   <footer class="row"><button id="gBack">Done</button><button id="gReset" class="alt">Reset</button></footer>
+</section>
+<section id="sew" class="sheet" role="dialog" aria-labelledby="sewHead" hidden>
+  <div><header><h2 id="sewHead">Sewing kit</h2><p class="btns"><b id="sewBtn">0</b> buttons</p></header><div id="sewTabs"></div><p id="sewNote"></p><div id="sewBody"></div><div class="row"><button id="sewBack">Done</button></div></div>
 </section>
 <div id="fps" hidden></div>
 <div id="bind" class="sheet" role="dialog" aria-labelledby="bAct" hidden>
