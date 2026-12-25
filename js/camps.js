@@ -45,6 +45,6 @@ export const FINDS = [
 ];
 /** Friends. */
 export const PALS = {
-  patches: { name: 'Patches', p: [4.7, 0, 2.6], yaw: -1.9 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }
+  patches: { name: 'Patches', p: [5.3, 0, 4.3], yaw: -2.3 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }
 };
 export const HOME = { rest: [3.5, 0, 1.4, -1.9], door: [.4, 0, 6.0], box: [-20.2, 0, 18.6] };
