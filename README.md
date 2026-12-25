@@ -8,7 +8,7 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 **The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and three small favours, in one connected world. Freed bears move back into the workshop.
 
-**The Arena.** The original game: five waves in the workshop, ending with Big Red.
+**The Arena.** Eight waves in the workshop, ending with Big Red. After each one, pick one of three odd upgrades: parries that throw buttons, hugs that burst into stuffing, bears in the stands who pelt the others. No two runs are alike.
 
 Choose Normal or Lethal on the title screen for either one.
 
@@ -39,6 +39,9 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Buttons from freed bears buy skills at any sewing kit. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
+- Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools and the searchlight.
+- **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places.
+- Out in the house: a toy train to ride or rob, wandering duelists, and presents that may not be presents.
 
 ## Finding your way
 

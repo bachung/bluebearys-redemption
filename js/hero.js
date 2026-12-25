@@ -36,7 +36,7 @@ export class Hero extends Player {
   setStance(s) { if (!this.g.story) return super.setStance(s); if (STANCE[s]?.arm) { this.wield(s); return; } if (this.arm !== 'katana') { if (this.g.knows(s || this.lastSt)) this.lastSt = s || this.lastSt; this.wield('katana'); return; } super.setStance(s); this.lastSt = this.stance; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const G = this.g; if (!G.story) { this.crK = 0; this.bear.tilt = 0; return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
+    const G = this.g; if (!G.story) { this.crK = 0; this.bear.tilt = 0; if (this.st === 'yank') OWN.yank.call(this, dt, G.input, G); return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
     if (this.cr && (st === 'attack' || st === 'charge' || st === 'parry' || st === 'riposte' || st === 'duel' || st === 'knock' || st === 'rip')) this.cr = false; if (this.cr && st === 'free' && this.run > .3 && I.down.dodge && this.t > .6) this.cr = false;
     this.crK = damp(this.crK, this.cr && (st === 'free' || st === 'noto' || st === 'aim') ? 1 : 0, 12, dt); this.top = lerp(4.6, 2.5, this.crK); this.pace = lerp(1, this.soft ? .62 : .50, this.crK) * (this.wet > .05 ? .90 : 1) * (G.has('spring') ? 1.07 : 1) * (this.wait > 0 ? .4 : 1);
     const cv = G.inCover(this.pos), low = this.crK > .5 || st === 'sneak'; this.cover = cv && low && this.st !== 'attack' && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 2); if (this.cover !== this.wasCover) { this.wasCover = this.cover; G.audio.play('rustle', .8); G.hud.hide?.(this.cover); }
