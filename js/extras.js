@@ -6,10 +6,10 @@ import { HERO, FOE } from './anim.js';
 import { Mold, meshOf, once } from './arms.js';
 import { STANDS, GOLD, FINDS } from './camps.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a1 = V(), a2 = V(), UP = V(0, 1, 0), $ = i => document.getElementById(i), bx = (x, y, z) => new THREE.BoxGeometry(x, y, z), cy = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), sp = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b);
-const DYE = ['#c0303a', '#e08a2c', '#e8c14a', '#4f9a55', '#3f7fc0', '#7a4fa8', '#d56a9a', '#f3e2c4'], KEYS = ['light', 'heavy', 'parry', 'dodge'], W = 1.34;
+export const DYE = ['#c0303a', '#e08a2c', '#e8c14a', '#4f9a55', '#3f7fc0', '#7a4fa8', '#d56a9a', '#f3e2c4'], KEYS = ['light', 'heavy', 'parry', 'dodge'], W = 1.34;
 /** A strip of ribbon hung over a rail, pinned at the bottom. */
-const strip = c => once('rib' + c, m => { const g = new THREE.BoxGeometry(.10, .86, .012, 1, 10, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + Math.sin(p.getY(i) * 7) * .018); g.computeVertexNormals(); m.add(g, c, { y: -.43 }).add(cy(.034, .034, .11, 12).rotateZ(1.571), c, { y: 0 }); return m; });
-const frame = () => once('ribframe', m => { for (const s of [-1, 1]) m.add(cy(.045, .055, 1.36, 12), '#8a5831', { x: s * W / 2, y: .68 }).add(sp(.075), '#d9a13c', { x: s * W / 2, y: 1.40, shine: true }).add(bx(.14, .07, .56), '#6e4326', { x: s * W / 2, y: .035 }); m.add(cy(.030, .030, W, 12).rotateZ(1.571), '#c79a5e', { y: 1.22 }).add(cy(.022, .022, W, 10).rotateZ(1.571), '#8a5831', { y: .34 }); return m; });
+export const strip = c => once('rib' + c, m => { const g = new THREE.BoxGeometry(.10, .86, .012, 1, 10, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + Math.sin(p.getY(i) * 7) * .018); g.computeVertexNormals(); m.add(g, c, { y: -.43 }).add(cy(.034, .034, .11, 12).rotateZ(1.571), c, { y: 0 }); return m; });
+export const frame = () => once('ribframe', m => { for (const s of [-1, 1]) m.add(cy(.045, .055, 1.36, 12), '#8a5831', { x: s * W / 2, y: .68 }).add(sp(.075), '#d9a13c', { x: s * W / 2, y: 1.40, shine: true }).add(bx(.14, .07, .56), '#6e4326', { x: s * W / 2, y: .035 }); m.add(cy(.030, .030, W, 12).rotateZ(1.571), '#c79a5e', { y: 1.22 }).add(cy(.022, .022, W, 10).rotateZ(1.571), '#8a5831', { y: .34 }); return m; });
 export class Stand {
   constructor(G, i, [x, y, z, yaw]) {
     this.i = i; this.g = new THREE.Group(); this.g.position.set(x, y, z); this.g.rotation.y = yaw; this.yaw = yaw; this.p = V(x, y, z); this.g.add(frame()); this.L = DYE.map(c => { const o = strip(c); o.position.y = 1.225; this.g.add(o); return o; }); G.scene.add(this.g); this.c = G.field.box(x, z, W / 2 + .05, .10, y - .2, y + 1.3, yaw); this.set(4);
@@ -39,7 +39,7 @@ export const Extras = {
     if (q.i >= q.L.length) { q.won = true; q.hold = .9; } this.cutShow(); return true;
   },
   cutEnd(won) {
-    const q = this.cut, P = this.player; this.cut = null; this.cutShow(); if (P.st === 'cut') P.set('free'); if (!q) return; if (!won) { if (!q.c.done) q.c.set(q.L.length); return; } q.c.done = true; q.c.set(0); this.sv.got['c' + q.c.i] = 1; const n = this.cuts(); this.earn(6); this.fit(); P.pips = P.pipM; this.audio.play('ready'); this.save();
+    const q = this.cut, P = this.player; this.cut = null; this.cutShow(); if (P.st === 'cut') P.set('free'); if (!q) return; if (q.c.train) return this.robbed(won); if (!won) { if (!q.c.done) q.c.set(q.L.length); return; } q.c.done = true; q.c.set(0); this.sv.got['c' + q.c.i] = 1; const n = this.cuts(); this.earn(6); this.fit(); P.pips = P.pipM; this.audio.play('ready'); this.save();
     this.hud.gift('Ribbons cut', `${n} of ${STANDS.length} stands`, n % 2 ? 'Six buttons. One more stand and you can carry another shot.' : 'Six buttons, and room for one more shot in the pouch.');
   },
   cutTick(dt) {

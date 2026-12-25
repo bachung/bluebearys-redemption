@@ -64,6 +64,10 @@ export class Audio {
       case 'bubble': this.tn(t, { f: 420 * k * v, f2: 1300 * k, a: .004, d: .10, g: .20, rev: .4 }); break;
       case 'stretch': this.nz(t, { f: 420, f2: 900, q: 6, a: .10, d: .14, g: .20 }); break;
       case 'sling': this.tn(t, { f: 210 * v, f2: 120, ty: 'triangle', a: .001, d: .16, g: .34 }); this.nz(t, { f: 2200, f2: 700, q: 1.4, a: .001, d: .08, g: .4 }); break;
+      case 'bell': for (const [f, g, d] of [[1180, .16, 1.5], [1772, .09, 1.1], [2950, .06, .7], [590, .08, 1.8]]) this.tn(t, { f: f * v, a: .002, d, g, rev: .8 }); this.nz(t, { f: 5200, q: 2, a: .001, d: .03, g: .4 }); break;
+      case 'toot': for (const f of [622, 784, 932]) this.tn(t, { f, a: .03, d: .32, g: .055, ty: 'triangle', rev: .4 }); break;
+      case 'chuff': this.nz(t, { f: 900, f2: 380, q: .8, a: .01, d: .10, g: .10 * k }); break;
+      case 'buzz': this.tn(t, { f: 196, f2: 224, ty: 'sawtooth', a: .08, d: .5, g: .05 * k, rev: .2 }); this.tn(t, { f: 207, f2: 188, ty: 'sawtooth', a: .08, d: .5, g: .04 * k, rev: .2 }); break;
       case 'clink': this.tn(t, { f: 2093 * v, a: .001, d: .22, g: .10, rev: .6 }); this.tn(t + .09, { f: 2637 * v, a: .001, d: .16, g: .06, rev: .6 }); this.nz(t, { f: 4200, q: 3, a: .001, d: .03, g: .3 }); break;
       case 'button': this.tn(t, { f: 1568 * v, a: .001, d: .16, g: .10, rev: .4 }); this.tn(t + .06, { f: 2093 * v, a: .001, d: .24, g: .09, rev: .5 }); break;
       case 'rustle': this.nz(t, { f: 2600 * v, f2: 4600, q: .8, a: .03, d: .14, g: .16 * k }); this.nz(t + .07, { f: 3400 * v, f2: 2200, q: .8, a: .02, d: .12, g: .10 * k }); break;
