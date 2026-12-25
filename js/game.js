@@ -173,7 +173,7 @@ export class Player extends Actor {
     if (r === 'block') { G.clank(e, A.heavy); if ((STANCE[this.stance].as || this.stance) !== e.weak && G.knows(e.weak)) G.hud.coach(e.weak); this.gain(1); if (!A.heavy) this.kb.copy(fwd(this.yaw, a1)).multiplyScalar(-1.1); } else { if (r !== 'break') G.landed(e, A.heavy || A.slam ? 1.6 : 1); this.gain(A.charge); }
   }
   update(dt) {
-    const G = this.g, I = G.input, w = this.want(); this.t += dt; this.inv = Math.max(0, this.inv - dt); this.comboT = Math.max(0, this.comboT - dt); this.ctrT -= dt; this.guardT += dt; if (this.st !== 'step') for (let i = 0; i < 2; i++) this.lean[i] = damp(this.lean[i], 0, 14, dt);
+    const G = this.g, I = G.input, w = this.want(); this.t += dt; this.inv = Math.max(0, this.inv - dt); this.trT = Math.max(0, (this.trT || 0) - dt); this.comboT = Math.max(0, this.comboT - dt); this.ctrT -= dt; this.guardT += dt; if (this.st !== 'step') for (let i = 0; i < 2; i++) this.lean[i] = damp(this.lean[i], 0, 14, dt);
     if (this.buf) { this.bufT -= dt; if (this.act(this.buf) || this.bufT <= 0) this.buf = null; }
     const fight = G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 5), near = G.lockT && !G.lockT.dead ? G.lockT : fight ? G.nearest() : null; this.lookP = near || (this.st === 'win' ? G.bossE : null); this.lookW = { free: .9, noto: .5, step: .9, roll: 0, attack: .3, charge: .7, parry: .6, parryHit: .7, riposte: .25, win: 1, duel: .6 }[this.st] ?? 0; this.effort = this.st === 'attack' || this.st === 'riposte' ? 1 : this.st === 'charge' ? .9 : 0; this.tired = damp(this.tired, clamp((38 - this.hp) / 26) * (this.dead ? 0 : 1), 2, dt); this.mend = this.hp > 70 && !fight; this.guard = damp(this.guard, fight || (this.st !== 'free' && this.st !== 'noto') ? 1 : 0, 6, dt); let trail = 0; const lock = G.lockT;
     switch (this.st) {
@@ -360,7 +360,7 @@ export class Foe extends Actor {
       case 'sit': this.move(0, 0, dt, 9); if (this.clapT > 0) { this.clapT -= dt; if (this.anim.name !== 'clap') this.anim.play('clap', { fade: .2, speed: rand(.9, 1.15) }); } else if (this.anim.name === 'clap') this.anim.play('sit', { fade: .4 }); break;
     }
     const cover = this.st === 'blk' || (this.st === 'stalk' && !this.token && d < 3.2 && !G.sf); this.guard = damp(this.guard, cover ? 1 : 0, cover ? 12 : 7, dt); if (this.st === 'freed' || this.st === 'sit') this.bear.spr.sq.t = 0; this.post(dt);
-    if (this.trail && this.mal) { const q = this.T.edge || [.30, .74]; this.bear.group.updateMatrixWorld(); this.bear.tip(a1, q[0]); this.bear.tip(a2, q[1]); this.trail.update(G.time, a1, a2, trail, .13); } if (this.dead && this.trail) { this.trail.o.visible = false; }
+    if (this.trail && this.mal) { const q = this.T.edge || [.30, .74]; this.bear.group.updateMatrixWorld(); if (!this.dead && this.y < .02) this.bear.rest_(q[1], this.pos.y + (this.T.style === 'blade' ? .03 : .17 * S)); this.bear.tip(a1, q[0]); this.bear.tip(a2, q[1]); this.trail.update(G.time, a1, a2, trail, .13); } if (this.dead && this.trail) { this.trail.o.visible = false; }
   }
 }
 // =============================================================== director

@@ -46,6 +46,7 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - **The map** marks camps, friends, sewing kits and how many golden buttons are left in each room.
 - **A ladybird** turns up now and then. Follow it to something hidden.
 - **Ribbon stands** are a quick test of timing. Cut the ribbons in order for buttons and extra slingshot shots.
+- **Quiet spots** are cushions with a view, one in each part of the house. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab.
 - **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
 - **Photo mode** is in the pause menu, with poses and faces.
 

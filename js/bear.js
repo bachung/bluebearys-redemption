@@ -40,6 +40,7 @@ function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
 }
 const UPV = V(0, 1, 0);
 const EYE_Y = .826, SC_POS = V(.205, -.005, .125), SC_Q = (() => { const y = V(.33, -.24, -.91).normalize(), z = V(0, 1, 0).addScaledVector(y, -y.y).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); })();
+const rA = new THREE.Vector3(), rB = new THREE.Vector3(), rC = new THREE.Vector3(), rQ = new THREE.Quaternion(), rP = new THREE.Quaternion();
 export class Bear {
   constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 26 } = {}) {
     this.kind = kind; this.cloth = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
@@ -137,6 +138,11 @@ export class Bear {
   tipL(out, y) { return out.set(0, y, 0).applyMatrix4(this.off.matrixWorld); }
   /** Something for the left paw: points along the pose's ld, or faces along it when flat like a shield. */
   hold(o, flat = false) { if (!this.off) { this.off = new THREE.Group(); this.inner.add(this.off); } this.offFace = flat; this.off.add(o); return o; }
+  /** Turns the weapon at the wrist so its tip rests on the floor and does not go through it. */
+  rest_(y, floor) {
+    const W = this.weapon, g = W.getWorldPosition(rA), t = this.tip(rB, y).sub(g), L = t.length(); if (t.y + g.y >= floor || L < .01) return; let h = Math.hypot(t.x, t.z); if (h < .02) { t.x = Math.sin(this.group.rotation.y) * .02; t.z = Math.cos(this.group.rotation.y) * .02; h = .02; } const d = Math.asin(Math.max(-1, Math.min(1, (floor - g.y) / L))) - Math.atan2(t.y, h);
+    rC.set(-t.z / h, 0, t.x / h); rQ.setFromAxisAngle(rC, d); W.parent.getWorldQuaternion(rP); W.quaternion.premultiply(rP).premultiply(rQ).premultiply(rP.invert()); W.updateMatrixWorld(true);
+  }
   tip(out, y) { return out.set(0, y, 0).applyMatrix4(this.weapon.matrixWorld); }
   dispose() { this.skinMat?.dispose(); this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.geoC.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
