@@ -62,7 +62,7 @@ export const Extras = {
     const v = w.v ??= V(), L = a2.copy(T).sub(p), l = L.length() || 1, S = w.off ? 4 : 4.9; L.multiplyScalar(Math.min(S, l * 4) / l); v.lerp(L, 1 - Math.exp(-5 * dt)); p.addScaledVector(v, dt); p.y += Math.sin(w.t * 9) * .12 * dt * 9 * .3; if (v.x * v.x + v.z * v.z > .05) o.rotation.y += angDiff(o.rotation.y, Math.atan2(v.x, v.z)) * (1 - Math.exp(-8 * dt)); o.rotation.z = Math.sin(w.t * 3) * .12; const fl = Math.sin(w.t * 90) * .9; o.userData.w[0].rotation.z = .35 + fl; o.userData.w[1].rotation.z = .35 + fl;
     if (Math.random() < dt * 22) this.fx.add.emit(a1.copy(p), a2.set(rand(-.1, .1), rand(-.12, .02), rand(-.1, .1)), { life: 1.0, s0: .038, s1: .008, c: [2.3, .75, .35] }); if ((w.b = (w.b || 0) - dt) < 0 && d < 9) { w.b = 1.9; this.audio.play('step', 2.4); }
   },
-  extras(dt) { const P = this.player.pos; for (const c of this.stands || []) c.update(P, this.time); this.cutTick(dt); this.lady(dt); }
+  extras(dt) { const P = this.player.pos; for (const c of this.stands || []) { c.update(P, this.time); if (!this.sv.flags['sx' + c.i] && dist(c.p, P) < 9) this.sv.flags['sx' + c.i] = 1; } this.cutTick(dt); this.lady(dt); }
 };
 // ---------------------------------------------------------------- photographs
 for (const k of ['sit', 'wave', 'clap', 'stretch', 'talk', 'look']) HERO[k] ??= FOE[k];
