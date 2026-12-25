@@ -14,7 +14,7 @@ const MANY = ['red', 'honey', 'cocoa', 'rust', 'slate', 'cream'];
 Object.assign(TYPES, {   // big: too strong to hug from behind without practice. eye: how far it sees
   shield: { kind: MANY, style: 'shield', hp: 112, gd: 145, weak: 'thimble', sp: 2.3, moves: ['ladle', 'ladle', 'bash', 'charge'], punish: ['bash', 'ladle'], ring: 2.1, scale: 1.07, poise: true, big: true, taunt: ['tHeft'] },
   blade: { kind: MANY, style: 'blade', hp: 92, gd: 72, weak: 'needle', sp: 3.1, moves: ['cutA', 'cutA', 'dash', 'dive'], punish: ['cutB', 'cutA'], ring: 2.7, scale: 1, taunt: ['feintB'], edge: [.20, .84], tr: [1.3, .30, .16] },
-  gun: { kind: MANY, style: 'gun', hp: 60, gd: 36, weak: 'ribbon', sp: 2.5, moves: ['fire'], close: ['stab', 'butt'], punish: ['butt'], ring: 7.6, scale: .98, eye: 14, rest: 1.3 },
+  gun: { kind: MANY, style: 'gun', hp: 60, gd: 36, frail: true, weak: 'ribbon', sp: 2.5, moves: ['fire'], close: ['stab', 'butt'], punish: ['butt'], ring: 7.6, scale: .98, eye: 14, rest: 1.3 },
   jest: { kind: MANY, style: 'jest', hp: 74, gd: 46, weak: 'ribbon', sp: 3.4, moves: ['twirl', 'boing', 'twirl'], punish: ['twirl'], ring: 3.1, scale: .95, taunt: ['jig'] },
   cub: { kind: ['cub'], style: 'cub', hp: 24, gd: 12, weak: 'ribbon', sp: 3.6, moves: ['nip'], punish: ['nip'], ring: 1.9, scale: .58, eye: 8, rest: 1.25, small: true },
   wringer: { kind: ['soak'], style: 'hammer', boss: true, name: 'Old Wringer', hp: 1050, gd: 270, weak: 'thimble', sp: 2.3, moves: ['slam', 'sweep', 'poke', 'blow', 'leap'], punish: ['sweep', 'poke'], ring: 2.8, scale: 1.72, poise: true, big: true },

@@ -16,6 +16,7 @@ Choose Normal or Lethal on the title screen for either one.
 
 - **Blue star:** parry only. It follows any dodge.
 - **Red cross:** dodge only.
+- **Turns:** every bear goes round its moves in a fixed order, and stands open for a moment when its turn is over. Lights do not stop a swing. Heavies do.
 - **No glint:** parry it for a big opening, or guard. A dodge works too, but it has to be late (bears follow an early one), and the opening is smaller.
 - **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights.
 - **Standoffs:** hold light attack, and let go when the bear lunges.
