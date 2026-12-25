@@ -5,7 +5,12 @@ import { REST, poseCopy, poseLerp } from './anim.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
 let SRC = null;
-export function setBearSource(s) { SRC = s; }
+export function setBearSource(s, far) {
+  SRC = s; const f = s.geo.bodyC = s.geo.bodyB.clone(); f.setIndex(new THREE.BufferAttribute(new Uint16Array(far), 1));
+  s.geo.cast = shadowOnly(s.geo.bodyB); s.geo.castC = shadowOnly(f);
+}
+/** The same shape, sharing its vertices, that can be switched off for the picture and on for the shadow. */
+function shadowOnly(g) { const o = new THREE.BufferGeometry(); o.index = g.index; for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); return o; }
 export const bearSource = () => SRC;
 export const LOOKS = {
   blue: { body: '#8399ad', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
@@ -43,9 +48,10 @@ export class Bear {
     for (const [n, p, pos] of defs) { const b = new THREE.Bone(); b.name = n; B[n] = b; list.push(b); this.rest[n] = V(...pos); b.position.copy(this.rest[n]); if (p) { b.position.sub(this.rest[p]); B[p].add(b); } b.userData.home = b.position.clone(); }
     this.inner.add(B.hips); this.group.updateMatrixWorld(true); this.skeleton = new THREE.Skeleton(list);
     this.mat = furMaterial(this.cloth, { a2c }); this.u = this.mat.userData.u;
-    this.geoA = shellGeometry(SRC.geo.bodyA, maxShells + 1); this.geoB = shellGeometry(SRC.geo.bodyB, maxShells + 1);
-    const mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); this.inner.add(o); o.updateMatrixWorld(true); o.bind(this.skeleton, o.matrixWorld); o.frustumCulled = false; return o; };
-    this.body = mk(this.geoA, this.mat); this.body.receiveShadow = true; this.shadow = mk(SRC.geo.bodyB, shadowMat); this.shadow.castShadow = true;
+    this.geoA = shellGeometry(SRC.geo.bodyA, maxShells + 1); this.geoB = shellGeometry(SRC.geo.bodyB, maxShells + 1); this.geoC = shellGeometry(SRC.geo.bodyC, 6);
+    const mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); this.inner.add(o); o.updateMatrixWorld(true); o.bind(this.skeleton, o.matrixWorld); o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5, 0), 1.5); return o; };
+    this.body = mk(this.geoA, this.mat); this.body.receiveShadow = true; this.shadow = mk(SRC.geo.cast, shadowMat); this.shadow.castShadow = true;
+    this.shadow.onBeforeShadow = () => { this.shadow.geometry.drawRange.count = Infinity; }; this.shadow.onBeforeRender = () => { this.shadow.geometry.drawRange.count = this.bare ? Infinity : 0; };
     const face = this.face = new THREE.Group(); face.position.copy(this.rest.head).negate(); B.head.add(face); this.parts = {};
     for (const n of ['eyes', 'browAngry', 'browCalm', 'eyesClosed', 'mouthSmile', 'mouthFrown']) { const o = new THREE.Mesh(SRC.geo[n], n === 'eyes' ? eyeMat : feltMat); face.add(o); this.parts[n] = o; }
     this.setFace(kind === 'blue' ? 'hero' : 'angry');
@@ -62,6 +68,7 @@ export class Bear {
     for (const k in p) p[k].visible = on.includes(k); this.faceName = f;
   }
   setLod(dist, q) {   // q: shells at close range
+    if (dist > (q < 8 ? 7.5 : q < 15 ? 10 : 14) * this.scale) { if (this.body.geometry !== this.geoC) { this.body.geometry = this.geoC; this.shadow.geometry = SRC.geo.castC; } return setShells(this.geoC, q > 0 ? 4 : 0); } this.shadow.geometry = SRC.geo.cast;
     const n = Math.max(q > 0 ? 4 : 0, Math.min(this.maxShells, Math.max(q, 14), Math.round(q * clamp(1.25 - dist / 11, .28, 1) * (dist < 2.4 * this.scale ? 1.4 : 1)))), g = dist < 5.5 * this.scale ? this.geoA : this.geoB;
     if (this.body.geometry !== g) this.body.geometry = g; setShells(g, n);
   }
@@ -75,7 +82,7 @@ export class Bear {
   slash(x, y, ang, len, front = true) { const i = this.cutI++ % 3; this.u.uCut.value[i].set(x, y, ang, len * (front ? 1 : -1)); this.u.uCutT.value.setComponent(i, .001); this.u.uCutN.value = 1; }
   mend(k) { const c = this.u.uCut.value; let any = 0; for (const v of c) { v.w *= k; if (Math.abs(v.w) < .01) v.w = 0; else any = 1; } this.u.uCutN.value = any; }
   /** Bare fabric without the fur shells, for the floor's reflection. */
-  mirror(on) { this.body.visible = !on; this.shadow.material = on ? (this.skinMat ??= furMaterial(this.cloth, { shells: false, a2c: false, share: this.u })) : shadowMat; }
+  mirror(on) { this.bare = on; this.body.visible = !on; this.shadow.material = on ? (this.skinMat ??= furMaterial(this.cloth, { shells: false, a2c: false, share: this.u })) : shadowMat; }
   /** 1: solid. Lower lets you see past a bear standing between the camera and the fight. */
   fade(v) { this.u.uFade.value = v; const h = v > .55; if (this.face.visible !== h) this.face.visible = h; }
   /** Writes this.pose to the skeleton and runs the plush secondary motion. */
@@ -131,5 +138,5 @@ export class Bear {
   /** Something for the left paw: points along the pose's ld, or faces along it when flat like a shield. */
   hold(o, flat = false) { if (!this.off) { this.off = new THREE.Group(); this.inner.add(this.off); } this.offFace = flat; this.off.add(o); return o; }
   tip(out, y) { return out.set(0, y, 0).applyMatrix4(this.weapon.matrixWorld); }
-  dispose() { this.skinMat?.dispose(); this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
+  dispose() { this.skinMat?.dispose(); this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.geoC.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
 }

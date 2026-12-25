@@ -26,7 +26,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPrefer
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .08, 60), input = new Input(canvas), audio = new Audio(), hud = new Hud2(camera);
 // ---------------------------------------------------------------- load with real byte progress
-const FILES = { bear: ['bear.txt', 680540], room: ['room.txt', 12696608], env: ['env.txt', 786432], glass: ['glass.jpg', 28e4], cookie: ['cookie.jpg', 1e5], wood: ['wood.jpg', 16e4], wood_n: ['wood_n.jpg', 24e4], plaster: ['plaster.jpg', 1e5], plaster_n: ['plaster_n.jpg', 2e5], banner: ['banner.jpg', 7e4], lm_floor: ['lm_floor.webp', 6e5], lm_shell: ['lm_shell.webp', 6e5], lm_furn: ['lm_furn.webp', 4e5] };
+const FILES = { bear: ['bear.txt', 680540], far: ['bear_far.txt', 12000], room: ['room.txt', 12696608], env: ['env.txt', 786432], glass: ['glass.jpg', 28e4], cookie: ['cookie.jpg', 1e5], wood: ['wood.jpg', 16e4], wood_n: ['wood_n.jpg', 24e4], plaster: ['plaster.jpg', 1e5], plaster_n: ['plaster_n.jpg', 2e5], banner: ['banner.jpg', 7e4], lm_floor: ['lm_floor.webp', 6e5], lm_shell: ['lm_shell.webp', 6e5], lm_furn: ['lm_furn.webp', 4e5] };
 async function load() {
   const got = {}, out = {}, sum = Object.values(FILES).reduce((a, f) => a + f[1], 0), bar = $('load').querySelector('i');
   await Promise.all(Object.entries(FILES).map(async ([k, [f, size]]) => {
@@ -198,7 +198,7 @@ function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, 0, 1.2, 9, 0, 9); 
 (async () => {
   let a; try { a = await load(); } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'A file did not load. Check your connection and reload the page.'; return; }
   $('load').querySelector('p').textContent = 'Fluffing the bears…'; await new Promise(r => setTimeout(r, 30));
-  noise = strandNoise(); furShared.uNoise.value = noise; setBearSource(parseBin(a.bear)); const room = parseBin(a.room); world = new World(scene); world.build(room, a, a.env, renderer); field = home(new Field()); open = new Open(scene, world, field, a); open.room = world.room; fx = new Fx(scene); post = new Post(renderer, world, noise); resize();
+  noise = strandNoise(); furShared.uNoise.value = noise; setBearSource(parseBin(a.bear), a.far); const room = parseBin(a.room); world = new World(scene); world.build(room, a, a.env, renderer); field = home(new Field()); open = new Open(scene, world, field, a); open.room = world.room; fx = new Fx(scene); post = new Post(renderer, world, noise); resize();
   game = new Quest({ scene, world, fx, input, audio, hud, cam, tex: a }); game.diff = diff0; game.onEnd = ended; game.saveA = () => store.set({ wave: game.wave }); game.store = q => store.set({ quest: q }); game.F = field; game.O = open; game.lens = camera; game.onSew = openSew; game.player.bear.group.visible = false; buildPoster();
   const sv = store.get(); if (sv.wave > 0 && sv.wave < WAVES.length) { $('cont').hidden = false; $('cont').textContent = `Arena, wave ${sv.wave + 1}`; } if (sv.quest?.flags?.door) { $('tale').textContent = 'Continue story'; $('anew').hidden = false; }
   window.claude?.hot?.snapshot?.(() => { if (game.story) { game.save(); return { wave: null, story: true }; } return { wave: game.state === 'play' ? game.wave : null, loop: game.loop }; }); 
