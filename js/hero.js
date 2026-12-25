@@ -13,7 +13,7 @@ export const ARMS = ['katana', 'twin', 'snip'];
 const LOUD = { run: 5.2, walk: 2.4, swing: 6, clash: 9 };
 export class Hero extends Player {
   constructor(g) {
-    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.sl = slingshot(); this.sl.visible = false; this.bear.hold(this.nL); this.bear.off.add(this.sl); this.bear.weapon.add(this.nR, this.sci); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
+    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
   }
   reset() { super.reset(); if (!this.ready_) return; this.ride = false; this.cr = false; this.cover = false; this.vic = null; this.hitG = false; this.two = null; this.pips = this.pipM; if (this.g.story) { this.gy = this.pos.y; this.fell = false; } this.rack(); }
   get soft() { return this.g.has?.('soft'); }
@@ -36,11 +36,12 @@ export class Hero extends Player {
   setStance(s) { if (!this.g.story) return super.setStance(s); if (STANCE[s]?.arm) { this.wield(s); return; } if (this.arm !== 'katana') { if (this.g.knows(s || this.lastSt)) this.lastSt = s || this.lastSt; this.wield('katana'); return; } super.setStance(s); this.lastSt = this.stance; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const G = this.g; if (!G.story) { this.crK = 0; return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
+    const G = this.g; if (!G.story) { this.crK = 0; this.bear.tilt = 0; return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
     if (this.cr && (st === 'attack' || st === 'charge' || st === 'parry' || st === 'riposte' || st === 'duel' || st === 'knock' || st === 'rip')) this.cr = false; if (this.cr && st === 'free' && this.run > .3 && I.down.dodge && this.t > .6) this.cr = false;
     this.crK = damp(this.crK, this.cr && (st === 'free' || st === 'noto' || st === 'aim') ? 1 : 0, 12, dt); this.top = lerp(4.6, 2.5, this.crK); this.pace = lerp(1, this.soft ? .62 : .50, this.crK) * (this.wet > .05 ? .90 : 1) * (G.has('spring') ? 1.07 : 1) * (this.wait > 0 ? .4 : 1);
     const cv = G.inCover(this.pos), low = this.crK > .5 || st === 'sneak'; this.cover = cv && low && this.st !== 'attack' && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 2); if (this.cover !== this.wasCover) { this.wasCover = this.cover; G.audio.play('rustle', .8); G.hud.hide?.(this.cover); }
-    if (own) own.call(this, dt, I, G, F); super.update(dt); if (st === this.st || !own) this.after(dt, I, G, F);
+    this.bear.tilt = damp(this.bear.tilt || 0, st === 'aim' ? clamp(G.cam.pitch, -.35, .6) : 0, 14, dt); if (Math.abs(this.bear.tilt) < .002) this.bear.tilt = 0;
+    if (own) own.call(this, dt, I, G, F); super.update(dt); flourish(this, G, dt); if (st === this.st || !own) this.after(dt, I, G, F);
   }
   after(dt, I, G, F) {
     this.pipT += dt; if (this.pips < this.pipM && this.pipT > 2.4) { this.pipT = 0; this.pips++; }
@@ -113,5 +114,5 @@ const OWN = {
 export function flourish(P, G, dt) {
   const B = P.bear; if (!G.story) return; const act = P.st === 'attack' || P.st === 'riposte', tw = P.arm === 'twin' && !P.sh, sn = P.arm === 'snip' && !P.sh; const k = 1 + P.thread * .006 + (P.trailK ? 1.3 : 0) + (P.st === 'charge' ? clamp(P.t) * 1.6 : 0) + (P.ctrT > 0 ? 1.2 : 0); const w = (m, c) => { if (m) m.color.setRGB(c[0] * k * .9, c[1] * k * .9, c[2] * k * .9); }; w(P.nR.userData.glow, STANCE.twin.tr); w(P.nL.userData.glow, STANCE.twin.tr); w(P.sci.userData.glow, STANCE.snip.tr);
   if (tw) { B.tipL(c1, .12); B.tipL(c2, .64); P.trailL.update(G.time, c1, c2, act ? P.trailK : 0); } else P.trailL.update(G.time + 9, c1, c1, 0);
-  if (P.sl.visible) { P.sl.updateWorldMatrix(true, false); B.bones.handR.getWorldPosition(c1); P.sl.worldToLocal(c1); c2.set(0, .165, -.02); pull(P.sl, c2.lerp(c1, clamp(P.draw ?? 1))); P.sl.userData.shot.visible = P.pips > 0 && P.draw > .4; }
+  if (P.sl.visible) { P.sl.updateWorldMatrix(true, false); B.off.getWorldPosition(c1); P.sl.worldToLocal(c1); c2.set(0, .165, -.02); pull(P.sl, c2.lerp(c1, clamp(P.draw ?? 1))); P.sl.userData.shot.visible = P.pips > 0 && P.draw > .4; }
 }
