@@ -86,9 +86,9 @@ def light(ty,loc,**k):
     return o
 sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN in('shop','laundry') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
 OTH=[]
-for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*20,shadow_soft_size=.25,color=tuple(c)))
+for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN!='garden' else 30),shadow_soft_size=.25,color=tuple(c)))
 for a in r.areas:
-    o=light('AREA',(a['p'][0],-a['p'][1],a['p'][2]),shape='RECTANGLE',size=a['size'][0],size_y=a['size'][1],energy=a['e'],color=tuple(a['col']));d=a['d'];o.rotation_euler=Vector((d[0],-d[2],d[1])).to_track_quat('-Z','Y').to_euler();OTH.append(o)
+    o=light('AREA',(a['p'][0],-a['p'][1],a['p'][2]),shape='RECTANGLE',size=a['size'][0],size_y=a['size'][1],energy=a['e']*(3 if RN!='garden' else 1.5),color=tuple(a['col']));d=a['d'];o.rotation_euler=Vector((d[0],-d[2],d[1])).to_track_quat('-Z','Y').to_euler();OTH.append(o)
 w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(*r.sky,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
 SC.render.engine='CYCLES';C=SC.cycles;C.use_denoising=False;C.max_bounces=6;C.diffuse_bounces=5;C.sample_clamp_indirect=6;SC.render.threads_mode='AUTO'
 if RN in('shop','laundry'):   # closed boxes: keep the sun and sky out except through the windows
@@ -142,7 +142,7 @@ if MODE.startswith('bake'):
             res[ps]=b*np.array([math.pi]*3+[1]);print(ob.name,ps,round(time.time()-t),'s mean',b[...,:3].mean(),flush=True)
         return res
     p=bake(PO,True,None,max(32,spp));l=(p['bounce']+p['rest'])[:,:3].reshape(-1,6,4,3).mean(2);out.update(vol=l,vis=vis,bad=bad,dim=np.array([nx,ny,nz]));bpy.data.objects.remove(PO)
-    gl=Gm.uv_layers.new(name='lm');gl.data.foreach_set('uv',ground_uv(Gm).astype(np.float32).ravel());asp=(GU[3]-GU[2])/(GU[1]-GU[0]);gs=(size,int(round(size*asp/8))*8)
+    gl=Gm.uv_layers.new(name='lm');gl.data.foreach_set('uv',ground_uv(Gm).astype(np.float32).ravel());Gm.uv_layers.active=gl;asp=(GU[3]-GU[2])/(GU[1]-GU[0]);gs=(size,int(round(size*asp/8))*8)
     for n,ob,sz in(('g',G,gs),('t',St,(size,size))):
         b=bake(ob,False,sz,spp);out[n]=np.c_[(b['bounce']+b['rest'])[...,:3].reshape(-1,3),b['rest'][...,3].reshape(-1)].reshape(sz[1],sz[0],4).astype(np.float32);out[n+'s']=(b['sun'][...,:3].mean(-1)/(r.sun['e']*np.mean(r.sun['col']))).astype(np.float32)
     np.savez(f'{WK}/w_{RN}.npz',**out);print('done bake',RN)

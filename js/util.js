@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+/** Raises a copied position by a height above whatever ground it stands on. */
+THREE.Vector3.prototype.lift = function (h) { this.y += h; return this; };
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -24,7 +26,7 @@ export function parseBin(buf) {
     const g = new THREE.BufferGeometry();
     for (const [k, [ty, size, off, count, lo, st]] of Object.entries(p.attrs)) {
       const [C, norm] = T[ty]; let a = new C(buf, base + off, count);
-      if (ty === 'q16') a = Float32Array.from(a, (v, i) => lo[i % 3] + v * st[i % 3]);
+      if (ty === 'q16') a = Float32Array.from(a, (v, i) => lo[i % size] + v * st[i % size]);
       if (k === 'index') g.setIndex(new THREE.BufferAttribute(a, 1));
       else g.setAttribute(k, new THREE.BufferAttribute(a, size, !!norm));
     }

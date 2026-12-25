@@ -54,7 +54,7 @@ def wall(r,x0,z0,x1,z1,h0,h1,holes=(),lower=None,upper=None,wains=3.4,th=.6,cap=
     def panel(a,b,c,d,col,k,us=.28,y=0,seg=2.):
         if b-a<.01 or d-c<.01:return
         nx=max(1,round((b-a)/seg));nz=max(1,round((d-c)/seg))
-        T.of(k).grid(lambda s,t:((a+(b-a)*s,y,c+(d-c)*t),(a+(b-a)*s,c+(d-c)*t)),nx,nz,col,M,us=us)
+        T.of(k).grid(lambda s,t:((b+(a-b)*s,y,c+(d-c)*t),(b+(a-b)*s,c+(d-c)*t)),nx,nz,col,M,us=us)
     def spans(c,d):   # split so that holes stay open
         cuts=sorted({0,L,*[v for h in hs for v in h[:2]]})
         for a,b in zip(cuts,cuts[1:]):
@@ -96,7 +96,7 @@ TOY=[CRIM,BLUE,GOLD,GREEN,PURP,ORNG,TEAL,PINK,MINT,SKY];BK=[CRIM*.8,NAVY*1.6,TEA
 # =========================================================================================== the toy shop
 def shop():
     r=Region('shop',-30,30,12,56);T=r.T;q=r.q;H=15
-    r.sun=dict(dir=(.20,-.50,-.84),e=11.,col=(1,.62,.34));r.sky=(.16,.20,.34)
+    r.sun=dict(dir=(.20,-.50,-.84),e=7.,col=(1,.62,.34));r.sky=(.16,.20,.34)
     tiles(r.G,-30,30,12,56,2.,srgb('#e6d6b6'),srgb('#7fa58f'));r.cbox(0,34,31,23,-1,0)
     tri=[srgb('#d9c49c'),srgb('#86a79a')]
     wall(r,30,12,-30,12,0,H,[(30-2.16,30+1.36,0,4.2)],stripe=1.5,upper=tri);wall(r,-30,12,-30,56,0,H,[(16,20,0,4.6)],stripe=1.5,upper=tri);wall(r,-30,56,30,56,0,H,[(14,46,3.3,12.4)],stripe=1.5,upper=tri);wall(r,30,56,30,12,0,H,[(56-27,56-22,0,6.)],stripe=1.5,upper=tri)
@@ -211,6 +211,7 @@ def shop():
         T.lathe([(rr,.0),(rr,.05),(rr*.92,.055)],GOLD*.8,r.P(x,z),44);T.lathe([(rr*.92,.055),(rr*.62,.056)],c,r.P(x,z),44);T.lathe([(rr*.62,.056),(rr*.56,.056)],CREAM*.8,r.P(x,z),44);T.lathe([(rr*.56,.056),(0,.057)],c*.8,r.P(x,z),44)
     for x,z,h in((-20,20,9.4),(-3,18,9.8),(-3,33,9.2),(10,24,9.6),(19,38,8.6),(24,20,9.6),(-20,38,4.6),(-24,50,11.2),(-3,46,9.4),(14,50.5,9.4),(-26,31,8.6)):r.put('lantern',x,z,h)
     for n,x,z,h,a,s,c,rx in(('kite',-19,27,11.4,.5,1.2,CRIM,.5),('kite',12,20,11.6,-.6,1.1,GOLD,.5),('kite',22,28,11.2,.3,1.3,SKY,.6),('plane',-3,26,11.2,.8,1.2,CRIM,.1),('plane',9.5,34,11.5,-2.2,1.2,BLUE,.12),('kite',-2,40,11.8,2.6,1.2,GREEN,.5)):r.put(n,x,z,h,a,s,c,False,rx)
+    for z,x,sx in((21,-18,22),(21,10,30),(40,-20,18),(42,14,26)):r.areas.append(dict(p=(x,z,13.2),d=(0,-1,.01),size=(sx,14),e=330,col=(1,.68,.44)))
     r.mark('camp',18,38,0,id='till',name='The Till',r=9.5);r.mark('camp',-23.2,49,7,id='loft',name='The High Shelf',r=7.5)
     r.mark('spot',.4,14,0,id='shopIn')
 # =========================================================================================== the flooded laundry
@@ -222,7 +223,7 @@ def laundry():
     def tw(x0,z0,x1,z1,holes=()):
         L=math.hypot(x1-x0,z1-z0);yaw=math.atan2(z0-z1,x1-x0);M=mv(x0,-z0,0)@rot('z',yaw)
         def pn_(a,b,c,d,col,k,us):
-            if b-a>.01 and d-c>.01:T.of(k).grid(lambda s,t:((a+(b-a)*s,0,c+(d-c)*t),(a+(b-a)*s,c+(d-c)*t)),max(1,round((b-a)/2)),max(1,round((d-c)/2)),col,M,us=us)
+            if b-a>.01 and d-c>.01:T.of(k).grid(lambda s,t:((b+(a-b)*s,0,c+(d-c)*t),(b+(a-b)*s,c+(d-c)*t)),max(1,round((b-a)/2)),max(1,round((d-c)/2)),col,M,us=us)
         cuts=sorted({0,L,*[v for h in holes for v in h[:2]]})
         for a,b in zip(cuts,cuts[1:]):
             h=[h for h in holes if h[0]<(a+b)/2<h[1]];sp=[(F,H)] if not h else [(F,h[0][2]),(h[0][3],H)]
@@ -289,6 +290,7 @@ def laundry():
     for x in range(-74,-36,6):r.T.of(METAL).lathe([(.36,-.12),(.46,-.12),(.46,.12),(.36,.12)],GOLD*.5,mv(x,-10.6,12.8)@rot('y',pi/2),12)
     r.put('lantern',-38,30,7.4);r.put('lantern',-50.4,41,7.2);r.put('lantern',-60,19.5,9.5,tint=(.5,.9,1.1)) if False else None
     for x,z,c in((-43,28,GOLD),(-66,24,GOLD),(-40,44,GOLD)):r.mark('duck',x,z,WL)
+    r.areas.append(dict(p=(-55,30,13.6),d=(0,-1,.01),size=(34,30),e=520,col=(.42,.85,.95)))
     r.mark('camp',-50.3,40.4,.12,id='soap',name='The Soap Works',r=8.5);r.mark('boss',-60,19.5,F,id='wringer',name='Old Wringer',r=8.6)
 # =========================================================================================== the moonlit garden
 NZ=[pn((128,128),f,f,s,3) for f,s in((4,71),(7,72),(11,73),(3,74))]
@@ -455,11 +457,10 @@ def fort():
     r.box(72,-35.4,8.2,1.6,6.2,6.9,TR,solid=False,bev=.08);r.cbox(61.7,-36.3,7.7,.35,-1,25);r.cbox(82.3,-36.3,7.7,.35,-1,25);r.cbox(72,-36.3,2.6,.35,6.2,25);r.cbox(52,-36.3,2.2,.5,-1,12);r.cbox(92,-36.3,2.2,.5,-1,12)
     for x in(51.6,92.4):r.box(x,-36.2,4.4,.9,0,8.,CRIM*.5,bev=.08,solid=False)
     # the hall
-    pk=[srgb('#c98a86'),srgb('#e2c4a6')];wall(r,88,-60,88,-36.65,0,13,[],lower=CREAM*.9,upper=pk,stripe=1.4,wains=3);wall(r,56,-36.65,56,-60,0,13,[],lower=CREAM*.9,upper=pk,stripe=1.4,wains=3);wall(r,56,-60,88,-60,0,13,[],lower=CREAM*.9,upper=pk,stripe=1.4,wains=3) if False else None
-    wall(r,88,-60,56,-60,0,13,[],lower=CREAM*.9,upper=pk,stripe=1.4,wains=3) if False else None
+    pk=[srgb('#c98a86'),srgb('#e2c4a6')]
     def side(x0,z0,x1,z1,hs=()):wall(r,x0,z0,x1,z1,0,13,hs,lower=CREAM*.9,upper=pk,stripe=1.4,wains=3)
     r.col=[c for c in r.col if not(c[0]==0 and abs(c[2]+48.325)<.5 and c[4]<.4 and c[3]>11)];side(56,-60,56,-36.65);side(88,-36.65,88,-60);side(88,-60,56,-60);side(56,-36.65,69.4,-36.65);side(74.6,-36.65,88,-36.65);side(69.4,-36.65,74.6,-36.65,[(0,5.2,0,6.2)])
-    T.of(STONE).grid(lambda a,b:((56+32*a,36.65+23.35*b,13),(32*a,23*b)),8,6,CREAM*.7,us=.25)
+    T.of(STONE).grid(lambda a,b:((56+32*a,60-23.35*b,13),(32*a,23*b)),8,6,CREAM*.7,us=.25)
     for x in(64,72,80):r.box(x,-48.3,.6,23.4,12.4,13,CREAM*.8,solid=False,bev=.05)
     for z in(-42,-48.5,-55):   # tall red windows
         for sx in(56.06,87.94):
@@ -479,6 +480,7 @@ def fort():
     # courtyard
     for n,x,z,a,s,c in(('crate',55,-16,.2,1.3,None),('crate',56.9,-15.4,-.2,1,None),('crate',88.6,-16,.1,1.4,None),('bigblock',60.6,-22,.4,1,CRIM),('block',62.4,-22.8,.1,1,GOLD),('bigblock',84,-24.6,-.3,1,CRIM),('bigspool',57,-30.6,0,1.1,CRIM),('yarn',87.4,-31,0,1.3,CRIM),('drum',66.2,-32.4,0,1.2,CRIM),('drum',77.8,-32.4,0,1.2,CRIM),('basket',63.4,-16.4,0,1,None),('basket',81.2,-16.8,0,1,None),('basket',54.6,-24.6,0,1,None),('basket',89.4,-22,0,1,None),('brazier',67.6,-16.4,0,1,None),('brazier',76.4,-16.4,0,1,None),('brazier',66.4,-34,0,1,None),('brazier',77.6,-34,0,1,None),('towels',58.4,-27,.4,1,CRIM)):r.put(n,x,z,0,a,s,c)
     for x in(57,87):r.put('banner',x,-14.4 if False else -13.3,4.4,pi)
+    r.areas.append(dict(p=(72,-48,12.2),d=(0,-1,.01),size=(26,18),e=420,col=(1,.45,.34)))
     r.mark('camp',72,-24,0,id='yard',name='The Courtyard',r=11);r.mark('boss',72,-47,0,id='red',name='Big Red',r=10.5);r.mark('gate',72,-12.6,0,id='gate')
 for f in(shop,laundry,garden,fort):f()
 if __name__=='__main__':

@@ -1,17 +1,18 @@
 // Hand-keyed poses. Character space: +z forward, +x the bear's left, +y up. A bear is about 1 unit tall.
 // hp/hr hips offset+rotation  sp ch hd spine, chest, head  rh lh paw targets  lg left paw grips weapon
+// ld direction of whatever the left paw holds  op how far a pair of scissors is open
 // sd se weapon direction and edge  fl fr feet [x,y,z,pitch,yaw]  sq squash  rt whole-body tumble
 import { clamp, lerp } from './util.js';
 export const REST = {
   hp: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.35, .34, .06], lh: [.35, .34, .06], lg: [0],
-  sd: [-.25, -.5, .85], se: [0, -.85, -.5], fl: [.01, 0, 0, 0, .15], fr: [-.01, 0, 0, 0, -.15], sq: [0], rt: [0, 0, 0]
+  sd: [-.25, -.5, .85], se: [0, -.85, -.5], fl: [.01, 0, 0, 0, .15], fr: [-.01, 0, 0, 0, -.15], sq: [0], rt: [0, 0, 0], ld: [.25, -.5, .85], op: [.12]
 };
 export const CH = Object.keys(REST);
 export const poseCopy = p => { const o = {}; for (const k of CH) o[k] = p[k].slice(); return o; };
 export const poseSet = (d, s) => { for (const k of CH) { const a = d[k], b = s[k]; for (let i = 0; i < a.length; i++) a[i] = b[i]; } return d; };
 export const poseLerp = (d, a, b, t) => { for (const k of CH) { const D = d[k], A = a[k], B = b[k]; for (let i = 0; i < D.length; i++) D[i] = A[i] + (B[i] - A[i]) * t; } return d; };
 const EZ = { io: t => t * t * (3 - 2 * t), in: t => t * t, out: t => 1 - (1 - t) * (1 - t), lin: t => t, exp: t => 1 - Math.pow(1 - t, 3.5), snap: t => t * t * t };
-function clip(dur, keys, opt = {}) {
+export function clip(dur, keys, opt = {}) {
   const tr = {};
   for (const k of keys) for (const c of CH) if (k[c]) (tr[c] ??= []).push({ t: k.t, v: k[c].length < REST[c].length ? [...k[c], ...REST[c].slice(k[c].length)] : k[c], e: k.e || 'a', s: k[c] === GUARD[c] });
   return { dur, tr, keys, ov: opt.loop ? 0 : 1, ...opt };
@@ -41,10 +42,12 @@ function mirror(keys) {
   const nx = v => [-v[0], ...v.slice(1)], ry = v => [v[0], -v[1], -v[2]], ft = v => [-v[0], v[1], v[2], v[3] ?? 0, -(v[4] ?? 0)];
   return keys.map(k => { const o = { ...k }; for (const c of ['hr', 'sp', 'ch', 'hd', 'rt']) if (k[c]) o[c] = ry(k[c]); if (k.hp) o.hp = nx(k.hp); delete o.rh; delete o.lh; delete o.fl; delete o.fr; if (k.rh) o.lh = nx(k.rh); if (k.lh) o.rh = nx(k.lh); if (k.fl) o.fr = ft(k.fl); if (k.fr) o.fl = ft(k.fr); return o; });
 }
-const GUARD = { hp: [0, -.025, 0], hr: [.05, .22, 0], ch: [.03, .05, 0], hd: [0, -.24, 0], rh: [-.05, .43, .27], lg: [1], lh: [.05, .4, .2], sd: [.10, .60, .79], se: [0, -.79, .6], fl: [.03, 0, -.07, 0, .45], fr: [0, 0, .08, 0, 0] };
+export const GUARD = { hp: [0, -.025, 0], hr: [.05, .22, 0], ch: [.03, .05, 0], hd: [0, -.24, 0], rh: [-.05, .43, .27], lg: [1], lh: [.05, .4, .2], sd: [.10, .60, .79], se: [0, -.79, .6], fl: [.03, 0, -.07, 0, .45], fr: [0, 0, .08, 0, 0] };
 const HIGH = { hp: [0, -.02, 0], hr: [.02, -.22, 0], ch: [-.03, -.12, 0], hd: [0, .30, 0], rh: [-.19, .64, .14], lg: [1], lh: [0, .5, .2], sd: [-.18, .93, -.32], se: [.1, .32, .94], fl: [.03, 0, .08, 0, .15], fr: [-.02, 0, -.08, 0, -.45] };
 const LOW = { hp: [0, -.045, 0], hr: [.08, -.38, 0], ch: [.05, -.22, 0], hd: [-.03, .55, 0], rh: [-.27, .33, .08], lg: [0], lh: [.24, .42, .22], sd: [-.52, -.30, -.80], se: [-.2, -.9, .3], fl: [.04, 0, .11, 0, .1], fr: [-.03, 0, -.10, 0, -.6] };
-export const STANCE_POSE = { needle: GUARD, thimble: HIGH, ribbon: LOW };
+const TWIN = { hp: [0, -.05, 0], hr: [.10, .30, 0], ch: [.06, .10, 0], hd: [-.04, -.36, 0], rh: [-.24, .40, .20], lg: [0], lh: [.17, .52, .32], sd: [.10, .22, .97], se: [0, -1, .2], ld: [-.30, .42, .86], fl: [.03, 0, .10, 0, .15], fr: [-.03, 0, -.10, 0, -.5], op: [0] };
+const SNIP = { hp: [0, -.035, 0], hr: [.06, -.30, 0], ch: [.04, -.16, 0], hd: [0, .42, 0], rh: [-.24, .40, .14], lg: [1], lh: [0, .4, .2], sd: [.42, .78, .46], se: [.5, -.5, .4], fl: [.04, 0, .09, 0, .15], fr: [-.04, 0, -.10, 0, -.5], op: [.10] };
+export const STANCE_POSE = { needle: GUARD, thimble: HIGH, ribbon: LOW, twin: TWIN, snip: SNIP };
 const STEPL = [
   { t: 0, hp: [-.02, -.11, 0], sq: [-.13], hr: [.10, .12, .10], ch: [.04, .1, .04] },
   { t: .07, hp: [.02, .05, 0], sq: [.11], hr: [.04, .16, -.06], ch: [0, .12, -.08], hd: [0, -.24, .10], fl: [.17, .08, .03, -.1, .5], fr: [-.10, .02, -.02, .6, -.1], lh: [.47, .60, -.04] },
@@ -310,11 +313,11 @@ export const HERO = {
   hug: clip(.8, [{ t: 0, lg: [0] }, { t: .8, e: 'out', rh: [-.24, .5, .3], lh: [.24, .5, .3], lg: [0], hd: [-.1, .2, .15], ch: [.05, 0, 0] }], { hold: true })
 };
 // ------------------------------------------------------------------ dyed bears
-const FISTS = { hp: [0, -.02, 0], hr: [.08, .15, 0], ch: [.08, 0, 0], hd: [-.08, -.12, 0], rh: [-.20, .50, .26], lh: [.22, .52, .24], lg: [0], fl: [.03, 0, .05, 0, .2], fr: [-.02, 0, -.06, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
-const HAMMER = { hp: [0, -.02, 0], hr: [.05, -.2, 0], ch: [.05, 0, 0], hd: [0, .2, 0], rh: [-.17, .38, .25], lg: [1], sd: [.50, .84, .10], se: [0, 0, 1], fl: [.03, 0, .05, 0, .2], fr: [-.03, 0, -.05, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
-const COVER = { hp: [0, -.05, 0], hr: [.14, .08, 0], ch: [.14, 0, 0], hd: [-.10, -.08, 0], rh: [-.085, .60, .33], lh: [.095, .56, .30], lg: [0] };
-const BAR = { hp: [0, -.05, 0], hr: [.06, -.05, 0], ch: [.06, 0, 0], hd: [-.02, .05, 0], rh: [-.20, .50, .30], lg: [0], lh: [.21, .60, .30], sd: [.95, .28, .02], se: [0, 0, 1] };
-const SITP = { hp: [0, -.27, -.02], hr: [-.12, 0, 0], sp: [.1, 0, 0], ch: [.12, 0, 0], rh: [-.36, .24, .10], lh: [.36, .24, .10], lg: [0], fl: [.07, -.01, .25, -1.15, .3], fr: [-.07, -.01, .25, -1.15, -.3], rt: [0, 0, 0] };
+export const FISTS = { hp: [0, -.02, 0], hr: [.08, .15, 0], ch: [.08, 0, 0], hd: [-.08, -.12, 0], rh: [-.20, .50, .26], lh: [.22, .52, .24], lg: [0], fl: [.03, 0, .05, 0, .2], fr: [-.02, 0, -.06, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+export const HAMMER = { hp: [0, -.02, 0], hr: [.05, -.2, 0], ch: [.05, 0, 0], hd: [0, .2, 0], rh: [-.17, .38, .25], lg: [1], sd: [.50, .84, .10], se: [0, 0, 1], fl: [.03, 0, .05, 0, .2], fr: [-.03, 0, -.05, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+export const COVER = { hp: [0, -.05, 0], hr: [.14, .08, 0], ch: [.14, 0, 0], hd: [-.10, -.08, 0], rh: [-.085, .60, .33], lh: [.095, .56, .30], lg: [0] };
+export const BAR = { hp: [0, -.05, 0], hr: [.06, -.05, 0], ch: [.06, 0, 0], hd: [-.02, .05, 0], rh: [-.20, .50, .30], lg: [0], lh: [.21, .60, .30], sd: [.95, .28, .02], se: [0, 0, 1] };
+export const SITP = { hp: [0, -.27, -.02], hr: [-.12, 0, 0], sp: [.1, 0, 0], ch: [.12, 0, 0], rh: [-.36, .24, .10], lh: [.36, .24, .10], lg: [0], fl: [.07, -.01, .25, -1.15, .3], fr: [-.07, -.01, .25, -1.15, -.3], rt: [0, 0, 0] };
 const SWIPE = [
   { t: 0, ...FISTS },
   { t: .30, hp: [0, -.05, -.04], hr: [-.02, -.45, 0], ch: [-.06, -.4, 0], hd: [0, .7, 0], rh: [-.36, .66, .04], lh: [.18, .54, .30], sq: [.03], fr: [-.04, 0, -.12, 0, -.6] },
@@ -455,15 +458,34 @@ export const FOE = {
 };
 export const gait = run => ({ st: lerp(.10, .245, run), duty: lerp(.60, .33, run) });
 const mix = (p, G, g) => { for (const k in G) { const a = p[k], b = G[k]; for (let i = 0; i < b.length; i++) a[i] = lerp(a[i], b[i], g); } };
+/** How each kind of bear stands in a fight, behind its guard, and when it thinks it is alone. */
+const SHIELD = { hp: [0, -.05, 0], hr: [.08, -.30, 0], ch: [.06, -.10, 0], hd: [-.04, .40, 0], rh: [-.36, .44, -.02], lh: [.10, .47, .36], lg: [0], sd: [-.30, .86, -.30], se: [0, .3, .9], fl: [.04, 0, .12, 0, .1], fr: [-.04, 0, -.10, 0, -.5], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+const WALL = { ...SHIELD, hp: [0, -.09, 0], hr: [.16, -.22, 0], hd: [-.12, .26, 0], lh: [.03, .54, .37], sq: [-.03] };
+const BLADE_ = { hp: [0, -.04, 0], hr: [.06, -.42, 0], ch: [.03, -.18, 0], hd: [0, .58, 0], rh: [-.28, .36, .10], lh: [.13, .40, .27], lg: [0], sd: [-.34, -.22, -.90], se: [0, -.95, .25], fl: [.04, 0, .12, 0, .1], fr: [-.04, 0, -.12, 0, -.6], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+const CROSS = { ...BLADE_, hr: [.05, .10, 0], ch: [.03, .05, 0], hd: [0, -.14, 0], rh: [-.10, .47, .27], lg: [1], sd: [.52, .78, .28], se: [.5, -.6, .5] };
+const GUN = { hp: [0, -.02, 0], hr: [.03, -.45, 0], ch: [.02, -.16, 0], hd: [.02, .60, .05], rh: [-.19, .42, .12], lg: [0], lh: [.02, .47, .37], sd: [.12, .16, .98], se: [0, -1, .16], fl: [.03, 0, .10, 0, .1], fr: [-.03, 0, -.10, 0, -.7], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+const PORT = { ...GUN, hp: [0, -.05, 0], rh: [-.17, .38, .28], lh: [.17, .58, .31], sd: [.72, .68, .12], se: [0, 0, 1] };
+const JEST = { ...FISTS, hp: [0, -.05, 0], hr: [.16, .2, .06], hd: [-.14, -.2, -.12], rh: [-.36, .62, .12], lh: [.34, .36, .24], fl: [.05, 0, .08, 0, .5], fr: [-.05, 0, -.06, 0, -.6] };
+const CUB = { ...FISTS, hr: [.14, 0, 0], hd: [-.16, 0, 0], rh: [-.27, .58, .30], lh: [.27, .58, .30], fl: [.02, 0, .02, 0, .1], fr: [-.02, 0, -.02, 0, -.1] };
+const CUB2 = { ...CUB, hp: [0, -.06, 0], hr: [.24, 0, 0] };
+export const STYLE = { fists: [FISTS, COVER], hammer: [HAMMER, BAR], shield: [SHIELD, WALL], blade: [BLADE_, CROSS], gun: [GUN, PORT], jest: [JEST, COVER], cub: [CUB, CUB2] };
+const EASY = {
+  fists: { hr: [0, 0, 0], ch: [.02, 0, 0], hd: [.02, 0, 0] }, hammer: { hr: [.02, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.24, .40, .16], lg: [0], lh: [.35, .34, .06], sd: [.10, .84, -.52], se: [0, .5, .84] },
+  shield: { hr: [0, 0, 0], hd: [0, 0, 0], rh: [-.32, .32, .10], lh: [.27, .38, .24], sd: [-.2, -.35, .9] }, blade: { hr: [.02, 0, 0], hd: [.03, 0, 0], rh: [-.23, .44, .12], lh: [.33, .34, .08], lg: [0], sd: [.12, .83, -.54], se: [0, .5, .84] },
+  gun: { hr: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.21, .40, .16], lh: [.33, .34, .06], lg: [0], sd: [.05, .93, -.34], se: [0, .34, .93] }, jest: { hr: [.04, 0, 0], hd: [0, 0, .06], rh: [-.36, .40, .10], lh: [.36, .40, .10] }, cub: { hr: [.03, 0, 0], hd: [0, 0, 0], rh: [-.33, .38, .10], lh: [.33, .38, .10] }
+};
+const HELD = new Set(['hammer', 'shield', 'blade', 'gun']);   // these keep hold of something, so their arms do not swing
 /** Procedural idle / walk / run layered under the clips. style: hero, fists, hammer, calm */
 export function loco(p, s) {
   const { phase, run, fx, fz, guard, time, style } = s, mv = clamp(run * 3.2), idle = 1 - mv, { st, duty } = gait(run), br = Math.sin(time * 2.3), swayT = Math.sin(time * 1.15), si = Math.cos(phase), co = -Math.sin(phase);
   poseSet(p, REST);
-  if (style === 'hero') mix(p, STANCE_POSE[s.stance] || GUARD, guard); else if (style !== 'calm') { mix(p, style === 'hammer' ? HAMMER : FISTS, 1); if (guard > 0) mix(p, style === 'hammer' ? BAR : COVER, guard); }
-  const sh = s.sheathed || 0, tired = s.tired || 0;
+  if (style === 'hero') mix(p, STANCE_POSE[s.stance] || GUARD, guard); else if (style !== 'calm') { const [B, C] = STYLE[style] || STYLE.fists, w = 1 - (s.ease || 0); mix(p, B, w); if (guard > 0) mix(p, C, guard * w); }
+  if (style !== 'hero' && s.ease > 0 && style !== 'calm') mix(p, EASY[style] || EASY.fists, s.ease);
+  const two = s.stance === 'twin' || s.stance === 'snip', sh = s.sheathed || 0, tired = s.tired || 0;
   if (style === 'hero') {   // relaxed blade when safe, trailing blade while sprinting
     const rh = [-.37, .40, -.08], sd = [-.34, -.06, -.94], se = [0, -1, 0], r = clamp((run - .35) * 2.2) * (1 - guard * .25) * (1 - sh);
     for (let i = 0; i < 3; i++) { p.rh[i] = lerp(p.rh[i], rh[i], r); p.sd[i] = lerp(p.sd[i], sd[i], r); p.se[i] = lerp(p.se[i], se[i], r); }
+    if (s.stance === 'twin') { p.ld[0] = lerp(p.ld[0], .30, r); p.ld[1] = lerp(p.ld[1], -.1, r); p.ld[2] = lerp(p.ld[2], -.94, r); }
     p.sd[0] -= .3 * r * (1 - r) * 4; p.lg[0] *= 1 - r; p.lh[0] = lerp(p.lh[0], .36, r); p.lh[1] = lerp(p.lh[1], .42, r); p.lh[2] = lerp(p.lh[2], .05, r);
     if (sh > 0) { const q = sh * idle; p.lh[0] = lerp(p.lh[0], .285, q); p.lh[1] = lerp(p.lh[1], .335, q); p.lh[2] = lerp(p.lh[2], .13, q); p.rh[1] = lerp(p.rh[1], .36, sh); }   // a paw on the hilt while standing
   }
@@ -476,9 +498,14 @@ export function loco(p, s) {
   const bob = .5 - .5 * Math.cos(2 * phase - 6.283185 * duty);   // lowest at mid-stance, highest in flight
   p.hp[1] += (bob * .055 * (.35 + run) - .03) * mv + br * .004 * idle; p.hp[0] += -Math.sin(phase + .4) * .016 * mv; p.hr[2] += Math.sin(phase + .5) * .09 * mv; p.hr[1] += -si * .20 * mv * fz; p.ch[1] += Math.cos(phase - .25) * .26 * mv * fz; p.ch[2] += -Math.sin(phase + .2) * .06 * mv; p.hd[1] += -Math.cos(phase - .3) * .06 * mv * fz;
   const lean = .10 + .26 * run; p.hr[0] += lean * .45 * mv * fz; p.sp[0] += lean * .35 * mv * fz; p.hr[2] += -lean * .5 * fx * mv; p.hd[0] += (-lean * .6 * fz + (bob - .5) * .07) * mv; p.hd[2] += Math.sin(phase - .5) * .05 * mv; p.sq[0] += (bob - .5) * .07 * mv;
-  if (style !== 'hammer' && !(style === 'hero' && guard > .5 && run < .5)) { const A = -Math.cos(phase - .35); p.lh[2] += A * .17 * mv * fz; p.lh[1] += Math.abs(A) * .04 * mv; const rr = style !== 'hero' ? 1 : sh; if (rr) { p.rh[2] -= A * .17 * mv * fz * rr; p.rh[1] += Math.abs(A) * .04 * mv * rr; } }
+  if (style === 'jest' || style === 'cub') { const b = Math.abs(Math.sin(time * 3.1)); p.hp[1] += b * .03 * idle; p.sq[0] += (b - .5) * .05 * idle; p.hd[2] += Math.sin(time * 3.1) * .09 * idle; }
+  if (!HELD.has(style) && !(style === 'hero' && (two || guard > .5) && (run < .5 || two))) { const A = -Math.cos(phase - .35); p.lh[2] += A * .17 * mv * fz; p.lh[1] += Math.abs(A) * .04 * mv; const rr = style !== 'hero' ? 1 : sh; if (rr) { p.rh[2] -= A * .17 * mv * fz * rr; p.rh[1] += Math.abs(A) * .04 * mv * rr; } }
   p.rh[1] += br * .005 * idle; p.lh[1] += br * .005 * idle; p.ch[0] += br * .012 * idle; p.hd[2] += swayT * .02 * idle; p.hr[2] += swayT * .012 * idle; p.hp[0] += swayT * .008 * idle;
-  if (style === 'fists') { p.rh[1] += Math.sin(time * 5) * .012 * idle; p.lh[1] += Math.cos(time * 5) * .012 * idle; p.hp[1] += Math.abs(Math.sin(time * 2.5)) * .012 * idle; }
+  if (style === 'fists' && !(s.ease > .5)) { p.rh[1] += Math.sin(time * 5) * .012 * idle; p.lh[1] += Math.cos(time * 5) * .012 * idle; p.hp[1] += Math.abs(Math.sin(time * 2.5)) * .012 * idle; }
+  if (s.crouch > 0) {   // low and quiet: knees deep, back rounded, head up, paws in
+    const k = s.crouch; p.hp[1] -= .105 * k; p.hp[2] -= .03 * k * idle; p.hr[0] += .20 * k; p.sp[0] += .16 * k; p.ch[0] += .10 * k; p.hd[0] -= .40 * k; p.sq[0] -= .03 * k; p.fl[0] += .035 * k; p.fr[0] -= .035 * k; p.fl[1] *= 1 - .3 * k; p.fr[1] *= 1 - .3 * k;
+    if (style === 'hero' && (sh > .5 || !two)) { const q = k * (sh > .5 ? 1 : .55); p.lh[0] = lerp(p.lh[0], .17, q); p.lh[1] = lerp(p.lh[1], .40 + Math.sin(phase) * .03 * mv, q); p.lh[2] = lerp(p.lh[2], .33, q); if (sh > .5) { p.rh[0] = lerp(p.rh[0], -.19, k); p.rh[1] = lerp(p.rh[1], .37 - Math.sin(phase) * .03 * mv, k); p.rh[2] = lerp(p.rh[2], .29, k); } }
+  }
   // weight: lean into a start, sit back into a stop, bank through a turn with the head arriving first
   if (s.acc) { const [ax, az] = s.acc, t = clamp(s.turn || 0, -6, 6) * mv; p.hr[0] += az * (az > 0 ? .20 : .30); p.ch[0] += az * .10; p.hd[0] -= az * .20; p.hp[2] += az * .035; p.hp[1] -= Math.min(.05, (Math.abs(ax) + Math.abs(az)) * .035); p.hr[2] -= ax * .20 + t * .040 * (.4 + run); p.hd[2] += ax * .12; p.ch[1] += t * .035; p.hd[1] += t * .055; p.sq[0] -= Math.abs(az) * .03; }
   if (tired > 0) { const b2 = Math.sin(time * 4.4); p.sp[0] += (.10 + b2 * .035) * tired; p.ch[0] += (.06 + b2 * .05) * tired * idle; p.hd[0] += (.05 - b2 * .05) * tired * idle; p.hp[1] -= (.03 - b2 * .008) * tired; p.rh[1] += b2 * .012 * tired * idle; p.lh[1] += (b2 * .012 - .02) * tired * idle; }
@@ -486,7 +513,7 @@ export function loco(p, s) {
   return p;
 }
 // Loose parts chase their pose on under-damped springs, so every stop has a little overshoot: [frequency, damping, anticipation]
-const SEC = { ch: [5.6, .55, 1.3], hd: [4.6, .52, 1.1], lh: [5.2, .60, 1.1], sd: [9, .58, 1.6] };
+const SEC = { ch: [5.6, .55, 1.3], hd: [4.6, .52, 1.1], lh: [5.2, .60, 1.1], sd: [9, .58, 1.6], ld: [9, .58, 1.6] };
 export class Animator {
   constructor(set, style) {
     this.set = set; this.style = style; this.clip = null; this.t = 0; this.name = ''; this.speed = 1; this.loco = poseCopy(REST); this.mid = poseCopy(REST); this.out = poseCopy(REST); this.off = poseCopy(REST); this.offV = poseCopy(REST); this.vel = poseCopy(REST); this.sec = {}; this.phase = 0; this.time = Math.random() * 9; this.hl = .04; this.pend = 0; for (const k of CH) { this.off[k].fill(0); this.offV[k].fill(0); this.vel[k].fill(0); }

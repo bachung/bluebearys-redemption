@@ -18,11 +18,11 @@ class Pool {   // instanced camera-facing quads, simulated on the CPU
         gl_FragColor=vec4(c${add ? '*a*vC.a,1.' : ',a*vC.a'}); }` });
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = add ? 6 : 5; scene.add(o);
   }
-  emit(pos, vel, o) { const p = this.p[this.i = (this.i + 1) % this.n]; p.pos.copy(pos); p.vel.copy(vel); p.life = p.max = o.life; p.s0 = o.s0; p.s1 = o.s1 ?? 0; [p.r, p.g, p.b] = o.c; p.a = o.a ?? 1; p.drag = o.drag ?? 1; p.grav = o.grav ?? 0; p.st = o.st ?? 0; p.kind = o.kind ?? 0; p.rot = Math.random(); p.spin = o.spin ?? 0; p.floor = !!o.floor; p.delay = o.delay || 0; return p; }
+  emit(pos, vel, o) { const p = this.p[this.i = (this.i + 1) % this.n]; p.pos.copy(pos); p.vel.copy(vel); p.life = p.max = o.life; p.s0 = o.s0; p.s1 = o.s1 ?? 0; [p.r, p.g, p.b] = o.c; p.a = o.a ?? 1; p.drag = o.drag ?? 1; p.grav = o.grav ?? 0; p.st = o.st ?? 0; p.kind = o.kind ?? 0; p.rot = Math.random(); p.spin = o.spin ?? 0; p.floor = !!o.floor; if (p.floor) p.fy = this.base ? this.base(pos) : 0; p.delay = o.delay || 0; return p; }
   update(dt) {
     let k = 0; for (const p of this.p) {
       if (p.life <= 0) continue; if (p.delay > 0) { p.delay -= dt; continue; } p.life -= dt; if (p.life <= 0) continue;
-      p.vel.y -= p.grav * dt; const d = Math.exp(-p.drag * dt); p.vel.multiplyScalar(d); p.pos.addScaledVector(p.vel, dt); if (p.floor && p.pos.y < .03) { p.pos.y = .03; p.vel.y *= -.35; p.vel.x *= .6; p.vel.z *= .6; } p.rot += p.spin * dt;
+      p.vel.y -= p.grav * dt; const d = Math.exp(-p.drag * dt); p.vel.multiplyScalar(d); p.pos.addScaledVector(p.vel, dt); if (p.floor && p.pos.y < p.fy + .03) { p.pos.y = p.fy + .03; p.vel.y *= -.35; p.vel.x *= .6; p.vel.z *= .6; } p.rot += p.spin * dt;
       const t = 1 - p.life / p.max, s = lerp(p.s0, p.s1, t), a = p.a * Math.min(1, p.life / p.max * 2.5);
       this.A.setXYZW(k, p.pos.x, p.pos.y, p.pos.z, s); this.B.setXYZW(k, p.vel.x * p.st, p.vel.y * p.st, p.vel.z * p.st, p.kind + ((p.rot % 1) + 1) % 1 * .999); this.C.setXYZW(k, p.r, p.g, p.b, a); k++;
     }
@@ -50,8 +50,8 @@ export class Trail {
 /** Marks left in the floorboards: blade cuts, spinning scores and mallet dents. Oldest ones are reused. */
 class Cuts {
   constructor(scene, n = 40) {
-    this.n = n; this.i = 0; this.t = 0; const q = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), g = this.g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); this.A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.B = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(-99), 3); g.setAttribute('aA', this.A); g.setAttribute('aB', this.B); g.instanceCount = n;
-    this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { uT: { value: 0 } }, vertexShader: `attribute vec4 aA; attribute vec3 aB; uniform float uT; varying vec2 vU; varying vec3 vK; void main(){ vU=uv*2.-1.; float age=uT-aB.x; vK=vec3(aB.y,aB.z,age); float on=step(0.,age)*step(age,45.)*step(-50.,aB.x); vec2 s=aB.y<.5?vec2(.16,aA.w):vec2(aA.w); vec3 p=position; p.xz*=s*2.*on; float c=cos(aA.z),n=sin(aA.z); vec3 w=vec3(aA.x+p.x*c+p.z*n,.014,aA.y-p.x*n+p.z*c); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); gl_Position.z-=.0005*gl_Position.w; }`,
+    this.n = n; this.i = 0; this.t = 0; const q = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), g = this.g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); this.A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.B = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(-99), 3); g.setAttribute('aA', this.A); g.setAttribute('aB', this.B); this.H = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('aH', this.H); g.instanceCount = n;
+    this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { uT: { value: 0 } }, vertexShader: `attribute vec4 aA; attribute vec3 aB; attribute float aH; uniform float uT; varying vec2 vU; varying vec3 vK; void main(){ vU=uv*2.-1.; float age=uT-aB.x; vK=vec3(aB.y,aB.z,age); float on=step(0.,age)*step(age,45.)*step(-50.,aB.x); vec2 s=aB.y<.5?vec2(.16,aA.w):vec2(aA.w); vec3 p=position; p.xz*=s*2.*on; float c=cos(aA.z),n=sin(aA.z); vec3 w=vec3(aA.x+p.x*c+p.z*n,aH+.014,aA.y-p.x*n+p.z*c); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); gl_Position.z-=.0005*gl_Position.w; }`,
       fragmentShader: `varying vec2 vU; varying vec3 vK; float h(float x){ return fract(sin(x*91.7+vK.y*17.)*43758.5); } float n1(float x){ float i=floor(x),f=fract(x); return mix(h(i),h(i+1.),f*f*(3.-2.*f)); }
       void main(){ float k,l; float a; if(vK.x<.5){ float x=vU.x*.16+.012*(n1(vU.y*5.)-.5)-.02*vU.y*vU.y, w=.014*pow(max(0.,1.-vU.y*vU.y),.6)*(.6+.8*n1(vU.y*14.)); k=smoothstep(w,w*.35,abs(x)); l=smoothstep(w*2.6,w,abs(x-w*.5))*(1.-k)*n1(vU.y*30.); }
         else if(vK.x<1.5){ float r=length(vU), an=atan(vU.y,vU.x), w=.018*smoothstep(-3.1,-1.5,an)*smoothstep(3.1,1.,an)*(.5+n1(an*7.)); float x=r-.86-.02*n1(an*3.); k=smoothstep(w,w*.3,abs(x)); l=smoothstep(w*2.5,w,abs(x+w*.6))*(1.-k)*n1(an*22.); }
@@ -59,15 +59,17 @@ class Cuts {
         a=max(k*.82,l*.42)*smoothstep(45.,34.,vK.z); float hot=exp(-vK.z*3.5)*k*step(vK.x,1.5); vec3 c=mix(vec3(.70,.50,.30),vec3(.035,.018,.010),step(.01,k)*k)+vec3(1.6,.8,.3)*hot; gl_FragColor=vec4(c,a); }` });
     const o = new THREE.Mesh(g, this.m); o.frustumCulled = false; o.renderOrder = 0; scene.add(o);
   }
-  add(x, z, yaw, len, kind) { const i = this.i = (this.i + 1) % this.n; this.A.setXYZW(i, x, z, yaw, len); this.B.setXYZ(i, this.t, kind, Math.random() * 9); this.A.needsUpdate = this.B.needsUpdate = true; }
+  add(x, z, yaw, len, kind, y = 0) { const i = this.i = (this.i + 1) % this.n; this.A.setXYZW(i, x, z, yaw, len); this.H.setX(i, y); this.H.needsUpdate = true; this.B.setXYZ(i, this.t, kind, Math.random() * 9); this.A.needsUpdate = this.B.needsUpdate = true; }
   update(dt) { this.t += dt; this.m.uniforms.uT.value = this.t; }
 }
 const tv = V(), tp = V();
 export class Fx {
   constructor(scene) {
-    this.scene = scene; this.add = new Pool(scene, 700, true); this.fl = new Pool(scene, 560, false); this.top = new Pool(scene, 24, true, true); this.lit = new Pool(scene, 260, false); this.q = 1; this.rings = []; this.amb = 0; this.cuts = new Cuts(scene);
-    this.ringGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    this.scene = scene; this.gnd = null; this.add = new Pool(scene, 700, true); this.fl = new Pool(scene, 560, false); this.top = new Pool(scene, 24, true, true); this.lit = new Pool(scene, 260, false); this.q = 1; this.rings = []; this.amb = 0; this.cuts = new Cuts(scene);
+    for (const P of [this.add, this.fl, this.top, this.lit]) P.base = p => this.at(p); this.ringGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   }
+  /** Floor height under a point; 0 in the arena. */
+  at(p) { return this.gnd ? this.gnd(p) : 0; }
   burst(pos, n, dir, spread, sp, o) { n = Math.max(1, Math.round(n * this.q)); for (let i = 0; i < n; i++) { tv.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(spread); if (dir) tv.add(dir); tv.normalize().multiplyScalar(rand(.25, 1) * sp); this[o.pool || 'add'].emit(pos, tv, { ...o, life: o.life * rand(.5, 1.2), s0: o.s0 * rand(.6, 1.3) }); } }
   sparks(pos, dir, n = 14, c = [3.2, 1.9, .7], sp = 5) { this.burst(pos, n, dir, .9, sp, { life: .42, s0: .022, s1: .004, c, drag: 3, grav: 7, st: .035, floor: true }); }
   star(pos, size = .7, c = [3, 2.3, 1.2], life = .16) { this.add.emit(pos, tv.set(0, 0, 0), { life, s0: size, s1: size * .3, c, kind: 1 }); this.add.emit(pos, tv, { life: life * 1.5, s0: size * .8, s1: size * 1.1, c: c.map(x => x * .25), kind: 0 }); }
@@ -77,20 +79,20 @@ export class Fx {
   /** Air pushed by a blade, a landing or a dash: lifts litter, dust and drifting fluff. */
   gust(pos, dir, r = 1.4, k = 2) { for (const P of [this.lit, this.fl]) for (const p of P.p) { if (p.life <= 0) continue; const x = p.pos.x - pos.x, z = p.pos.z - pos.z, d = Math.hypot(x, z); if (d > r) continue; const f = (1 - d / r) * k / (1 + p.s0 * 6); if (dir) { p.vel.x += dir.x * f; p.vel.z += dir.z * f; } p.vel.x += x / (d + .1) * f * .6; p.vel.z += z / (d + .1) * f * .6; p.vel.y += f * rand(.25, .75); } }
   dye(pos, dir, n = 8) { this.burst(pos, n, dir, .9, 3.6, { pool: 'fl', life: .7, s0: .045, s1: .015, c: [.75, .02, .03], drag: 1.6, grav: 8, kind: 2, st: .02, floor: true }); }
-  dust(pos, n = 10, r = 1) { for (let i = 0; i < n; i++) { const a = rand(6.28), q = rand(.5, 1); tp.set(pos.x + Math.cos(a) * .15 * r, .06, pos.z + Math.sin(a) * .15 * r); tv.set(Math.cos(a) * 2.2 * r * q, rand(.1, .6), Math.sin(a) * 2.2 * r * q); this.fl.emit(tp, tv, { life: rand(.4, .9), s0: .12 * r, s1: .42 * r, c: [.62, .48, .34], a: .30, drag: 4, kind: 2, spin: .15 }); } }
+  dust(pos, n = 10, r = 1) { const B = this.at(pos); for (let i = 0; i < n; i++) { const a = rand(6.28), q = rand(.5, 1); tp.set(pos.x + Math.cos(a) * .15 * r, B + .06, pos.z + Math.sin(a) * .15 * r); tv.set(Math.cos(a) * 2.2 * r * q, rand(.1, .6), Math.sin(a) * 2.2 * r * q); this.fl.emit(tp, tv, { life: rand(.4, .9), s0: .12 * r, s1: .42 * r, c: this.dustC || [.62, .48, .34], a: .30, drag: 4, kind: 2, spin: .15 }); } }
   hearts(pos, n = 6) { this.burst(pos, n, tv.set(0, 1.4, 0).clone(), .9, 1.5, { pool: 'fl', life: 1.5, s0: .11, s1: .15, c: [1.5, .22, .24], drag: 1.2, grav: -.5, kind: 3.0 }); for (const p of this.fl.p) if (p.kind === 3) { p.rot = 0; p.spin = 0; } }
-  heal(pos, n = 16) { for (let i = 0; i < n; i++) { const a = rand(6.28); tp.set(pos.x + Math.cos(a) * .4, rand(.05, .4), pos.z + Math.sin(a) * .4); this.add.emit(tp, tv.set(0, rand(.7, 1.8), 0), { life: rand(.5, 1.1), s0: .05, s1: .01, c: [2.4, 1.3, .5], drag: .6 }); } }
+  heal(pos, n = 16) { for (let i = 0; i < n; i++) { const a = rand(6.28); tp.set(pos.x + Math.cos(a) * .4, this.at(pos) + rand(.05, .4), pos.z + Math.sin(a) * .4); this.add.emit(tp, tv.set(0, rand(.7, 1.8), 0), { life: rand(.5, 1.1), s0: .05, s1: .01, c: [2.4, 1.3, .5], drag: .6 }); } }
   ring(pos, { r = 2, life = .5, c = [.4, 1.4, 2.4], y = .05, w = .16 } = {}) {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: new THREE.Color(...c) }, w: { value: w } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z-=.001*gl_Position.w; }', fragmentShader: 'varying vec2 vU; uniform float t,w; uniform vec3 c; void main(){ float d=length(vU); float e=1.-pow(1.-t,2.6); float k=smoothstep(w,0.,abs(d-e*(1.-w)))+.22*smoothstep(e,0.,d)*step(d,e); float an=atan(vU.y,vU.x); k*=.8+.2*sin(an*24.+t*9.); gl_FragColor=vec4(c*k*pow(1.-t,1.4),1.); }' });
-    const o = new THREE.Mesh(this.ringGeo, m); o.position.set(pos.x, y, pos.z); o.scale.setScalar(r); o.renderOrder = 3; this.scene.add(o); this.rings.push({ o, m, t: 0, life });
+    const o = new THREE.Mesh(this.ringGeo, m); o.position.set(pos.x, y + this.at(pos), pos.z); o.scale.setScalar(r); o.renderOrder = 3; this.scene.add(o); this.rings.push({ o, m, t: 0, life });
   }
   /** Attack tell: a blue four-point star (parry) or a red diagonal one (dodge), so shape and colour both say it. */
   glint(pos, size, c, diag) { tv.set(0, 0, 0); const p = this.top.emit(pos, tv, { life: .42, s0: size * 1.5, s1: size * .7, c, kind: 4 }); p.rot = diag ? .125 : 0; const q = this.top.emit(pos, tv, { life: .30, s0: size * .3, s1: size * 1.5, c: c.map(x => x * .22), kind: 0 }); q.rot = 0; }
   shards(pos, dir, n = 14) { this.burst(pos, n, dir, .9, 5.2, { pool: 'fl', life: .9, s0: .07, s1: .03, c: [1.5, .95, .42], drag: 1.6, grav: 9, kind: 6, spin: 2.4, floor: true }); this.burst(pos, 7, dir, 1.2, 2.2, { pool: 'fl', life: 1.4, s0: .13, s1: .13, c: [.9, .16, .12], drag: 2.6, grav: 2, kind: 5, spin: .5, floor: true }); }
-  cut(pos, yaw, len, ring) { this.cuts.add(pos.x, pos.z, yaw, len, ring ? 1 : 0); }
-  crater(pos, r) { this.cuts.add(pos.x, pos.z, rand(6.28), r, 2); }
+  cut(pos, yaw, len, ring) { if (!this.soft) this.cuts.add(pos.x, pos.z, yaw, len, ring ? 1 : 0, this.at(pos)); }
+  crater(pos, r) { if (!this.soft) this.cuts.add(pos.x, pos.z, rand(6.28), r, 2, this.at(pos)); }
   /** Stuffing and loose thread riding the warm air around the fight. */
-  ambient(dt, eye) { this.amb += dt * 3.2; while (this.amb > 1) { this.amb--; const a = rand(6.28), r = rand(1.2, 5), th = Math.random() < .3; tp.set(eye.x + Math.cos(a) * r, rand(.3, 3.2), eye.z + Math.sin(a) * r); tv.set(rand(-.12, .12), rand(-.05, .06), rand(-.12, .12)); this.fl.emit(tp, tv, { life: rand(5, 9), s0: th ? rand(.05, .09) : rand(.018, .042), s1: th ? .07 : .035, c: th ? (Math.random() < .5 ? [.75, .12, .10] : [.25, .42, .62]) : [.95, .86, .72], a: th ? .8 : .62, drag: .02, grav: .006, kind: th ? 5 : 2, spin: rand(-.10, .10) }); } }
+  ambient(dt, eye, B = 0) { this.amb += dt * 3.2; while (this.amb > 1) { this.amb--; const a = rand(6.28), r = rand(1.2, 5), th = Math.random() < .3; tp.set(eye.x + Math.cos(a) * r, B + rand(.3, 3.2), eye.z + Math.sin(a) * r); tv.set(rand(-.12, .12), rand(-.05, .06), rand(-.12, .12)); this.fl.emit(tp, tv, { life: rand(5, 9), s0: th ? rand(.05, .09) : rand(.018, .042), s1: th ? .07 : .035, c: th ? (Math.random() < .5 ? [.75, .12, .10] : [.25, .42, .62]) : [.95, .86, .72], a: th ? .8 : .62, drag: .02, grav: .006, kind: th ? 5 : 2, spin: rand(-.10, .10) }); } }
   /** Cyan stitches that zip along a cut. */
   stitch(a, b, n = 9) { const d = V().subVectors(b, a), L = d.length(); d.normalize(); for (let i = 0; i < n; i++) { tp.lerpVectors(a, b, (i + .5) / n); tp.y += (i % 2 ? .03 : -.03); this.add.emit(tp, tv.copy(d).multiplyScalar(L / n * 1.6), { life: .5, s0: .02, s1: .008, c: [.5, 2.2, 4], drag: 6, st: .25, delay: i * .012 }); } }
   update(dt) { this.cuts.update(dt); this.add.update(dt); this.top.update(dt); this.fl.update(dt); this.lit.update(dt); for (let i = this.rings.length - 1; i >= 0; i--) { const r = this.rings[i]; r.t += dt / r.life; r.m.uniforms.t.value = Math.min(1, r.t); if (r.t >= 1) { r.o.removeFromParent(); r.m.dispose(); this.rings.splice(i, 1); } } }

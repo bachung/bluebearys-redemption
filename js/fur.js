@@ -27,7 +27,7 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
   const u = share || {
     ...furShared, uLen: { value: look.len ?? .015 }, uBody: { value: new THREE.Color(look.body) }, uPatch: { value: new THREE.Color(look.patch) }, uNose: { value: new THREE.Color(look.nose) },
     uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() },
-    uRim: { value: new THREE.Color(0, 0, 0) }, uAO: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) },
+    uRim: { value: new THREE.Color(0, 0, 0) }, uAO: { value: 1 }, uEnvT: { value: new THREE.Color(1, 1, 1) }, uSunK: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) },
     uFade: { value: 1 }, uCut: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uCutT: { value: new THREE.Vector3() }, uCutN: { value: 0 }, uCutC: { value: new THREE.Color(.4, 1.6, 3) }
   };
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, alphaToCoverage: shells && a2c });
@@ -43,7 +43,7 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
         transformed += (N*aShell + droop*aShell*aShell*.55) * L; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler3D; uniform sampler3D uNoise; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo;
-      uniform vec3 uBody,uPatch,uNose,uTan,uTanPad,uFlash,uRim,uSunDir,uGlow,uKey; uniform float uDye,uAO,uTime,uFade,uCutN,uHard; uniform vec4 uCut[3]; uniform vec3 uCutT,uCutC; vec4 gReg; vec3 gN2; float gSlit, gHot;
+      uniform vec3 uBody,uPatch,uNose,uTan,uTanPad,uFlash,uRim,uSunDir,uGlow,uKey; uniform vec3 uEnvT; uniform float uSunK; uniform float uDye,uAO,uTime,uFade,uCutN,uHard; uniform vec4 uCut[3]; uniform vec3 uCutT,uCutC; vec4 gReg; vec3 gN2; float gSlit, gHot;
       // sword cuts live on the resting bear: x = open slit, y = still glowing
       vec2 cuts(vec3 p, float n){ vec2 o = vec2(0.); for(int i=0;i<3;i++){ vec4 c = uCut[i]; float L = abs(c.w); if (L < .01 || p.z*c.w < 0.) continue; vec2 d = p.xy-c.xy; float cs = cos(c.z), sn = sin(c.z); vec2 q = vec2(d.x*cs+d.y*sn, -d.x*sn+d.y*cs); float u = q.x/L; if (abs(u) > 1.) continue; float w = .0135*(1.-u*u); float k = smoothstep(w, w*.45, abs(q.y+(n-.5)*.012)); o = max(o, vec2(k, k*exp(-uCutT[i]*3.2))); } return o; }
       ${REST}`).replace('#include <color_fragment>', `
@@ -71,7 +71,7 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
       void main() {`).replace('#include <normal_fragment_maps>', `
       { vec3 g = vec3(texture(uNoise,vRest*3.1+vec3(.02,0.,0.)+.3).b, texture(uNoise,vRest*3.1+vec3(0.,.02,0.)+.3).b, texture(uNoise,vRest*3.1+vec3(0.,0.,.02)+.3).b)-mid.b;
         vec3 h = vec3(st.r-gN2.r, st.g-.5, gN2.r-st.r); normal = normalize(normal - g*1.7 + h*.10); }`).replace('#include <aomap_fragment>', `
-      { float o = mix(1., vAo, .9)*uAO; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11)))*(col/max(.02,dot(col,vec3(.3,.59,.11)))), .55); reflectedLight.indirectDiffuse *= o*o; reflectedLight.directDiffuse *= mix(1.,o,.5); reflectedLight.indirectSpecular *= .15*o; reflectedLight.directSpecular *= .12; }`).replace('#include <opaque_fragment>', `
+      { float o = mix(1., vAo, .9)*uAO; reflectedLight.indirectDiffuse *= uEnvT; reflectedLight.indirectSpecular *= uEnvT; reflectedLight.directDiffuse *= uSunK; reflectedLight.directSpecular *= uSunK; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11)))*(col/max(.02,dot(col,vec3(.3,.59,.11)))), .55); reflectedLight.indirectDiffuse *= o*o; reflectedLight.directDiffuse *= mix(1.,o,.5); reflectedLight.indirectSpecular *= .15*o; reflectedLight.directSpecular *= .12; }`).replace('#include <opaque_fragment>', `
       { vec3 V = normalize(vViewPosition); float ndv = saturate(dot(normalize(vNormal), V)); float f = pow(1.-ndv, 2.6);
         { vec3 nv = normalize(normal), K = normalize(vec3(.42,.62,.70)); float w = saturate(dot(nv,K)*.62+.38); w *= w;   // soft key that follows the camera, so faces always read
           outgoingLight += diffuseColor.rgb*uKey*w*mix(.35,1.,vAo); }

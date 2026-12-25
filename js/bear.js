@@ -25,6 +25,7 @@ function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
   const f = t5.copy(D).multiplyScalar(d).addScaledVector(u, -a).normalize().applyQuaternion(q2.copy(b1.quaternion).invert());
   b2.quaternion.setFromUnitVectors(r2.dir, f); b2.position.copy(r1.off).multiplyScalar(k); end.position.copy(r2.off).multiplyScalar(k);
 }
+const UPV = V(0, 1, 0);
 const EYE_Y = .826, SC_POS = V(.205, -.005, .125), SC_Q = (() => { const y = V(.33, -.24, -.91).normalize(), z = V(0, 1, 0).addScaledVector(y, -y.y).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); })();
 export class Bear {
   constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 26 } = {}) {
@@ -107,6 +108,8 @@ export class Bear {
       ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));
     }
     this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
+    if (this.off) { const o = this.off, e = (this._o ??= V()).set(...p.ld).normalize(); o.position.copy(lh); if (this.offFace) { const f = this._f ??= V(); f.set(-e.z, 0, e.x); m1.lookAt(t1.copy(e), t2.set(0, 0, 0), UPV); o.quaternion.setFromRotationMatrix(m1); } else o.quaternion.setFromUnitVectors(UPV, e); }
+    if (this.blades) { const k = p.op[0]; this.blades[0].rotation.x = k; this.blades[1].rotation.x = -k; }
     if (this.scab) {   // rides the hip; slides on to the blade's own axis whenever the sword is going in or out
       const S = this.scab, k = this.scK, sw = Math.sin(this.breath * 2.3) * .01 + clamp(s.tail.x, -.5, .5) * .25;
       S.position.copy(SC_POS).applyQuaternion(HQ).add(hs); S.quaternion.copy(HQ).multiply(q2.setFromEuler(e1.set(0, sw, clamp(-s.lz.x, -.4, .4) * .25, 'YXZ'))).multiply(SC_Q);
@@ -116,6 +119,9 @@ export class Bear {
     if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w; }
   }
   /** World position of a point on the weapon axis. */
+  tipL(out, y) { return out.set(0, y, 0).applyMatrix4(this.off.matrixWorld); }
+  /** Something for the left paw: points along the pose's ld, or faces along it when flat like a shield. */
+  hold(o, flat = false) { if (!this.off) { this.off = new THREE.Group(); this.inner.add(this.off); } this.offFace = flat; this.off.add(o); return o; }
   tip(out, y) { return out.set(0, y, 0).applyMatrix4(this.weapon.matrixWorld); }
   dispose() { this.skinMat?.dispose(); this.mat.dispose(); this.geoA.dispose(); this.geoB.dispose(); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
