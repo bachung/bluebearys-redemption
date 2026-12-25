@@ -50,11 +50,11 @@ export class Hero extends Player {
     // in the air
     if (this.fell && this.y > .45 && this.st === 'free' && this.anim.name !== 'fallA') this.anim.play('fallA', { fade: .12 }); if (this.st === 'free' && !this.fell && this.anim.name === 'fallA') this.anim.play(null, { fade: .1 });
     // over the edge of things: push against a wall you could reach the top of
-    const w = this.want(); if (this.st === 'free' && !this.fell && w && this.hit && !G.sf) { const d = Math.atan2(w.x, w.z), n = this.scale(d); if (n && (this.clT = (this.clT || 0) + dt) > (this.cr ? .22 : .13)) this.climb(n); } else this.clT = 0;
+    const w = this.want(); if (this.st === 'free' && !this.fell && w && !G.sf && (this.hit || F.ground(this.pos.x + w.x / w.l * .4, this.pos.z + w.z / w.l * .4, this.gy + STEP) < this.gy - .9)) { const d = Math.atan2(w.x, w.z), n = this.scale(d); if (n && (this.clT = (this.clT || 0) + dt) > (!this.hit ? .03 : this.cr ? .22 : .13)) this.climb(n); } else this.clT = 0;
   }
   /** Is there somewhere to stand just above whatever is in front? */
   scale(yaw) {
-    const F = this.g.field, p = this.pos, R = this.g.has('spring') ? CLIMB + .45 : CLIMB; for (const a of [0, .45, -.45]) { const s = Math.sin(yaw + a), c = Math.cos(yaw + a); for (const r of [.42, .62, .8]) { const x = p.x + s * (this.r + r), z = p.z + c * (this.r + r), g = F.ground(x, z, this.gy + R + .02); if (g > this.gy + STEP && !F.solid(x, z, .2, g + .04, g + .92) && F.roof(p.x, p.z, this.gy + .9) > g + .7 && F.ray(p.x, g + .5, p.z, s, 0, c, this.r + r, .1) >= this.r + r - .02) return { x, y: g, z, yaw: yaw + a }; } } return null;
+    const F = this.g.field, p = this.pos, R = this.g.has('spring') ? CLIMB + .45 : CLIMB; for (const a of [0, .45, -.45]) { const s = Math.sin(yaw + a), c = Math.cos(yaw + a); for (const r of [.42, .62, .8, .05]) { const x = p.x + s * (this.r + r), z = p.z + c * (this.r + r), g = F.ground(x, z, this.gy + R + .02); if (g > this.gy + STEP && !F.solid(x, z, .2, g + .04, g + .92) && F.roof(p.x, p.z, this.gy + .9) > g + .7 && F.ray(p.x, g + .5, p.z, s, 0, c, this.r + r, .1) >= this.r + r - .02) return { x, y: g, z, yaw: yaw + a }; } } return null;
   }
   climb(n) { this.clT = 0; this.ride = true; this.ca = this.pos.clone(); this.cb = n; const h = n.y - this.gy; this.ck = clamp(.72 + (h - .9) * .22, .55, 1); this.yaw = n.yaw; this.set('climb', 'climb', { fade: .08, speed: 1 / this.ck }); this.g.audio.play('dodge'); }
   land(v) {

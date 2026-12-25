@@ -2,7 +2,7 @@
 import { clamp } from './util.js';
 const CELL = 4, key = (i, j) => i * 4096 + j;
 export const STEP = .5;            // walked up without a thought
-export const CLIMB = 1.75;         // scrambled up with both paws
+export const CLIMB = 1.88;         // scrambled up with both paws
 export class Field {
   constructor() { this.c = []; this.g = new Map(); this.hills = []; this.stamp = 0; this.water = []; }
   put(o) {
@@ -35,7 +35,7 @@ export class Field {
       let any = false; for (const o of this.near(p.x, p.z)) {
         if (o.off || o.y0 >= head || o.y1 <= feet) continue; const dx = p.x - o.x, dz = p.z - o.z;
         if (o.k === 2) { const d = Math.hypot(dx, dz), m = o.r + r; if (d < m) { if (d < 1e-4) p.x += m; else { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } hit = o; any = true; } continue; }
-        const lx = dx * o.co - dz * o.si, lz = dx * o.si + dz * o.co, cx = clamp(lx, -o.hx, o.hx), cz = clamp(lz, -o.hz, o.hz); if (o.k === 1 && this.top(o, o.x + cx * o.co + cz * o.si, o.z - cx * o.si + cz * o.co) <= feet) continue; let ex = lx - cx, ez = lz - cz; const d = Math.hypot(ex, ez); if (d >= r) continue; let nx, nz;
+        const lx = dx * o.co - dz * o.si, lz = dx * o.si + dz * o.co, cx = clamp(lx, -o.hx, o.hx), cz = clamp(lz, -o.hz, o.hz); if (o.k === 1 && this.top(o, o.x + cx * o.co + cz * o.si, o.z - cx * o.si + cz * o.co, .02) <= feet) continue; let ex = lx - cx, ez = lz - cz; const d = Math.hypot(ex, ez); if (d >= r) continue; let nx, nz;
         if (d > 1e-5) { nx = cx + ex / d * r; nz = cz + ez / d * r; } else { const px = o.hx - Math.abs(lx), pz = o.hz - Math.abs(lz); if (px < pz) { nx = Math.sign(lx || 1) * (o.hx + r); nz = lz; } else { nx = lx; nz = Math.sign(lz || 1) * (o.hz + r); } }
         p.x = o.x + nx * o.co + nz * o.si; p.z = o.z - nx * o.si + nz * o.co; hit = o; any = true;
       } if (!any) break;
