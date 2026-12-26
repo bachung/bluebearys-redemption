@@ -4,7 +4,7 @@ import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 A,WK,RN,MODE=sys.argv[1:5];sys.argv=sys.argv[:1]+['.']
-from geo import *;import wkit,toys,lightmap;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
+from geo import *;import wkit,toys,toys2,dressing,lightmap;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
 bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene;LMAX=6.
 def img(n):i=bpy.data.images.load(os.path.abspath(f'{A}/{n}'));return i
 IM={}

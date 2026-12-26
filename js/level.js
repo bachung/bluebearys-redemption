@@ -1,3 +1,4 @@
+import { DRESS } from './dress.js';
 // The second pass over the map, made for sneaking: crates to climb, planks to cross above a camp, and loose yarn to hide in.
 // Pieces come from the same kit as the baked rooms and read the same baked light, so they can be moved without baking anything again.
 const TAU = Math.PI * 2;
@@ -83,7 +84,7 @@ export function lay(region, floor, field) {
     /** A ruler laid between two points. 'top' rests it on whatever was put there. */
     plank(x0, y0, z0, x1, y1, z1) { if (cur !== region) return; const T = (x, z) => P.tops.filter(t => Math.hypot(t[0] - x, t[1] - z) < 1.6).reduce((a, t) => Math.max(a, t[2]), 0); if (y0 === 'top') y0 = T(x0, z0); if (y1 === 'top') y1 = T(x1, z1); const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) + .5, yaw = Math.atan2(dx, dz), dy = (y1 - y0) * L / (L - .5), D = Math.hypot(L, dy), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (y0 + y1) / 2, w = .58; field.ramp(mx, mz, w, L / 2, yaw, Math.min(y0, y1) - .12, my - dy / 2 + .10, my + dy / 2 + .10); const c = Math.cos(yaw), s = Math.sin(yaw), cp = L / D, sp = dy / D, k = D / 6, q = w / .45; out.push(['ruler', [c * q, -s * sp, s * cp * k, mx, 0, cp, sp * k, my, -s * q, -c * sp, c * cp * k, mz], WOOD]); },
     wall(x, z, hx, hz, y0, y1) { if (cur === region) field.box(x, z, hx, hz, y0, y1); }, tops: []
-  }; pieces(P); return out;
+  }; pieces(P); cur = region; for (const [k, x, y, z, a, s] of DRESS[region] || []) P.show(k, x, y, z, a, s); if (region === 'kitchen') P.wall(-72.3, -44.9, 1.05, .45, 7, 9.8); return out;
 }
 /** Adds the pieces to a room's instance lists before it is built. */
 export function furnish(bin, field) {

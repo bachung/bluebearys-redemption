@@ -1,5 +1,7 @@
 // The pictures themselves: alphabet blocks, book covers, wrapping paper, tin cars, the till, the kite. Sizes are in parts of a tile's short side.
 import { tile, P } from './paint_art.js';
+import './paint_more.js';
+export const SIZE = [4096, 3072];
 const CRIM = '#b8242a', GOLD = '#dda63c', BLUE = '#33679f', CREAM = '#efe2c6', INK = '#25232c', LEAF = '#4b7d3c', TEAL = '#2a7a80', PINK = '#d77f8c', ORNG = '#d9772c', PLUM = '#6a3a80', FUR = '#a9703f', MUZ = '#e6c9a0', TAU = Math.PI * 2, F = '900 1px Alegreya', FD = '700 1px Almendra';
 const L = (d, o = {}) => ({ d, ...o }), full = (c, col, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); };
 // ---------------------------------------------------------------- blocks: a painted frame, a picture or a letter standing proud
