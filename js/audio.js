@@ -35,22 +35,22 @@ export class Audio {
     const E = this.ear, c = this.ctx; if (!E || !c.createStereoPanner) return this.sfx; const m = E.matrixWorld.elements, x = p.x - m[12], y = p.y - m[13], z = p.z - m[14], d = Math.hypot(x, y, z) || 1, n = c.createStereoPanner(), g = c.createGain(); n.pan.value = Math.max(-.8, Math.min(.8, (x * m[0] + y * m[1] + z * m[2]) / d * .9)); g.gain.value = d < 5 ? 1 : Math.max(.12, 5 / d); g.connect(n).connect(this.sfx); return g;
   }
   /**
-   * A blow going into a bear. arm: weapon. w: 1 for a light cut, 1.6 for a finisher or a heavy. n: how far into the combo. down: this is the one that frees it. hard: skip the voice.
+   * A blow going into a bear. arm: weapon. w: 1 for a light cut, 1.6 for a finisher or a heavy. n: how far into the combo. down: this is the one that frees it. round: a charged heavy, all weight and no crack.
    * Three things land at once (the bite, the smack, the weight) and the threads give way just after.
    */
-  blow({ arm = 'needle', w = 1, n = 0, down = false, big = 1, pos } = {}) {
+  blow({ arm = 'needle', w = 1, n = 0, down = false, big = 1, pos, round = false } = {}) {
     const c = this.ctx; if (!c || c.state !== 'running') return; let t = c.currentTime + .001; if (t - this.hitT < .05) this.hitN++; else { this.hitN = 0; this.hitT = t; } const many = this.hitN; if (many > 4) return; t += many * .024;   // several at once: a quick roll rather than one lump
     const H = Math.max(0, w - 1) / .6, up = 2 ** (Math.min(n, 7) * .55 / 12), k = many ? .55 : 1, keep = this.sfx; if (pos) this.sfx = this.from(pos);
-    if (this.bank) for (const [q, g, r, d] of BLOW[arm] || BLOW.needle) { const low = q === 'whump' || q === 'knock'; this.smp(t + d, q, { g: k * g * (low ? .62 + (arm === 'thimble' || arm === 'snip' ? .30 : .55) * H + (down ? .25 : 0) : .74 + .18 * H + (down ? .12 : 0)), r: r * (low ? 1 - .16 * Math.min(1, H) - (down ? .08 : 0) : up * (1 - .06 * H)), rev: .05 + .06 * H + (down ? .12 : 0) }); }
+    if (this.bank) for (const [q, g, r, d] of BLOW[arm] || BLOW.needle) { const low = q === 'whump' || q === 'knock'; this.smp(t + d, q, { g: k * g * (low ? .62 + (arm === 'thimble' || arm === 'snip' ? .30 : .55) * H + (down ? .25 : 0) : .74 + .18 * H + (down ? .12 : 0)), r: r * (low ? 1 - .16 * Math.min(1, H) - (down ? .08 : 0) : up * (1 - .06 * H)), rev: .05 + .06 * H + (down ? .12 : 0), ...(round ? low ? {} : { lp: 1500 } : {}) }); }
     else { this.nz(t, { f: 2600, q: .8, a: .001, d: .05, g: .9 * k }); this.nz(t, { f: 900, f2: 200, ty: 'lowpass', a: .001, d: .12, g: 1.1 * k }); }
     this.tn(t, { f: 165 - 35 * H, f2: 50 - 8 * H, a: .001, d: .10 + .12 * H, g: k * (.34 + .42 * H), rev: .03 });
-    if (H > .5 && !many) this.nz(t, { f: 1500, f2: 260, q: .6, a: .001, d: .16, g: .5, rev: .2 });
+    if (H > .5 && !many) this.nz(t, round ? { f: 420, f2: 130, ty: 'lowpass', a: .010, d: .26, g: .7, rev: .2 } : { f: 1500, f2: 260, q: .6, a: .001, d: .16, g: .5, rev: .2 });
     if (down && !many) { this.smp(t + .004, 'whump', { g: .55 * big, r: .66, rev: .3 }); this.tn(t, { f: 98, f2: 31, a: .002, d: .5, g: .75, rev: .2 }); this.smp(t + .05, 'tear', { g: .6, r: .7, rev: .35 }); }
     else if (!many && (H > .5 || R() < .38)) this.oof(t + .035, big, .5 + .5 * Math.min(1, H));
-    this.sfx = keep; this.duck(down ? .30 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1);
+    this.sfx = keep; this.duck(down ? .30 : round ? .6 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1, round ? .5 : .25);
   }
   /** Bluebeary's own swing. Quiet on purpose: it plays on every press, and the blow is what should be heard. big: a heavy or a finisher. */
-  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.22, thimble: .84, snip: .80 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .13 : .17, r: r * (.9 + R() * .2), rev: .04 }); }
+  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.22, thimble: .84, snip: .80 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .15 : .20, r: r * (.9 + R() * .2), rev: .04 }); }
   /** The air going out of a stuffed bear: a small squeak, lower for a bigger bear. */
   oof(t, big = 1, g = 1) { const f = (430 + R() * 130) / big; this.tn(t, { f: f * 1.25, f2: f * .72, ty: 'triangle', a: .008, d: .13, g: .20 * g, rev: .2 }); this.tn(t, { f: f * 2.5, f2: f * 1.5, a: .008, d: .10, g: .07 * g, rev: .2 }); this.nz(t, { f: 1100 / big, f2: 600 / big, q: 1.4, a: .012, d: .12, g: .20 * g }); }
   env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -93,7 +93,8 @@ export class Audio {
       case 'ready': this.tn(t, { f: 988, a: .004, d: .4, g: .10, rev: .7 }); this.tn(t + .09, { f: 1480, a: .004, d: .6, g: .10, rev: .7 }); break;
       case 'charge': this.tn(t, { f: 160, f2: 640, ty: 'triangle', a: .3, d: .3, g: .10, rev: .5 }); break;
       case 'full': this.tn(t, { f: 1318, a: .002, d: .5, g: .16, rev: .8 }); break;
-      case 'rip': this.smp(t, 'tear', { g: .8 * k, r: .8, rev: .3 }); this.smp(t + .06, 'tear', { g: .6 * k, r: 1.1, rev: .3 }); this.nz(t, { f: 7000, f2: 900, q: 1, a: .004, d: .35, g: .6, rev: .5 }); this.tn(t, { f: 1760, f2: 440, ty: 'sawtooth', a: .003, d: .25, g: .08, rev: .7 }); break;
+      case 'rip': this.smp(t, 'tear', { g: .5 * k, r: .8, rev: .3 }); this.nz(t, { f: 7000, f2: 900, q: 1, a: .004, d: .35, g: .6, rev: .5 }); this.tn(t, { f: 1760, f2: 440, ty: 'sawtooth', a: .003, d: .25, g: .08, rev: .7 }); break;
+      case 'surge': this.smp(t, 'gale', { g: .26, r: .75, rev: .3 }); this.nz(t, { f: 300, f2: 760, q: .8, a: .06, d: .34, g: .22, rev: .4 }); this.tn(t, { f: 128, f2: 58, a: .03, d: .36, g: .34, rev: .2 }); this.tn(t + .02, { f: 392, f2: 523, a: .06, d: .5, g: .035, rev: .8 }); break;
       case 'zip': for (let i = 0; i < 10; i++) this.nz(t + i * .014, { f: 2600 + i * 260, q: 5, a: .001, d: .02, g: .28 }); break;
       case 'draw': this.nz(t, { f: 2500, f2: 7500, q: 3, a: .12, d: .25, g: .16, rev: .5 }); this.tn(t + .05, { f: 2900, a: .05, d: .5, g: .03, rev: .8 }); break;
       case 'roar': for (const d of [-14, 0, 12]) this.tn(t, { f: 92, f2: 58, ty: 'sawtooth', a: .12, d: 1.1, g: .20, rev: .5, det: d }); this.nz(t, { f: 420, f2: 190, q: 1.2, a: .1, d: 1.1, g: .5, rev: .4 }); break;
