@@ -61,7 +61,10 @@ const oldQ = store.get().qual, gfx = new Gfx(store.get().gfx || (oldQ && oldQ !=
 // ---------------------------------------------------------------- camera
 const cv = new THREE.Vector3();
 const cam = {
-  yaw: Math.PI, swing: 0, sw0: 0, up0: 0, lift: 0, pitch: .24, dist: 3.1, look: new THREE.Vector3(), fov: 48, kick: new Spring(130, 14), t: 0, side: .22, cl: 0, closeT: 0, lt: null, lp: new THREE.Vector3(), lT: 0, yv: 0, off: .2, pk: 0, fl: 0, flT: 0, arm: true, dc: 3, cw: 0, cp: new THREE.Vector3(), aimK: 0, tk: 0, tkS: 1, tkOn: false, cl_: new THREE.Vector3(), foc: 3, dof: 0, punch(v) { this.kick.v += v * 9; }, close(t) { this.closeT = Math.max(this.closeT, t); }, fm: null,
+  yaw: Math.PI, swing: 0, sw0: 0, up0: 0, lift: 0, pitch: .24, dist: 3.1, look: new THREE.Vector3(), fov: 48, kick: new Spring(130, 14), t: 0, side: .22, cl: 0, closeT: 0, lt: null, lp: new THREE.Vector3(), lT: 0, yv: 0, off: .2, pk: 0, fl: 0, flT: 0, arm: true, dc: 3, cw: 0, cp: new THREE.Vector3(), aimK: 0, tk: 0, tkS: 1, tkOn: false, cl_: new THREE.Vector3(), foc: 3, dof: 0, punch(v) { this.kick.v += v * 9; }, px: new Spring(300, 20), pz: new Spring(300, 20),
+  /** Knocked along with the blow, (x, z) in the world, and back again. */
+  nudge(x, z, k) { this.px.v += x * k * 1.5; this.pz.v += z * k * 1.5; },
+  close(t) { this.closeT = Math.max(this.closeT, t); }, fm: null,
   /** A finishing blow, seen from the side. */
   film(a, b, t) { const S = b.boss ? b.bear.scale : 1, far = Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z) > 4 * Math.sqrt(S); if (far) t = Math.min(t, 2.2); this.fm = { S, a: far ? b : a, b, t, T: t, gy: far ? b.gy : undefined, y: Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), side: this.sideFor(a.pos, b.pos) }; },
   /** Keeps a chosen camera spot inside the walls. */
@@ -73,7 +76,7 @@ const cam = {
   /** Whatever Bluebeary is standing on has moved: come along. */
   carry(x, z, dy) { this.yaw += dy; for (const v of [this.look, this.cp, this.cl_]) { v.x += x; v.z += z; } if (this.lt) { this.lp.x += x; this.lp.z += z; } },
   eye() { return camera.position; }, dir() { return camera.getWorldDirection(cv); },
-  snap() { this.cw = 0; this.swing = this.lift = this.sw0 = this.up0 = 0; this.fm = null; this.look.copy(game.player.pos).lift(.8); this.dist = this.dc = 2.5; this.lt = null; this.kick.v = this.kick.x = 0; },
+  snap() { this.cw = 0; this.swing = this.lift = this.sw0 = this.up0 = 0; this.fm = null; this.look.copy(game.player.pos).lift(.8); this.dist = this.dc = 2.5; this.lt = null; this.kick.v = this.kick.x = this.px.v = this.px.x = this.pz.v = this.pz.x = 0; },
   /** While locked on, a sideways flick of the stick, mouse or finger moves the lock; the camera only leans. */
   flick(dt) {
     this.flT -= dt; const pad = input.device === 'pad', x = input.lx / (input.sens || 1); this.fl = this.fl * Math.exp(-7 * dt) + x; const v = pad ? input.rx : this.fl / .30, still = pad ? .35 : .4;
@@ -99,7 +102,7 @@ const cam = {
       this.lift = damp(this.lift || 0, up, up > (this.lift || 0) ? 7 : 2.5, dt); if (this.lift > .01) { const p = Math.min(1.42, pt + this.lift), e = c(p); dx = -s(yw) * e; dy = s(p); dz = -c(yw) * e; } let r1 = -1, s1 = sd; for (const q of [1, .5, 0]) { const v = F.ray(k.x + rx * sd * q, k.y, k.z + rz * sd * q, dx, dy, dz, D + .2, R) - .03; if (v > r1 + .35) { r1 = v; s1 = sd * q; } if (r1 > Math.min(want, D) - .1) break; } sd = s1; D = Math.min(D, Math.max(.22, r1));
     } else { this.lift = this.swing = 0; lim(k.x, dx, -8.0, 7.3); lim(k.z, dz, -6.9, 7.2); lim(k.y, dy, .16, 6.5); } D = this.dc = Math.max(game.field ? .22 : .9, Math.min(D, damp(this.dc, D, 5, dt)));   // in at once, out gently
     this.sd = sd = game.field ? Math.abs(sd) < Math.abs(this.sd ?? sd) ? sd : damp(this.sd ?? sd, sd, 6, dt) : sd; const sh = game.shakeV * game.shakeV * .30 * V.shake, T = this.t, sx = (s(T * 71) + s(T * 47.3)) * .5 * sh, sy = (s(T * 83 + 1) + s(T * 57.7)) * .5 * sh;
-    camera.position.set(k.x + dx * D + rx * (sd + sx), k.y + dy * D + sy, k.z + dz * D + rz * (sd + sx)); camera.lookAt(k.x + rx * sd - dx * 2, k.y + sy * .6 - dy * 2, k.z + rz * sd - dz * 2); camera.rotateZ((s(T * 61) * sh) * .10);
+    const nx = this.px.step(dt) * V.shake, nz = this.pz.step(dt) * V.shake; camera.position.set(k.x + dx * D + rx * (sd + sx) + nx * .35, k.y + dy * D + sy, k.z + dz * D + rz * (sd + sx) + nz * .35); camera.lookAt(k.x + rx * sd - dx * 2 + nx, k.y + sy * .6 - dy * 2, k.z + rz * sd - dz * 2 + nz); camera.rotateZ((s(T * 61) * sh) * .10);
     const wide = camera.aspect < 1 ? 14 : 0; this.fov = V.fov + wide + clamp(this.kick.step(dt), -11, 12) + P.run * 3 + (this.air = damp(this.air || 0, AK ? clamp((P.st === 'swing' ? P.sv.length() : 9) / 14) * 7 : 0, 3, dt)) - 5 * this.cl - 9 * ak - 6 * this.tk;
     // standoff: a low side-on shot of the two bears
     const sf = game.sf, duel = sf && sf.ph !== 'drop'; if (this.fm && ((this.fm.t -= dt) <= 0 || game.state === 'over')) this.fm = null; const fm = duel ? null : this.fm, on = duel || fm; if (fm) {
@@ -206,9 +209,10 @@ $('play').onclick = () => begin(0); $('tale').onclick = () => tale(false); $('an
 $('sens').value = store.get().sens || 1; input.sens = +$('sens').value; $('sens').oninput = e => { input.sens = +e.target.value; store.set({ sens: input.sens }); };
 input.custom = store.get().binds || {}; input.style = $('glyph').value = store.get().glyph || 'auto'; if (!$('glyph').value) input.style = $('glyph').value = 'auto';
 $('glyph').onchange = e => { input.style = e.target.value; store.set({ glyph: input.style }); hud.device(input.device, input); padNote(); };
+for (const [id, k, f] of [['vSfx', 'vSfx', v => audio.level('sfx', v)], ['vMus', 'vMus', v => audio.level('mus', v)], ['vRum', 'vRum', v => { input.shakeK = v; }]]) { const e = $(id); e.value = store.get()[k] ?? 1; f(+e.value); e.oninput = () => { f(+e.value); store.set({ [k]: +e.value }); }; e.onchange = () => { if (k === 'vSfx') audio.blow({ w: 1 }); if (k === 'vRum') input.rumble(.7, 160); }; }
 $('snd').checked = store.get().snd !== false; audio.muted = !$('snd').checked; $('snd').onchange = e => { audio.mute(!e.target.checked); store.set({ snd: e.target.checked }); };
 input.onDevice = d => { hud.device(d, input); nav.hint(); if (paused) padNote(); }; hud.device(input.device, input); addEventListener('resize', resize);
-let last = 0, warm = 0;
+const FLOOR = { garden: 'grass', kitchen: 'stone', laundry: 'stone' }; let last = 0, warm = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (gfx.skip(now)) return; const rdt = Math.min(.05, (now - last) / 1000 || .016), raw = (now - last) / 1000; last = now; if (!DBG.has('manual')) tick(rdt, raw);
 }
@@ -219,7 +223,7 @@ function tick(rdt, raw) {
   if (input.hit.includes('pause')) { input.hit = input.hit.filter(x => x !== 'pause'); if (!paused) pause(); } { const m = input.hit.includes('map'), s = game?.story && input.hit.includes('swap') && !game.foes.some(e => !e.dead && !e.calm); if (m || s) { input.hit = input.hit.filter(x => x !== 'map' && x !== 'swap'); if (game?.story && !paused && game.state === 'play' && !game.duo) openMap(); } } if (paused) { input.take(); if (photo.on) { photo.update(rdt); if (game.story) open.update(.0001, camera, game.player.pos, near()); renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); return; } if (!$('gfx').hidden && !cast.length) { renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); gfx.frame(raw || .016); } return; }
   furShared.uTime.value += rdt; orbMat.uniforms.uT.value += rdt; const f = post.fin.uniforms;
   if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); open.update(rdt, camera, game.player.pos, near()); } lods(rdt); hud.update(game, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut'; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = 1.0; }
-  fade = Math.max(0, fade - rdt * 1.7); f.uFade.value = fade * fade; audio.update(); renderer.info.reset(); post.render(scene, camera, rdt, bears()); if (raw) gfx.frame(raw);
+  fade = Math.max(0, fade - rdt * 1.7); f.uFade.value = fade * fade; if (!cast.length) { audio.ear = camera; audio.floor = FLOOR[game.open?.where(game.player.pos.x, game.player.pos.z)] || 'wood'; } audio.update(); renderer.info.reset(); post.render(scene, camera, rdt, bears()); if (raw) gfx.frame(raw);
 } let now2 = 0;
 /** The workshop as solid shapes, with its double door in the south wall. */
 function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, -4.325, 1.2, 4.675, 0, 9); F.box(-8.2, 5.475, 1.2, 3.525, 0, 9); F.box(-9.15, 1.15, .25, .8, 2.05, 9); F.hole = F.box(-8.2, 1.15, 1.2, .8, 0, 6); F.box(8.2, 0, 1.2, 9, 0, 9); F.box(0, -7.6, 9, 1.5, 0, 9); F.box(-4.68, 8, 3.32, 2, 0, 9); F.box(4.58, 8, 2.42, 2, 0, 9); for (const [x, z, r] of ROCKS) if (!(z > 5)) F.cyl(x, z, x < -7.3 && z > -1 && z < 3 ? r * .8 : r, 0, 6); F.gate = F.box(.4, 7.9, 1.8, .25, 0, 6); return F; }

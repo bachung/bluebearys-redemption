@@ -62,7 +62,8 @@ export class Input {
     }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.mx = x; this.my = y;
   }
-  rumble(s, ms) { if (this.device !== 'pad') return; try { this.pick()?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: s, weakMagnitude: s * .7 }); } catch { } }
+  /** s: the heavy motor, w: the sharp one. */
+  rumble(s, ms, w = s * .7) { const k = this.shakeK ?? 1; if (this.device !== 'pad' || k <= 0) return; const q = v => Math.max(0, Math.min(1, v * k)); try { this.pick()?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: q(s), weakMagnitude: q(w) })?.catch?.(() => { }); } catch { } }
   take() { const h = this.hit; this.hit = []; return h; }
   takeNav() { const h = this.nav; this.nav = []; return h; }
 }

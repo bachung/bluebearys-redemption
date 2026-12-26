@@ -116,3 +116,5 @@ Then open http://localhost:8000.
 ## Credits
 
 This is an unofficial fan game. Bluebeary is a Ty Pluffies character. This project is not made, endorsed or sponsored by Ty Inc.
+
+The hit and footstep recordings come from Kenney's "Impact Sounds" and "RPG Audio" packs ([kenney.nl](https://kenney.nl), CC0). `tools/build_sfx.py` cuts and layers them into `assets/sfx.mp3`. All other sound and music is synthesised in `js/audio.js`.
