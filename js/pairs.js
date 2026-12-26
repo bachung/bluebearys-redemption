@@ -355,6 +355,6 @@ const last = {};
 export function choose(G, E, { boss = false } = {}) {
   const P = G.player; if (E.T.small || E.ride || E.pr || G.pr || P.ride || Math.abs(P.gy - E.gy) > .2 || Math.abs(E.y) > .3 || dist(P.pos, E.pos) > (boss ? 4.2 : 3.4) * Math.max(1, E.r / .3)) return null;
   const yaw = yawTo(P.pos, E.pos), back = Math.abs(angDiff(E.yaw, yaw)) < 1.0, alone = !G.queue?.length && !G.foes.some(f => f !== E && !f.dead && !f.calm), k = 1 + (E.bear.scale - 1) * .55;
-  const L = Object.keys(PAIRS).filter(id => { const d = PAIRS[id]; if (boss) return d.boss === E.type; if (d.boss || !!d.back !== back || !d.stance.includes(P.stance) || (d.only && d.only !== E.T.style) || (d.last && !alone)) return false; return true; }).filter(id => clear(G, PAIRS[id], E.pos.x, E.pos.z, E.gy, yaw, PAIRS[id].big ? 1 : k)); if (!L.length) return null;
+  const L = Object.keys(PAIRS).filter(id => { const d = PAIRS[id]; if (boss) return d.boss === (E.T.pair || E.type); if (d.boss || !!d.back !== back || !d.stance.includes(P.stance) || (d.only && d.only !== E.T.style) || (d.last && !alone)) return false; return true; }).filter(id => clear(G, PAIRS[id], E.pos.x, E.pos.z, E.gy, yaw, PAIRS[id].big ? 1 : k)); if (!L.length) return null;
   L.sort((x, y) => (PAIRS[y].only ? 1 : 0) - (PAIRS[x].only ? 1 : 0) || (last[x] || 0) - (last[y] || 0)); const id = L[0].length && PAIRS[L[0]].only && last[L[0]] && L[1] && last[L[0]] > (last[L[1]] || 0) ? L[1] : L[0]; last[id] = (last.n = (last.n || 0) + 1); return { id, alone };
 }

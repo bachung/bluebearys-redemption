@@ -1,10 +1,10 @@
 """Mesh, light and pack the open world.
-usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic | kit"""
+usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic bath roof | kit"""
 import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 A,WK,RN,MODE=sys.argv[1:5];sys.argv=sys.argv[:1]+['.']
-from geo import *;import wkit;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS
+from geo import *;import wkit;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
 bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene;LMAX=6.
 def img(n):i=bpy.data.images.load(os.path.abspath(f'{A}/{n}'));return i
 IM={}
@@ -70,7 +70,7 @@ if RN=='kit':
     for n,(g,cs,me) in PARTS.items():
         m=mesh(n,g);at,nv,nt=extract(m);parts.append((n,at,{}))
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
-import regions;r=regions.RG[RN]
+import regions,regions2,regions3;r=regions.RG[RN]
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
 G=obj(Gm);St=obj(Tm);Eo=obj(Em) if Em else None
 if Eo:
@@ -84,7 +84,7 @@ def light(ty,loc,**k):
     l=bpy.data.lights.new('l',ty);o=bpy.data.objects.new('l',l);o.location=loc;SC.collection.objects.link(o)
     for a,b in k.items():setattr(l,a,b)
     return o
-sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN not in('garden','fort') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
+sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN not in('garden','fort','roof') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
 OTH=[]
 for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN!='garden' else 30),shadow_soft_size=.25,color=tuple(c)))
 for a in r.areas:

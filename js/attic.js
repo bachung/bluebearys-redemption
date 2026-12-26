@@ -9,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), f1 = V(), f2 = V(
 const BEAMS = [[[3, 14, -55.2], [3, -52.6], 2.3, 0], [[13.5, 14, -40.8], [13.5, -44.2], 2.2, 2.3], [[20, 14, -55.2], [20, -51.8], 2.3, 4.1], [[27.5, 14, -40.8], [27.0, -44.6], 2.2, 1.2], [[37, 14, -55.2], [36.6, -51.0], 2.3, 3.2], [[45.4, 12.4, -48], [32.2, -47.4], 2.7, 5.2]];
 TYPES.pilot = { ...TYPES.brawler, kind: ['red', 'honey', 'cocoa', 'rust', 'slate', 'cream'], hp: 58, gd: 36, weak: 'ribbon', moves: ['swipe', 'lunge', 'swipe'], scale: .92, eye: 12.5, frail: true };
 /** A dart folded from a page of somebody's homework. */
-let paperG, paperM; function dart() {
+let paperG, paperM; export function dart() {
   if (!paperG) { const P = [], C = [], a = new THREE.Color('#f4ecda'), b = new THREE.Color('#d9cfb8'), c = new THREE.Color('#5b86c4'), T = (p, q, r, k) => { P.push(...p, ...q, ...r); for (let i = 0; i < 3; i++) C.push(k.r, k.g, k.b); }; for (const s of [-1, 1]) { T([0, .10, 1.35], [s * .95, .22, -1.0], [s * .10, .12, -1.0], a); T([0, .10, 1.35], [s * .10, .12, -1.0], [0, -.42, -1.0], b); for (let i = 0; i < 4; i++) { const z = .2 - i * .32, w = (1.35 - z) / 2.35 * .95; T([s * .16, .137 + .0 * i, z], [s * w * .86, .137 + w * .09, z], [s * w * .86, .137 + w * .09, z - .03], c); } } paperG = new THREE.BufferGeometry(); paperG.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); paperG.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); paperG.computeVertexNormals(); paperM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .92, emissive: '#c9d3e6', emissiveIntensity: .10 }); }
   const o = new THREE.Mesh(paperG, paperM); o.castShadow = true; o.scale.setScalar(1.12); return o;
 }

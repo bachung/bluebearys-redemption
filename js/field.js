@@ -4,7 +4,7 @@ const CELL = 4, key = (i, j) => i * 4096 + j;
 export const STEP = .5;            // walked up without a thought
 export const CLIMB = 1.88;         // scrambled up with both paws
 export class Field {
-  constructor() { this.c = []; this.g = new Map(); this.hills = []; this.stamp = 0; this.water = []; }
+  constructor() { this.c = []; this.g = new Map(); this.hills = []; this.stamp = 0; this.water = []; this.deep = []; }
   put(o) {
     o.id = this.c.length; o.s = 0; o.off = false; this.c.push(o); const r = o.k === 2 ? o.r : Math.hypot(o.hx, o.hz), ex = o.k === 2 ? r : Math.abs(o.co * o.hx) + Math.abs(o.si * o.hz), ez = o.k === 2 ? r : Math.abs(o.si * o.hx) + Math.abs(o.co * o.hz);
     for (let i = Math.floor((o.x - ex - .6) / CELL); i <= Math.floor((o.x + ex + .6) / CELL); i++) for (let j = Math.floor((o.z - ez - .6) / CELL); j <= Math.floor((o.z + ez + .6) / CELL); j++) { const k = key(i + 2048, j + 2048); let a = this.g.get(k); if (!a) this.g.set(k, a = []); a.push(o); } return o;
@@ -62,6 +62,8 @@ export class Field {
     return best;
   }
   sees(a, ay, b, by) { const dx = b.x - a.x, dy = by - ay, dz = b.z - a.z, L = Math.hypot(dx, dy, dz) || 1; return this.ray(a.x, ay, a.z, dx / L, dy / L, dz / L, L) >= L - .02; }
+  /** The place somebody has just sunk into, or null. deep: { x0, x1, z0, z1, y, kind } */
+  sunk(x, z, y) { for (const w of this.deep) if (y < w.y && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) return w; return null; }
   map() { const n = 72 * 72; return { d: new Uint16Array(n), y: new Float32Array(n), q: new Int32Array(n) }; }
   /** Fills a small map around a point with the way to get there, climbing only what a bear can walk up. */
   flow(p, y, own) {

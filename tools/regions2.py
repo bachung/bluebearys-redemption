@@ -403,7 +403,7 @@ def attic():
         for a,b,c,d in holes:
             for x in(a-.14,b+.14):T.of(WOOD).box((x,.10,(c+d)/2),(.30,.5,d-c),DARK,M,bev=.04)
             T.box(((a+b)/2,.10,d+.14),(b-a+.6,.52,.30),DARK,M,bev=.04)
-    face(46,-63,-6,-63,KN);face(-6,-33,46,-33,KN,[(35.4,37.8,F,F+2.55)])
+    face(46,-63,-6,-63,KN,[(14.6,17.4,F,F+2.5)]);face(-6,-33,46,-33,KN,[(35.4,37.8,F,F+2.55)])
     def gable(x,s,hole=None,door=None):
         """end wall in upright boards, cut to the roof"""
         n=40

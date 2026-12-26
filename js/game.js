@@ -131,7 +131,7 @@ export class Player extends Actor {
   want() { const i = this.g.input, l = Math.hypot(i.mx, i.my); if (l < .15) return null; const y = this.g.cam.head, s = Math.sin(y), c = Math.cos(y); return { x: (-i.mx * c - i.my * s), z: (i.mx * s - i.my * c), l }; }
   target(range, w) {
     const L = this.g.lockT; if (L && !L.dead && dist(L.pos, this.pos) < range && (!w || Math.abs(angDiff(Math.atan2(w.x, w.z), yawTo(this.pos, L.pos))) < 1.25)) return L; let b = null, bs = 1e9; const f = w ? Math.atan2(w.x, w.z) : this.yaw;
-    for (const e of this.g.foes) { if (e.dead || (e.calm && this.g.field)) continue; const d = dist(e.pos, this.pos); if (d > range || Math.abs(e.gy - this.gy) > 1.6) continue; const s = d + Math.abs(angDiff(f, yawTo(this.pos, e.pos))) * (w ? 1.6 : .9) - (e === L ? 1 : 0); if (s < bs) { bs = s; b = e; } } return b;
+    for (const e of this.g.foes) { if (e.dead || (e.calm && this.g.field) || e.st === 'swim' || e.hid) continue; const d = dist(e.pos, this.pos); if (d > range || Math.abs(e.gy - this.gy) > 1.6) continue; const s = d + Math.abs(angDiff(f, yawTo(this.pos, e.pos))) * (w ? 1.6 : .9) - (e === L ? 1 : 0); if (s < bs) { bs = s; b = e; } } return b;
   }
   attack(n, power = 0) {
     const w = this.want(), A = ATK[n], t = this.target(A.max + 1.9, w); this.atk = A; this.power = power; if (t) { this.aim = yawTo(this.pos, t.pos); this.lunge = clamp(dist(this.pos, t.pos) - .55 - t.r, 0, A.max); } else { this.aim = w ? Math.atan2(w.x, w.z) : this.yaw; this.lunge = w ? .75 : .35; }

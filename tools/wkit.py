@@ -2,7 +2,7 @@
 Every face carries a surface id: which texture it uses and how it shines.  +32 marks faces that take the instance's tint."""
 import math,numpy as np
 from geo import Geo,rot,mv,sc,srgb,gear
-WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS=range(10);T_=32
+WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW=range(11);T_=32
 R=np.random.default_rng(23);u=R.uniform;pi=math.pi;sin,cos=math.sin,math.cos
 W=lambda k:np.array([k,k,k]);ONE=W(1.)
 OAK,DARK,PALE,RED,TEAL,GREEN,PURP,CRIM,GOLD,BLUE,CREAM,INK,PINK,ORNG=[srgb(h) for h in('#c08a5a','#7d5334','#dcb27c','#a8643c','#2f7f86','#5fae3c','#7a3fa0','#c2262b','#e0a83a','#3f78b8','#efe0c0','#23242b','#d9738a','#dd7a2e')]
@@ -370,3 +370,24 @@ def sofa(g):
     g.of(WOOD)
     for x in(-1.6,1.6):
         for y in(-.8,.8):g.lathe([(.08,0),(.12,.12),(.09,.36)],DARK,mv(x,y,0),10)
+# ---- the bathroom and the roof
+@part([('c',0,0,.40,0,1.0)],glow=(0,1.5,0,1.,.62,.28,4.))
+def candle(g):
+    g.of(GLOSS).lathe([(0,0),(.62,0),(.70,.06),(.66,.12),(.44,.10)],GOLD*.7,None,20);q=np.random.default_rng(4);g.of(CLOTH+T_).lathe([(.40,.10),(.40,.98),(.36,1.04),(.20,.98),(0,.96)],ONE,None,20)
+    for k in range(6):a=k*1.05;h=q.uniform(.2,.7);g.tube([(.40*cos(a),.40*sin(a),1.0),(.425*cos(a),.425*sin(a),1.0-h*.5),(.415*cos(a),.415*sin(a),1.0-h)],[.05,.045,.065],ONE,6)
+    g.of(WOOD).cyl(.02,.14,W(.05),mv(0,0,.96),5);g.of(EMIT).lathe([(0,1.08),(.07,1.16),(.085,1.24),(.05,1.38),(0,1.54)],np.array([1.,.55,.18])*3.2,None,10)
+@part([('c',0,0,.62,0,1.7)])
+def pot(g):   # chimney pot
+    g.of(STONE+T_).lathe([(0,0),(.62,0),(.62,.16),(.50,.24),(.46,1.05),(.52,1.14),(.60,1.20),(.60,1.42),(.52,1.62),(.42,1.62),(.40,1.1),(0,1.0)],ONE,None,20)
+@part([('c',0,0,.10,0,2.6)],glow=(0,2.75,0,1.,.66,.34,7.))
+def roofpost(g):   # a little lamp on a stick
+    g.of(METAL).cyl(.05,2.5,W(.10),None,8);g.lathe([(0,2.42),(.16,2.46),(.20,2.52),(.18,2.54)],W(.10),None,12);g.lathe([(.22,3.0),(.10,3.14),(.03,3.24),(0,3.26)],W(.10),None,12)
+    for k in range(4):a=k*pi/2+.78;g.tube([(.17*cos(a),.17*sin(a),2.52),(.19*cos(a),.19*sin(a),3.02)],.016,W(.10),4)
+    g.of(EMIT).lathe([(0,2.56),(.10,2.62),(.12,2.78),(.06,2.95),(0,2.98)],np.array([1.,.60,.26])*3.0,None,12)
+@part([('c',0,0,.55,0,1.5)])
+def snowbear(g):   # built by somebody with mittens
+    g.of(SNOW);blob(g,(0,0,.42),.56,W(.86),3,.10,16,10,(1,1,.9),-.75);blob(g,(0,-.02,1.12),.42,W(.88),5,.08,14,9)
+    for s in(-1,1):blob(g,(s*.30,0,1.44),.15,W(.86),6+s,.08,9,6)
+    g.of(GLOSS)
+    for s in(-1,1):blob(g,(s*.14,-.38,1.20),.045,W(.02),1,0,8,5)
+    blob(g,(0,-.44,1.06),.07,W(.03),1,0,8,5,(1.2,1,.8));g.of(CLOTH);g.tube(ring(18,.36,.84),.085,CRIM,7,closed=True);g.tube([(.30,-.24,.84),(.36,-.34,.6),(.34,-.36,.38)],[.08,.09,.07],CRIM,6)

@@ -24,7 +24,8 @@ export const LOOKS = {
   rust: { body: '#b5160f', patch: '#e8b98a', nose: '#100c0b', len: .0180, tan: '#a4532a', tanPad: '#ecc9a0' },
   cub: { body: '#d02430', patch: '#f6dcb0', nose: '#1a100e', len: .0165, tan: '#d8b070', tanPad: '#7a4a2c' },
   soak: { body: '#7a2448', patch: '#5d8f96', nose: '#0f0c10', len: .0240, tan: '#8a6a4a', tanPad: '#4f8f95' },
-  snow: { body: '#b3bcc9', patch: '#93a8c2', nose: '#39405a', len: .0200, tan: '#bcc5d2', tanPad: '#7fa6c6' }
+  snow: { body: '#b3bcc9', patch: '#93a8c2', nose: '#39405a', len: .0200, tan: '#bcc5d2', tanPad: '#7fa6c6' },
+  lamp: { body: '#2c2f58', patch: '#c9a25a', nose: '#0d0b10', len: .0225, tan: '#8d7f74', tanPad: '#d9b66a' }
 };
 const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#060506', roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.6 });
 const feltMat = new THREE.MeshStandardMaterial({ color: '#0a0808', roughness: .85 });
