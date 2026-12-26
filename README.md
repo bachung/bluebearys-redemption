@@ -8,13 +8,14 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 **The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and a handful of small favours, in one connected world. Freed bears move back into the workshop.
 
-Off the beaten track there are six more places, each with a camp you can take on whenever you like:
+Off the beaten track there are seven more places, each with at least one camp you can take on whenever you like:
 
 - **The kitchen at night.** The camp is on the worktop, next to a kettle. When it whistles, every bear looks up. Turn it down, turn it up on purpose, or tip it over and hide in the steam.
 - **The model railway.** The camp rides a moving train. Jump on at the platform, climb on from the grass, or hold the train at the lever.
 - **The attic.** Moonbeams slide across the floor and show you up. Two bears patrol overhead in paper planes, and yarn or a button brings them down.
 - **The flooded bathroom.** Water on every side, a raft in the middle, and bears in goggles who swim up from below. Shove them in.
 - **The roof.** Snow at night, sledging bears, and chimneys with a good deal of snow on them. The Lamplighter waits at the far end.
+- **The Meadow.** Past the garden wall there is only grass. Three camps in the open (a picnic, a pencil fort and a hill of pinwheels), bears with pencils for lances, and The Wayfarer under the red tree. If you are not sure where to go, stand still and watch which way the wind blows.
 - **The living room.** A Christmas tree tall enough to climb, carolers whose song mends the others, and the Nutcracker, who runs on clockwork and runs down.
 
 **The Arena.** Eight waves in the workshop, ending with Big Red. After each one, pick one of three odd upgrades: parries that throw buttons, hugs that burst into stuffing, bears in the stands who pelt the others. No two runs are alike.
@@ -128,4 +129,4 @@ Then open http://localhost:8000.
 
 This is an unofficial fan game. Bluebeary is a Ty Pluffies character. This project is not made, endorsed or sponsored by Ty Inc.
 
-The hit and footstep recordings come from Kenney's "Impact Sounds" and "RPG Audio" packs ([kenney.nl](https://kenney.nl), CC0). `tools/build_sfx.py` cuts and layers them into `assets/sfx.mp3`. All other sound and music is synthesised in `js/audio.js`.
+The hit and footstep recordings come from Kenney's "Impact Sounds" and "RPG Audio" packs ([kenney.nl](https://kenney.nl), CC0). `tools/build_sfx.py` cuts and layers them into `assets/sfx.mp3`. All other sound is synthesised in `js/audio.js`, and the music in `js/music.js`: a tune for every part of the house, and different players for strolling, sneaking, fighting, resting and each boss.
