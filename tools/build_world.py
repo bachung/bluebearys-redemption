@@ -70,8 +70,8 @@ if RN=='kit':
     parts=[]
     for n,(g,cs,me) in PARTS.items():
         m=mesh(n,g);at,nv,nt=extract(m);parts.append((n,at,{}))
-        if nt>600:   # and a plainer one for far away
-            o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(160/nt,.24);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
+        if nt>700:   # and a plainer one for far away
+            o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(340/nt,.30);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
 import regions,regions2,regions3,regions4,dress;r=regions.RG[RN];dress.run(r)
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
