@@ -38,6 +38,34 @@ def blob(g,c,r,col,seed=0,amp=.12,nu=14,nv=9,sq=(1,1,1),flat=None):
     for i in range(nu):
         for j in range(nv):q=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([k%(nu*w) for k in q]);U.append([uv[k] for k in q])
     g.add(V[:nu*w],F,U,col,True)
+def crag(g,c,r,col,seed,amp,nu,nv,sq,flat):
+    """a weathered stone: the same lumps as blob, with a few broad worn planes and finer knocks on top"""
+    q=np.random.default_rng(seed);K=[(q.normal(size=3)*1.7,q.uniform(0,6.28),q.uniform(.5,1)) for _ in range(5)];q=np.random.default_rng(seed+90);D=[(q.normal(size=3)*4.6,q.uniform(0,6.28)) for _ in range(7)];C=[];sq=np.array(sq)
+    for _ in range(9):d=q.normal(size=3);d/=np.linalg.norm(d);C.append((d,q.uniform(.80,.96)))
+    V=[];uv=[]
+    for i in range(nu+1):
+        for j in range(nv+1):
+            t=i/nu*2*pi;p=(j/nv-.5)*pi;d=np.array([cos(t)*cos(p),sin(t)*cos(p),sin(p)]);n=sum(w*sin(float(d@k)*1.6+o) for k,o,w in K)/3;v=d*(1+amp*n)
+            for e,h in C:
+                x=float(v@e)-h
+                if x>-.06:v=v-e*.86*((x+.06)**2/.24 if x<.06 else x)
+            v=v*(1+.016*sum(sin(float(d@k)+o) for k,o in D))*r*sq
+            if v[2]<flat*r:v[2]=flat*r
+            V.append(v+np.array(c));uv.append(np.array((t*r,p*r))*.5)
+    w=nv+1;F=[];U=[]
+    for i in range(nu):
+        for j in range(nv):k=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([a%(nu*w) for a in k]);U.append([uv[a] for a in k])
+    g.add(V[:nu*w],F,U,col,True)
+def pillow(g,c,size,col,n=7.,nu=28,nv=12,sag=0.):
+    """a bar with soft edges: a box and a ball at once"""
+    H=np.array(size)/2;V=[];uv=[];pw=lambda a:math.copysign(abs(a)**(2/n),a)
+    for i in range(nu+1):
+        for j in range(nv+1):
+            t=(i+.5)/nu*2*pi;p=(j/nv-.5)*pi;v=np.array([pw(cos(t))*pw(cos(p)),pw(sin(t))*pw(cos(p)),pw(sin(p))]);x=v*H;x[2]-=sag*max(0,v[2])*(1-min(1,v[0]**2+v[1]**2));V.append(x+np.array(c));uv.append((x[0]*.5+x[2]*.5,x[1]*.5))
+    w=nv+1;F=[];U=[]
+    for i in range(nu):
+        for j in range(nv):k=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([a%(nu*w) for a in k]);U.append([uv[a] for a in k])
+    g.add(V[:nu*w],F,U,col,True)
 def quad2(g,P,col,uv=((0,0),(1,0),(1,1),(0,1))):g.add(P,[[0,1,2,3],[3,2,1,0]],[uv,uv[::-1]],col,False)
 # ================================================================ toy shop
 LET=['A','B','C','D','E','H','L','O','T','X']
@@ -182,7 +210,7 @@ def plane(g):   # tin biplane
     g.of(GLOSS+T_).box((0,1.15,.1),(1.2,.4,.05),ONE,bev=.02);g.box((0,1.2,.35),(.05,.4,.55),ONE,bev=.02);g.of(WOOD).box((0,-1.26,0),(1.5,.03,.16),DARK,rot('y',.5),bev=.01)
 # ================================================================ laundry
 @part([('b',0,0,.95,.62,0,.62)])
-def soap(g):g.of(GLOSS+T_).box((0,0,.31),(1.9,1.24,.62),ONE,bev=.2);g.box((0,0,.615),(1.2,.6,.03),ONE*.8,bev=.02)
+def soap(g):g.of(GLOSS+T_);pillow(g,(0,0,.31),(1.94,1.28,.64),ONE,5.,36,14,.05);pillow(g,(0,0,.585),(1.24,.64,.05),ONE*.80,4.,28,6)
 @part([('b',0,0,1.12,.9,0,1.35)])
 def towels(g):
     for k,(h,c) in enumerate(((.34,1.),(.30,.86),(.36,1.05),(.30,.92))):
@@ -286,9 +314,9 @@ def toadstool(g):
         a=k*2.4;t=.15+.075*k;r=1.06*math.sin(t*pi/2);z=1.42+.68*cos(t*pi/2)
         if r<1.0:blob(g,(r*cos(a),r*sin(a),z),.05+.07*q.uniform(),CREAM,k,0,8,5,(1,1,.5))
 @part([('c',0,0,.85,0,.62)])
-def rock(g):g.of(STONE);blob(g,(0,0,.28),.85,srgb('#8b8a86'),11,.30,14,9,(1.05,.85,.62),-.4)
+def rock(g):g.of(STONE);crag(g,(0,0,.28),.88,srgb('#8b8a86'),11,.30,24,15,(1.05,.85,.62),-.4)
 @part([('c',0,0,1.9,0,1.9)])
-def boulder(g):g.of(STONE);blob(g,(0,0,.8),1.9,srgb('#7f807e'),17,.34,20,12,(1.1,.9,.72),-.5)
+def boulder(g):g.of(STONE);crag(g,(0,0,.8),1.98,srgb('#7f807e'),17,.34,44,26,(1.1,.9,.72),-.5)
 @part([('c',0,0,1.05,-.5,.10)])
 def step(g):   # stepping stone
     q=np.random.default_rng(9);P=[(1.1*(1+.10*sin(3*a+1)+.05*sin(5*a))*cos(a),1.1*(1+.10*sin(3*a+1)+.05*sin(5*a))*sin(a)) for a in np.linspace(0,2*pi,18,endpoint=False)];g.of(STONE).prism(P,.40,srgb('#8f8d86'),mv(0,0,-.30),bev=.05)
@@ -329,7 +357,7 @@ def bush(g):
     blob(g,(0,0,1.15),1.35,MOSS*.30,3,.15,14,9,(1,1,1.1))
 @part([('c',0,0,.35,0,1.0)])
 def acorn(g):
-    with g.push(mv(0,0,.34)@rot('x',1.2)):g.of(GLOSS).lathe([(0,-.45),(.05,-.40),(.26,-.2),(.33,.05),(.30,.25)],OAK*.7,None,16);g.of(WOOD).lathe([(.34,.18),(.40,.24),(.34,.42),(.1,.5),(.05,.66),(0,.66)],DARK*.7,None,16)
+    with g.push(mv(0,0,.34)@rot('x',1.2)):g.of(GLOSS).lathe([(0,-.50),(.03,-.47),(.05,-.41),(.14,-.35),(.23,-.25),(.29,-.12),(.325,.03),(.33,.15),(.31,.25)],OAK*.7,None,24);g.of(WOOD).lathe([(.32,.17),(.38,.17),(.405,.22),(.40,.29),(.36,.38),(.27,.46),(.15,.51),(.06,.53),(.045,.60),(.055,.67),(0,.68)],DARK*.7,None,24)
 @part([('c',0,0,.05,0,.2)])
 def twig(g):
     g.of(WOOD);P=curve([(-1.6,0,.08),(-.6,.12,.14),(.4,-.08,.10),(1.5,.1,.12)],14);g.tube(P,np.linspace(.09,.04,14),DARK*.55,6);g.tube([P[5],P[5]+np.array([.3,.45,.12])],.035,DARK*.5,5);g.tube([P[9],P[9]+np.array([.25,-.4,.1])],.03,DARK*.5,5)

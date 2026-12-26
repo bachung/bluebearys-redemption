@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { FRESH } from './quest.js';
 import { CAMPS, BOSSES } from './camps.js';
 /** What the story itself has to go through again. Friends, side stories, finds, trials and watches stay as they were. */
-const STORY = ['door', 'west', 'east', 'gate', 'camp', 'end', 'sewn', ...Object.keys(BOSSES)];
+const STORY = ['door', 'west', 'east', 'gate', 'camp', 'end', 'sewn', 'bo', ...Object.keys(BOSSES)];
 export function again(sv) {
   const f = FRESH(), v = JSON.parse(JSON.stringify({ ...f, ...sv })), told = Math.max(1, v.told | 0); for (const k of STORY) delete v.flags[k]; return { ...v, told, ng: (v.ng | 0) + 1, rest: 'home', done: {}, paid: {} };
 }

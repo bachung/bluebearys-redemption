@@ -43,7 +43,7 @@ function face(x, id, k = 1) {
 function poster(x, B, i, on, home) {
   x.save(); x.translate(i * CW, 0); x.beginPath(); x.rect(0, 0, CW, CH); x.clip(); x.fillStyle = home ? '#d9c9a2' : on ? '#fff0c4' : '#ecdcb2'; x.fillRect(0, 0, CW, CH); let s = i * 97 + 5; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 70; k++) { x.fillStyle = `rgba(120,80,30,${.03 + R() * .05})`; x.beginPath(); x.arc(R() * CW, R() * CH, 3 + R() * 26, 0, 7); x.fill(); } x.strokeStyle = 'rgba(90,55,20,.5)'; x.lineWidth = 3; x.strokeRect(13, 13, CW - 26, CH - 26); x.fillStyle = INK; x.textAlign = 'center';
   const f = "Almendra,'Palatino Linotype',Palatino,serif"; x.font = `700 47px ${f}`; x.fillText('WANTED', CW / 2, 68); x.font = `700 21px ${f}`; x.fillText('for a good hug', CW / 2, 95); x.save(); x.translate(CW / 2, 200); if (B.id === 'twins') { x.save(); x.translate(-47, 0); face(x, '', .70); x.restore(); x.translate(47, 6); face(x, '', .70); } else face(x, B.id, B.id === 'thud' ? 1.06 : .98); x.restore();
-  let z = 35; do x.font = `700 ${z--}px ${f}`; while (x.measureText(B.n).width > CW - 44); x.fillStyle = INK; x.fillText(B.n, CW / 2, 303); x.font = `700 24px ${f}`; x.fillText(`${B.pay} buttons`, CW / 2, 337);
+  let z = 35; do x.font = `700 ${z--}px ${f}`; while (x.measureText(B.n).width > CW - 44); x.fillStyle = INK; x.fillText(B.n, CW / 2, 303); x.font = `700 24px ${f}`; x.fillText(`${home ? 3 : B.pay} buttons`, CW / 2, 337);
   if (home) { x.translate(CW / 2, 196); x.rotate(-.24); x.strokeStyle = x.fillStyle = 'rgba(186,28,40,.92)'; x.lineWidth = 8; x.strokeRect(-98, -38, 196, 76); x.font = `700 56px ${f}`; x.fillText('HUGGED', 0, 20, 176); } x.restore();
 }
 /** Mixed into the story game. */
@@ -62,7 +62,7 @@ export const Bounty = {
     const v = this.sv; if (!this.bo?.visible || !v.done.till || this.trial) return; BOUNTIES.forEach((b, i) => { const on = (v.flags.bo | 0) === i + 1, ok = !b.need || v.flags[b.need]; see(AT(i, .35), 1.2, on ? `Put ${b.n} back` : !ok ? `${b.n}. Somewhere you have not been yet` : v.got['bo' + i] ? `Ask ${b.n} for another go` : `Go and find ${b.n}`, ok ? () => this.takeDown(i, on) : null); });
   },
   takeDown(i, back) {
-    const P = this.player, v = this.sv, b = BOUNTIES[i]; this.bountyOff(); P.yaw = yawTo(P.pos, AT(i)); P.set('pick', 'pick', { fade: .1 }); this.audio.play('rustle'); v.flags.bo = back ? 0 : i + 1; this.save(); if (!back) this.after_(.35, () => this.hud.say(`${b.pay} buttons`, b.n, `Last seen ${b.at}.`, 3.6));
+    const P = this.player, v = this.sv, b = BOUNTIES[i]; this.bountyOff(); P.yaw = yawTo(P.pos, AT(i)); P.set('pick', 'pick', { fade: .1 }); this.audio.play('rustle'); v.flags.bo = back ? 0 : i + 1; this.save(); if (!back) this.after_(.35, () => this.hud.say(`${v.got['bo' + i] ? 3 : b.pay} buttons`, b.n, `Last seen ${b.at}.`, 3.6));
   },
   /** One of the named: an ordinary kind of bear with its own numbers. */
   named(B, q, p, yaw) {
@@ -74,18 +74,18 @@ export const Bounty = {
   },
   bountyOff() { const B = this.bn; if (!B) return; this.bn = null; for (const e of [...B.L, ...B.crew]) if (!e.dead && this.foes.includes(e)) this.poof(e); if (B.L.includes(this.bossE)) this.bossE = null; },
   bountyTick(dt) {
-    this.boardTick(); const v = this.sv, i = (v.flags.bo | 0) - 1, D = BOUNTIES[i], B = this.bn, P = this.player; if (B && (!D || B.i !== i || this.trial) && !B.paid) return this.bountyOff(); if (!D || this.trial) return;
+    this.boardTick(); const v = this.sv, i = (v.flags.bo | 0) - 1, D = BOUNTIES[i], B = this.bn, P = this.player; if (B && (!D || B.i !== i || this.trial) && !B.paid) return this.bountyOff(); if (!D || this.trial || !v.done.till) return;
     if (!B) { v1.set(...D.p); const d = dist(P.pos, v1); if (d < 32 && !P.dead && this.built[D.room] && (D.room !== 'shop' || P.pos.z > 9.6) && (this.boW = (this.boW || 0) - dt) < 0) this.bountySpawn(i); return; } if (B.paid) return;
-    B.t += dt; const L = B.L.filter(e => !e.dead && this.foes.includes(e)); if (!L.length) { if (B.L.every(e => e.dead)) return this.bountyPay(B); this.boW = 4; return this.bountyOff(); } const near = Math.min(...L.map(e => dist(e.pos, P.pos))); if (near > 44) return this.bountyOff();
+    B.t += dt; const L = B.L.filter(e => !e.dead && this.foes.includes(e)); if (B.L.length > 1 && L.length === 1) B.solo ??= B.t; if (!L.length) { if (B.L.every(e => e.dead)) { B.both = B.L.length > 1 && !v.got['bo' + i] && B.t - (B.solo ?? B.t) < 2.5; return this.bountyPay(B); } this.boW = 4; return this.bountyOff(); } const near = Math.min(...L.map(e => dist(e.pos, P.pos))); if (near > 44) return this.bountyOff();
     if (!B.on) { if (!P.dead && (L.some(e => !e.calm) || (near < (D.see || 7.5) && L.some(e => Math.abs(e.gy - P.gy) < 3 && this.field.sees(e.pos, e.pos.y + .8, P.pos, P.pos.y + .6))))) this.bountyOn(B, L); return; }
-    if (!this.bossId) this.bossE = L.find(e => !e.shm) || null; if (this.bossE?.nm && B.shown !== this.bossE.nm) { B.shown = this.bossE.nm; this.hud.bossName?.(B.shown); } if (L.every(e => e.calm && !e.shm)) { B.on = false; this.bossE = null; return; } TRICK[D.id]?.(this, B, L, dt);
+    if (!this.bossId) this.bossE = L.find(e => !e.shm) || null; else B.shown = null; if (this.bossE?.nm && B.shown !== this.bossE.nm) { B.shown = this.bossE.nm; this.hud.bossName?.(B.shown); } if (L.every(e => e.calm && !e.shm)) { B.on = false; B.shown = null; if (!this.bossId) this.bossE = null; return; } TRICK[D.id]?.(this, B, L, dt);
   },
   bountyOn(B, L) {
     const D = B.D; B.on = true; for (const e of L) { if (e.calm) { e.calm = false; e.aw = 1; e.lostT = 0; e.mode2('stalk', null, { fade: .2 }); e.cool = rand(1, 1.8); } e.bear.setFace('angry'); } for (const e of B.crew) if (!e.dead && e.calm && this.foes.includes(e)) e.alarm(true); this.peaceT = 0; if (B.met) return; B.met = true; this.audio.play('wave'); this.hud.say('Wanted for a good hug', D.n, D.say, 3.2); if (D.tip) this.after_(5, () => { if (this.bn === B && !B.paid) this.hud.tip(D.tip, 5.5); });
   },
   bountyPay(B) {
     const { i, D } = B, v = this.sv, first = !v.got['bo' + i], pay = first ? D.pay : 3; B.paid = true; if (B.L.includes(this.bossE)) this.bossE = null; v.got['bo' + i] = 1; v.flags.bo = 0; for (const e of B.crew) if (!e.dead && this.foes.includes(e)) e.free(rand(6)); const n = BOUNTIES.filter((_, k) => v.got['bo' + k]).length, all = first && n === BOUNTIES.length; this.earn(pay + (B.both ? 4 : 0) + (all ? 20 : 0)); if (all) v.got['h:deputy'] = 1; this.player.heal(40); this.save();
-    this.after_(2.4, () => { this.say2('duel', [[D.n, D.end]]); this.after_(2.6, () => { this.hud.gift('Off the board', D.n, first ? `${n} of ${BOUNTIES.length} posters. ${pay} buttons${B.both ? ', and 4 more for freeing them together' : ''}.` : 'Three buttons, for old times.'); if (all) this.after_(6, () => { this.don('deputy'); this.hud.gift('Something to wear', 'Deputy’s hat', 'The board is empty. Twenty buttons, and a badge.'); this.save(); }); }); }); this.after_(1, () => { if (this.bn === B) this.bn = null; });
+    this.after_(2.4, () => { this.say2('duel', [[D.n, D.end]]); this.after_(2.6, () => { this.hud.gift('Off the board', D.n, first ? `${n} of ${BOUNTIES.length} posters. ${pay} buttons${B.both ? ', and 4 more for freeing them together' : ''}.` : 'Three buttons, for old times.'); if (all) this.after_(6, () => { if (this.sv.hat !== 'deputy') this.don('deputy'); this.hud.gift('Something to wear', 'Deputy’s hat', 'The board is empty. Twenty buttons, and a badge.'); this.save(); }); }); }); this.after_(1, () => { if (this.bn === B) this.bn = null; });
   }
 };
 // ------------------------------------------------------------------ what makes each of them different
@@ -97,7 +97,7 @@ const TRICK = {
   },
   cork(G, B, L) { const e = L[0], f = e.hp / e.max, n = f < .33 ? 2 : f < .68 ? 1 : 0; if ((B.wh || 0) >= n || e.st === 'broken') return; B.wh = n; G.audio.play('call', 1.7); G.hud.tip('A whistle. More cubs', 2.2); B.crew = B.crew.filter(c => !c.dead); for (const q of B.D.crew) if (B.crew.length < 4) { const c = G.drop('cub', V(q[0] + rand(-.6, .6), q[1] + .2, q[2]), null); c.y = 5; c.crew = true; (G.wild ??= []).push(c); B.crew.push(c); } },
   /** Runs until there is nothing left to run into. */
-  windup(G, B, L) { const e = L[0]; if (e.st === 'attack' && e.mvN === 'romp') { e.rmp = e.hitP ? 2 : 1; if (e.rmp === 1 && e.t * e.S > 1.33) { e.rmp = 0; G.audio.play('winddown'); G.fx.dust(e.pos, 16, 1.3); e.shatter(e.yaw, true); e.gd = 0; } } }
+  windup(G, B, L) { const e = L[0]; if (e.st === 'attack' && e.mvN === 'romp') { e.rmp = e.hitP && !e.missP ? 2 : 1; if (e.rmp === 1 && e.t * e.S > 1.33) { e.rmp = 0; G.audio.play('winddown'); G.fx.dust(e.pos, 16, 1.3); e.shatter(e.yaw, true); e.gd = 0; } } }
 };
 const w = (k, f) => { const o = Dyed.prototype[k]; Dyed.prototype[k] = f(o); };
 w('hurt', o => function (d, from, q = {}) {
