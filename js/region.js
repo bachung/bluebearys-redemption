@@ -1,8 +1,8 @@
 // The rooms beyond the workshop. Big surfaces carry baked lightmaps, props read a small 3D grid of baked light, bears read the same grid on the CPU.
 import * as THREE from 'three';
-import { clamp, parseBin, rand } from './util.js';
+import { clamp, damp, parseBin, rand } from './util.js';
 import { furShared, wind } from './fur.js';
-const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6;
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6, h0 = V3();
 import { uDoor } from './world.js';
 import { furnish } from './level.js';
 import { skyDome, panes } from './sky.js';
@@ -164,6 +164,11 @@ export class Open {
   /** Name of the place a point is in. Null is the workshop. */
   where(x, z) { if (z > 50.6 && x < -33.6) return 'bath'; if ((z > 70 && x < 32) || (z > 56.8 && x > 23 && x < 29)) return 'lounge'; if (z < -63.2 && x > -9 && x < 50) return 'roof'; if (z < 9.7 && x < -46) return 'kitchen'; if (z < -18 && x < -7.5) return 'rail'; if (z < -31.4 && x >= -7.5 && x < 47.5) return 'attic'; if (z < 9.7 && x > -46 && x < 50.3 && (x < -9.45 || z < -9.4) && !(x > 32 && z > -12.8)) return 'walls'; if (z > 9.4 && x > -32 && x < 32 && z < 58) return 'shop'; if (x <= -32) return 'laundry'; if (x >= 32) return z < -12.6 && x > 50 && x < 94 ? 'fort' : 'garden'; return null; }
   sample(p, y = .6) { const n = this.where(p.x, p.z), r = this.r[n]; if (!r) return null; const L = r.sample(p.x, p.y + y, p.z, this.sm); if (n === 'attic' && this.beam && L) { const m = this.beam(p); L.r += .20 * m; L.g += .30 * m; L.b += .52 * m; } this.lampAt(p, y, L); return L; }
+  /** Eyes getting used to the dark: how much to brighten the picture, from the light around Bluebeary and just ahead. Slow to open, quick to close. */
+  eyes(dt, cam, P) {
+    const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, o = this.eL ??= { r: 0, g: 0, b: 0, s: 0 }; let q = 0, w = 0; for (const [d, k] of [[0, 1], [1.6, .4], [4, .15]]) { const x = P.x - e[8] / l * d, z = P.z - e[10] / l * d, r = this.r[this.where(x, z)]; if (!r) { q += k; w += k; continue; } r.sample(x, P.y + .7, z, o); q += k * Math.min(1, .3 * o.r + .6 * o.g + .1 * o.b + o.s * .25); w += k; }
+    const to = clamp((.30 / (q / w + .012)) ** .45, 1, 2.3), v = this.eye ?? 1; this.eye = damp(v, to, to > v ? 1.1 : 3.4, dt); const k = this.eye - 1; if (k > .06) { h0.set(P.x + e[8] / l * .7, P.y + 1.5, P.z + e[10] / l * .7); this.glow('eye', h0, 8.5, [.50 * k, .55 * k, .66 * k]); } return 1 + k * .5;
+  }
   /** A light that is there for as long as somebody keeps saying so. */
   glow(id, p, r, c) { const o = (this.lampL ??= new Map()).get(id) || this.lampL.set(id, { p: V3(), c: [0, 0, 0] }).get(id); o.p.copy(p); o.r = r; o.c[0] = c[0]; o.c[1] = c[1]; o.c[2] = c[2]; o.life = .12; o.max = 0; }
   /** A flash that dies away by itself. */
