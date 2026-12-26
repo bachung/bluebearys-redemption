@@ -7,6 +7,7 @@ const BLOW = {
   ribbon: [['snick', .75, .92, 0], ['thwack', .85, 1.14, .002], ['whump', .40, 1.18, .004], ['tear', .55, .92, .010]],
   twin: [['snick', .85, 1.22, 0], ['thwack', .85, 1.28, .001], ['whump', .30, 1.30, .003], ['tear', .28, 1.25, .012]],
   thimble: [['knock', .80, 1.0, 0], ['thwack', 1.0, .88, .001], ['whump', .72, .90, .002]],
+  pin: [['snick', .95, 1.12, 0], ['thwack', .90, 1.12, .002], ['whump', .40, 1.16, .004], ['tear', .42, 1.14, .012]],
   snip: [['chop', .95, .95, 0], ['thwack', .95, .88, .012], ['whump', .62, .92, .014], ['tear', .60, .84, .030]],
 };
 /** A tune the carolers know, one entry a beat: [eighths late, steps from the first note]. */
@@ -54,7 +55,7 @@ export class Audio {
     this.sfx = keep; this.duck(down ? .30 : round ? .6 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1, round ? .5 : .25);
   }
   /** Bluebeary's own swing. Quiet on purpose: it plays on every press, and the blow is what should be heard. big: a heavy or a finisher. */
-  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .95, twin: 1.18, thimble: .88, snip: .84 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .15 : .20, r: r * (.9 + R() * .2), rev: .04 }); }
+  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .95, twin: 1.18, thimble: .88, snip: .84, pin: 1.08 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .15 : .20, r: r * (.9 + R() * .2), rev: .04 }); }
   /** The air going out of a stuffed bear: a small squeak, lower for a bigger bear. */
   oof(t, big = 1, g = 1) { const f = (430 + R() * 130) / big; this.tn(t, { f: f * 1.25, f2: f * .72, ty: 'triangle', a: .008, d: .13, g: .20 * g, rev: .2 }); this.tn(t, { f: f * 2.5, f2: f * 1.5, a: .008, d: .10, g: .07 * g, rev: .2 }); this.nz(t, { f: 1100 / big, f2: 600 / big, q: 1.4, a: .012, d: .12, g: .20 * g }); }
   env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }

@@ -37,6 +37,7 @@ Choose Normal or Lethal on the title screen for either one.
 | Thimble | Mallets and shields | Slow and crushing, and blocking costs half |
 | Twin needles | Anyone alone | Very quick, short reach |
 | Giant scissors | Big bears | Slow, wide and heavy |
+| Nana's hatpin | Throwers, small quick bears | The longest reach. The point does the work and the shaft does not |
 | Button slingshot | Lures and hats | Leads bears away, and dazes them with a hit to the head |
 
 ## Sneaking

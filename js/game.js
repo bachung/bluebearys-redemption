@@ -32,6 +32,7 @@ export const STANCES = Object.keys(STANCE);
 /** The other weapons fight as stances of their own. as: which guard they open best. */
 Object.assign(STANCE, {
   twin: { name: 'Twin needles', as: 'needle', arm: true, vs: 'brawlers', at: 99, say: 'Quick, light and quiet. Counters come easily, guards do not.', chain: ['d1', 'd2', 'd3', 'd1', 'd2', 'd4'], heavy: 'twinH', col: [.62, .20, 1.0], tr: [.80, .26, 1.6] },
+  pin: { name: 'Hatpin', as: 'ribbon', arm: true, vs: 'throwers and small, quick bears', at: 99, say: 'The longest reach there is. The point does the work, so keep them at the end of it.', chain: ['p1', 'p2', 'p3'], heavy: 'pinH', col: [1.0, .52, .72], tr: [1.5, .80, 1.05] },
   snip: { name: 'Scissors', as: 'thimble', arm: true, vs: 'shields and mallets', at: 99, say: 'Slow and enormous. Every blow eats guards, and nothing small can stop a swing.', chain: ['s1', 's2', 's3'], heavy: 'snipH', col: [.06, .86, .80], tr: [.10, 1.25, 1.15] }
 });
 /** Lights cut health, heavies cut posture: until a guard is broken a heavy only deals this share of its damage. */
@@ -60,17 +61,21 @@ export const ATK = {   // active window, damage, guard damage, half-arc, reach, 
   s1: { on: [.255, .37], dmg: 21, gd: 20, arc: 1.5, reach: 1.62, cut: .52, kb: 2.8, lun: [.10, .28], max: 1.5, charge: 6 },
   s2: { on: [.245, .37], dmg: 21, gd: 20, arc: 1.5, reach: 1.62, cut: .52, kb: 2.8, lun: [.10, .28], max: 1.5, charge: 6 },
   s3: { on: [.40, .48], dmg: 32, gd: 34, arc: 1.1, reach: 1.62, cut: .68, kb: 5, lun: [.14, .42], max: 1.9, launch: true, slam: true, charge: 9 },
+  p1: { on: [.13, .20], dmg: 12, gd: 7, arc: .42, reach: 1.82, cut: .32, kb: 2.2, lun: [.06, .16], max: 1.7, gap: 1.05, charge: 5 },
+  p2: { on: [.145, .22], dmg: 12, gd: 7, arc: .42, reach: 1.84, cut: .34, kb: 2.2, lun: [.07, .18], max: 1.7, gap: 1.05, charge: 5 },
+  p3: { on: [.195, .32], dmg: 14, gd: 11, arc: 1.75, reach: 1.74, cut: .48, kb: 3.6, lun: [.10, .24], max: 1.5, gap: .95, charge: 6 },
+  pinH: { on: [.195, .31], dmg: 22, gd: 34, arc: .36, reach: 2.0, cut: .66, kb: 4.5, lun: [.13, .30], max: 3.0, gap: 1.0, heavy: true, charge: 5 },
   snipH: { on: [.345, .43], dmg: 40, gd: 78, arc: .75, reach: 1.70, cut: .82, kb: 5, lun: [.18, .38], max: 1.9, heavy: true, snip: true, charge: 6 }
 };
 /** How each cut travels: side (1: the attacker's right to left), and the slope of the slit it leaves. */
-export const CUTS = { l1: [1, .62], l2: [-1, 0], l3: [1, .05], n3: [0, 1.5], thrust: [0, 1.5], t1: [0, 1.45], t2: [-1, -.95], l4: [0, 1.5], heavy: [0, 1.5], r1: [1, .08], whirl: [1, 0], riposte: [1, .55], ripN: [0, 1.5], ripT: [0, 1.5], rip: [-1, .1], d1: [0, 1.5], d2: [0, 1.5], d3: [1, .2], d4: [1, 0], twinH: [0, 1.5], s1: [1, .05], s2: [-1, -.7], s3: [0, 1.5], snipH: [0, .1] };
+export const CUTS = { l1: [1, .62], l2: [-1, 0], l3: [1, .05], n3: [0, 1.5], thrust: [0, 1.5], t1: [0, 1.45], t2: [-1, -.95], l4: [0, 1.5], heavy: [0, 1.5], r1: [1, .08], whirl: [1, 0], riposte: [1, .55], ripN: [0, 1.5], ripT: [0, 1.5], rip: [-1, .1], d1: [0, 1.5], d2: [0, 1.5], d3: [1, .2], d4: [1, 0], twinH: [0, 1.5], p1: [0, 1.5], p2: [0, 1.5], p3: [1, .06], pinH: [0, 1.5], s1: [1, .05], s2: [-1, -.7], s3: [0, 1.5], snipH: [0, .1] };
 /** Counters, one per stance. hit: first contact. rel: when the bear gives way. free: when you can act again. */
 export const RIP = {
   needle: { clip: 'ripN', hit: .20, rel: .555, slide: .205, free: .74, end: 1.08 },
   thimble: { clip: 'ripT', hit: .125, rel: .505, slide: .13, free: .90, end: 1.18 },
   ribbon: { clip: 'riposte', hit: .165, rel: .50, slide: .19, past: .36, free: .58, end: .84 }
 };
-RIP.twin = RIP.needle; RIP.snip = RIP.thimble;
+RIP.twin = RIP.pin = RIP.needle; RIP.snip = RIP.thimble;
 export class Actor {
   constructor(game, kind, set, style, opt) { this.g = game; this.bear = new Bear(kind, opt); this.anim = new Animator(set, style); this.feet = new Feet(); this.mo = new Flow(); this.wv = [0, 0]; this.lean = [0, 0]; this.pos = this.bear.group.position; this.yaw = 0; this.vel = V(); this.y = 0; this.vy = 0; this.run = 0; this.fx = 0; this.fz = 1; this.kb = V(); this.r = .30 * this.bear.scale; this.flash = 0; this.stepP = 0; this.rimC = new THREE.Color(); this.dead = false; this.guard = 1; this.acc = [0, 0]; this.pv = [0, 0]; this.py = 0; this.turn = 0; this.tired = 0; this.shV = 0; this.vibK = 0; this.lookP = null; this.lookW = 0; this.effort = 0; this.mend = false; this.gy = 0; this.fell = false; this.safe = V(); game.scene.add(this.bear.group); }
   face(y, k, dt) { this.yaw = dampAng(this.yaw, y, k, dt); }
@@ -141,7 +146,7 @@ export class Player extends Actor {
     for (const e of this.g.foes) { if (e.dead || (e.calm && this.g.field) || e.st === 'swim' || e.hid) continue; const d = dist(e.pos, this.pos); if (d > range || Math.abs(e.gy - this.gy) > 1.6) continue; const s = d + Math.abs(angDiff(f, yawTo(this.pos, e.pos))) * (w ? 1.6 : .9) - (e === L ? 1 : 0); if (s < bs) { bs = s; b = e; } } return b;
   }
   attack(n, power = 0) {
-    const w = this.want(), A = ATK[n], t = this.target(A.max + 1.9, w); this.atk = A; this.power = power; if (t) { this.aim = yawTo(this.pos, t.pos); this.lunge = clamp(dist(this.pos, t.pos) - .55 - t.r, 0, A.max); } else { this.aim = w ? Math.atan2(w.x, w.z) : this.yaw; this.lunge = w ? .75 : .35; }
+    const w = this.want(), A = ATK[n], t = this.target(A.max + 1.9, w); this.atk = A; this.power = power; if (t) { this.aim = yawTo(this.pos, t.pos); this.lunge = clamp(dist(this.pos, t.pos) - (A.gap ?? .55) - t.r, 0, A.max); } else { this.aim = w ? Math.atan2(w.x, w.z) : this.yaw; this.lunge = w ? .75 : .35; }
     this.atkName = A.clip || n; this.broke = false; this.set('attack', this.atkName, { fade: .055 }); this.g.audio.swing(this.stance, A.heavy || A.slam, Math.max(0, A.on[0] - .10));   // the whoosh peaks as the blade gets there
     this.waved = false;
   }
@@ -170,7 +175,7 @@ export class Player extends Actor {
     const canRoll = soft || quit || (at && (this.atk.heavy ? t > this.atk.cut - .10 : t < this.atk.on[0] * .8 || t > this.atk.on[1])) || this.st === 'charge' || (this.st === 'step' && t > .10) || (this.st === 'hit' && t > .22);
     switch (a) {
       case 'light': if (this.st === 'charge' && this.rip >= 100) return this.special('rip'); if (soft) { if (this.ctrT > 0 && this.ctr && !this.ctr.dead && dist(this.ctr.pos, this.pos) < 3.4) return this.riposte(); if (this.bncT > 0) break; if (this.st === 'pair') this.g.pr?.leave(); const fin = this.ending(w); if (fin) return this.g.duet(fin, fin.e, true); const C = STANCE[this.stance].chain, i = (late && !this.atk.heavy) || this.comboT > 0 ? this.ci % C.length : 0; this.attack(C[i]); this.ci = i + 1; return true; } break;
-      case 'heavy': if (soft) { this.set('charge', { twin: 'chargeT', snip: 'chargeS' }[this.stance] || 'charge', { fade: .08 }); this.full = false; this.g.audio.play('charge'); return true; } break;
+      case 'heavy': if (soft) { this.set('charge', { twin: 'chargeT', snip: 'chargeS', pin: 'chargeP' }[this.stance] || 'charge', { fade: .08 }); this.full = false; this.g.audio.play('charge'); return true; } break;
       case 'dodge': if (canRoll) { if (quit) this.g.pr.leave();
         const d = w ? Math.atan2(w.x, w.z) : this.yaw + Math.PI, near = this.st !== 'step' && this.target(4.5); this.perfect = false; this.g.audio.play('dodge');
         this.dgN = this.dgT < .7 ? this.dgN + 1 : 0; this.dgT = 0; this.dgP.copy(this.pos); const tire = [1, .75, .5][Math.min(2, this.dgN)];   // dodge after dodge protects less and less
@@ -183,14 +188,14 @@ export class Player extends Actor {
   }
   special(a) { this.st = 'free'; return this.act(a); }   // heavy held + light = Seam Rip, heavy held + parry = Comfort Crush
   /** Has the blade actually come round to them yet? */
-  touches(e) { const B = this.bear, S = this.arm === 'twin' ? .66 : this.arm === 'snip' ? .85 : .95, R = e.r + .24; for (let k = 0; k < (this.arm === 'twin' ? 2 : 1); k++) { const f = k ? 'tipL' : 'tip'; B[f](a1, 0); B[f](a2, S); const dx = a2.x - a1.x, dz = a2.z - a1.z, u = clamp(((e.pos.x - a1.x) * dx + (e.pos.z - a1.z) * dz) / (dx * dx + dz * dz + 1e-6)); if (Math.hypot(a1.x + dx * u - e.pos.x, a1.z + dz * u - e.pos.z) < R) return true; } return false; }
+  touches(e) { const B = this.bear, S = this.arm === 'twin' ? .66 : this.arm === 'snip' ? .85 : this.arm === 'pin' ? 1.28 : .95, R = e.r + .24; for (let k = 0; k < (this.arm === 'twin' ? 2 : 1); k++) { const f = k ? 'tipL' : 'tip'; B[f](a1, 0); B[f](a2, S); const dx = a2.x - a1.x, dz = a2.z - a1.z, u = clamp(((e.pos.x - a1.x) * dx + (e.pos.z - a1.z) * dz) / (dx * dx + dz * dz + 1e-6)); if (Math.hypot(a1.x + dx * u - e.pos.x, a1.z + dz * u - e.pos.z) < R) return true; } return false; }
   swing(reach, arc, fn, wait) { const L = this.g.lockT, near = e => (e === L ? -9 : 0) + dist(e.pos, this.pos); for (const e of [...this.g.foes].sort((a, b) => near(a) - near(b))) { if (e.dead || this.hitSet.has(e)) continue; const d = dist(e.pos, this.pos); if (d > reach + e.r) continue; if (d > .5 && Math.abs(angDiff(this.yaw, yawTo(this.pos, e.pos))) > arc) continue; if (e.y > 1.1 || Math.abs(e.gy - this.gy) > 1.3) continue; if (wait && !this.touches(e)) continue; this.hitSet.add(e); fn(e); }
     for (const o of this.g.orbs) if (o.foe && dist(o.o.position, this.pos) < reach + .15 && Math.abs(angDiff(this.yaw, yawTo(this.pos, o.o.position))) < arc + .3) this.g.reflect(o, this); }
   strike(e, A) {
-    const G = this.g, nth = this.hitSet.size - 1, k = A.heavy ? cleave(nth) : 1, m = (1 + this.power * .9) * k, r = e.hurt(A.dmg * m, this, { kb: A.kb * (1 + this.power * .4), launch: A.launch, heavy: A.heavy, gd: A.gd * (1 + this.power * .8) * k, stance: this.stance, full: this.power >= 1 && nth < 2, clip: this.atkName }); if (!r) return;
+    const G = this.g, nth = this.hitSet.size - 1, tip = this.arm === 'pin' ? dist(e.pos, this.pos) - e.r : -1, k = (A.heavy ? cleave(nth) : 1) * (tip < 0 && this.arm !== 'pin' ? 1 : tip > .80 ? 1.2 : tip < .50 ? .6 : 1), m = (1 + this.power * .9) * k, r = e.hurt(A.dmg * m, this, { kb: A.kb * (1 + this.power * .4), launch: A.launch, heavy: A.heavy, gd: A.gd * (1 + this.power * .8) * k, stance: this.stance, full: this.power >= 1 && nth < 2, clip: this.atkName }); if (!r) return;
     if (r === 'break') this.broke = true;   // a break may be followed up at once
     if (r === 'block') { G.clank(e, A.heavy); if ((STANCE[this.stance].as || this.stance) !== e.weak && G.knows(e.weak)) G.hud.coach(e.weak); this.gain(1); if (!A.heavy) { this.kb.copy(fwd(this.yaw, a1)).multiplyScalar(-2.2); this.bncT = .30; this.ci = 0; this.comboT = 0; this.vibK = .012; } }   // a light cut rings off a raised guard and leaves you a beat behind
-    else { if (r !== 'break') G.landed(e, A.heavy || A.slam ? 1.6 : 1); this.gain(A.charge); }
+    else { if (tip > .80) { this.bear.tip(a1, 1.28); G.fx.star(a1, .55, [2.4, 1.3, 1.7], .14); } if (r !== 'break') G.landed(e, A.heavy || A.slam ? 1.6 : 1); this.gain(A.charge); }
   }
   update(dt) {
     const G = this.g, I = G.input, w = this.want(); this.t += dt; this.inv = Math.max(0, this.inv - dt); this.trT = Math.max(0, (this.trT || 0) - dt); this.comboT = Math.max(0, this.comboT - dt); this.ctrT -= dt; this.guardT += dt; this.dgT += dt; this.bncT = Math.max(0, (this.bncT || 0) - dt); if (this.st !== 'step') for (let i = 0; i < 2; i++) this.lean[i] = damp(this.lean[i], 0, 14, dt);
@@ -255,7 +260,7 @@ export class Player extends Actor {
         if (d > 1.02 && !this.hug) { this.move(Math.sin(y) * 2.4, Math.cos(y) * 2.4, dt, 8); } else { this.move(0, 0, dt, 14); if (!this.hug && this.sh) { this.hug = true; this.anim.play('hug', { fade: .3 }); this.bear.setFace('sleep'); G.audio.play('ready'); } if (Math.random() < dt * 5) G.fx.hearts(a1.set((this.pos.x + b.pos.x) / 2, this.pos.y + 1.1, (this.pos.z + b.pos.z) / 2), 1); } break; }
     }
     const bm = this.sword.userData.bladeMat.uniforms, col = STANCE[this.stance].col; this.col.lerp(a4.setRGB(...col), 1 - Math.exp(-9 * dt)); bm.c.value.copy(this.col); bm.k.value = damp(bm.k.value, .85 + this.thread * .005 + (trail ? 1.0 : 0) + (this.ctrT > 0 ? 1.4 : 0) + (this.st === 'charge' ? clamp(this.t) * 1.6 : 0), 14, dt); bm.uT.value += dt;
-    if (this.trT > 0) trail = 1; this.trailK = trail; this.scabbard(dt); this.post(dt); this.bear.group.updateMatrixWorld(); this.bear.tip(a1, .24); this.bear.tip(a2, BLADE.b); this.trail.update(G.time, a1, a2, trail);
+    if (this.trT > 0) trail = 1; this.trailK = trail; this.scabbard(dt); this.post(dt); this.bear.group.updateMatrixWorld(); this.bear.tip(a1, this.arm === 'pin' ? .86 : .24); this.bear.tip(a2, this.arm === 'pin' ? 1.30 : BLADE.b); this.trail.update(G.time, a1, a2, trail);
   }
   wave() { if (this.thread >= 25) { this.thread -= 25; this.g.slashWave(this, 30); } }
   heal(n) { this.hp = Math.min(this.max, this.hp + n); this.healed = 1; }

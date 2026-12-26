@@ -8,13 +8,13 @@ import { HERO } from './anim.js';
 import { STEP, CLIMB } from './field.js';
 import { Trail } from './fx.js';
 import { BLADE } from './weapons.js';
-import { needle, scissors, slingshot, pull } from './arms.js';
+import { needle, hatpin, scissors, slingshot, pull } from './arms.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), c1 = V(), c2 = V(), c3 = V(), Q = new THREE.Quaternion(), E = new THREE.Euler();
-export const ARMS = ['katana', 'twin', 'snip'];
+export const ARMS = ['katana', 'twin', 'snip', 'pin'];
 const LOUD = { run: 5.2, walk: 2.4, swing: 6, clash: 9 };
 export class Hero extends Player {
   constructor(g) {
-    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
+    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.hatp = hatpin(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.hatp, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
   }
   reset() { super.reset(); if (!this.ready_) return; this.ride = false; this.cr = false; this.cover = false; this.vic = null; this.hitG = false; this.two = null; this.pips = this.pipM; if (this.g.story) { this.gy = this.pos.y; this.fell = false; } this.rack(); }
   get soft() { return this.g.has?.('soft'); }
@@ -23,7 +23,7 @@ export class Hero extends Player {
   rack() {
     const a = this.arm, st = this.g.story , out = !this.sh; this.scab.visible = true; this.sword.visible = true;
     const put = (o, on, home, x, y, z, rx, ry, rz) => { const p = on ? home : this.back; if (o.parent !== p) p.add(o); if (on) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); } else { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); } };
-    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .10, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .10, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .30, -.075, .10, 1.571, 3.02);
+    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .10, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .10, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .30, -.075, .10, 1.571, 3.02); this.hatp.visible = !!st && a === 'pin'; this.bear.pole = a === 'pin' && out; put(this.hatp, a === 'pin' && out, this.bear.weapon, .28, -.12, -.06, -.17, 0, .82);
     this.bear.blades = a === 'snip' ? this.sci.userData.blades : null; if (!this.bear.blades) for (const [i, b] of this.sci.userData.blades.entries()) b.rotation.x = i ? -.05 : .05; this.sl.visible = false;
   }
   sheath(v) {
@@ -122,7 +122,7 @@ export const OWN = {
 };
 /** Drives the parts that are not in the skeleton: rubber bands, the second trail, glows. Called once the pose is final. */
 export function flourish(P, G, dt) {
-  const B = P.bear; if (!G.story) return; const act = P.st === 'attack' || P.st === 'riposte', tw = P.arm === 'twin' && !P.sh, sn = P.arm === 'snip' && !P.sh; const k = 1 + P.thread * .006 + (P.trailK ? 1.3 : 0) + (P.st === 'charge' ? clamp(P.t) * 1.6 : 0) + (P.ctrT > 0 ? 1.2 : 0); const w = (m, c) => { if (m) m.color.setRGB(c[0] * k * .9, c[1] * k * .9, c[2] * k * .9); }; w(P.nR.userData.glow, STANCE.twin.tr); w(P.nL.userData.glow, STANCE.twin.tr); w(P.sci.userData.glow, STANCE.snip.tr);
+  const B = P.bear; if (!G.story) return; const act = P.st === 'attack' || P.st === 'riposte', tw = P.arm === 'twin' && !P.sh, sn = P.arm === 'snip' && !P.sh; const k = 1 + P.thread * .006 + (P.trailK ? 1.3 : 0) + (P.st === 'charge' ? clamp(P.t) * 1.6 : 0) + (P.ctrT > 0 ? 1.2 : 0); const w = (m, c) => { if (m) m.color.setRGB(c[0] * k * .9, c[1] * k * .9, c[2] * k * .9); }; w(P.nR.userData.glow, STANCE.twin.tr); w(P.nL.userData.glow, STANCE.twin.tr); w(P.sci.userData.glow, STANCE.snip.tr); w(P.hatp.userData.glow, STANCE.pin.tr);
   if (tw) { B.tipL(c1, .12); B.tipL(c2, .64); P.trailL.update(G.time, c1, c2, act ? P.trailK : 0); } else P.trailL.update(G.time + 9, c1, c1, 0);
   if (P.sl.visible) { P.sl.updateWorldMatrix(true, false); B.off.getWorldPosition(c1); P.sl.worldToLocal(c1); c2.set(0, .165, -.02); pull(P.sl, c2.lerp(c1, clamp(P.draw ?? 1))); P.sl.userData.shot.visible = P.pips > 0 && P.draw > .4; }
 }

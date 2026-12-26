@@ -132,7 +132,7 @@ export class Bear {
     this.wq.setFromRotationMatrix(m1); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz); const tl = this.tilt || 0, tilt = v => { if (tl) { v.y -= .70; v.applyAxisAngle(XV, tl); v.y += .70; } return v; }; tilt(this.handR);
     const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
     ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65, -.75, -.35)); this.handR.sub(short);   // whatever is held stays in the paw
-    const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.gripOff ?? -.115), g);
+    const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.pole ? clamp(.27 - Math.max(0, this.handR.z) * .42, .09, .27) : this.gripOff ?? -.115), g);
     ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65, -.75, -.35)); lh.sub(short);
     for (const [S, f, sg] of [['L', p.fl, 1], ['R', p.fr, -1]]) {
       const [l1, l2] = this.seg['l' + S], th = B['thigh' + S], sh = B['shin' + S], ft = B['foot' + S], tgt = t1.set(R['foot' + S].x + f[0], R['foot' + S].y + f[1], R['foot' + S].z + f[2]); const T = (this._t ??= V()).copy(tgt);

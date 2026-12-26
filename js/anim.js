@@ -48,7 +48,8 @@ const HIGH = { hp: [0, -.02, 0], hr: [.02, -.22, 0], ch: [-.03, -.12, 0], hd: [0
 const LOW = { hp: [0, -.045, 0], hr: [.08, -.38, 0], ch: [.05, -.22, 0], hd: [-.03, .55, 0], rh: [-.27, .33, .08], lg: [0], lh: [.24, .42, .22], sd: [-.52, -.30, -.80], se: [-.2, -.9, .3], fl: [.04, 0, .11, 0, .1], fr: [-.03, 0, -.10, 0, -.6] };
 const TWIN = { hp: [0, -.05, 0], hr: [.10, .30, 0], ch: [.06, .10, 0], hd: [-.04, -.36, 0], rh: [-.24, .40, .20], lg: [0], lh: [.17, .52, .32], sd: [.10, .22, .97], se: [0, -1, .2], ld: [-.30, .42, .86], fl: [.03, 0, .10, 0, .15], fr: [-.03, 0, -.10, 0, -.5], op: [0] };
 const SNIP = { hp: [0, -.035, 0], hr: [.06, -.30, 0], ch: [.04, -.16, 0], hd: [0, .42, 0], rh: [-.24, .40, .14], lg: [1], lh: [0, .4, .2], sd: [.42, .78, .46], se: [.5, -.5, .4], fl: [.04, 0, .09, 0, .15], fr: [-.04, 0, -.10, 0, -.5], op: [.10] };
-export const STANCE_POSE = { needle: GUARD, thimble: HIGH, ribbon: LOW, twin: TWIN, snip: SNIP };
+const PIN = { hp: [0, -.05, 0], hr: [.06, -.44, 0], ch: [.04, -.24, 0], hd: [0, .60, 0], rh: [-.27, .40, -.03], lg: [1], lh: [-.1, .42, .22], sd: [.24, .12, .96], se: [0, -1, .2], fl: [.04, 0, .13, 0, .15], fr: [-.04, 0, -.12, 0, -.6] };
+export const STANCE_POSE = { pin: PIN, needle: GUARD, thimble: HIGH, ribbon: LOW, twin: TWIN, snip: SNIP };
 const STEPL = [
   { t: 0, hp: [-.02, -.11, 0], sq: [-.13], hr: [.10, .12, .10], ch: [.04, .1, .04] },
   { t: .07, hp: [.02, .05, 0], sq: [.11], hr: [.04, .16, -.06], ch: [0, .12, -.08], hd: [0, -.24, .10], fl: [.17, .08, .03, -.1, .5], fr: [-.10, .02, -.02, .6, -.1], lh: [.47, .60, -.04] },
@@ -491,9 +492,9 @@ export function loco(p, s) {
   poseSet(p, REST);
   if (style === 'hero') mix(p, STANCE_POSE[s.stance] || GUARD, guard); else if (style !== 'calm') { const [B, C] = STYLE[style] || STYLE.fists, w = 1 - (s.ease || 0); mix(p, B, w); if (guard > 0) mix(p, C, guard * w); }
   if (style !== 'hero' && s.ease > 0 && style !== 'calm') mix(p, EASY[style] || EASY.fists, s.ease);
-  const two = s.stance === 'twin' || s.stance === 'snip', sh = s.sheathed || 0, tired = s.tired || 0;
+  const two = s.stance === 'twin' || s.stance === 'snip' || s.stance === 'pin', sh = s.sheathed || 0, tired = s.tired || 0;
   if (style === 'hero') {   // relaxed blade when safe, trailing blade while sprinting
-    const rh = [-.37, .40, -.08], sd = [-.34, -.06, -.94], se = [0, -1, 0], r = clamp((run - .35) * 2.2) * (1 - guard * .25) * (1 - sh);
+    const pin = s.stance === 'pin', rh = pin ? [-.35, .37, .02] : [-.37, .40, -.08], sd = pin ? [-.06, .30, .95] : [-.34, -.06, -.94], se = [0, -1, 0], r = clamp((run - .35) * 2.2) * (1 - guard * .25) * (1 - sh);
     for (let i = 0; i < 3; i++) { p.rh[i] = lerp(p.rh[i], rh[i], r); p.sd[i] = lerp(p.sd[i], sd[i], r); p.se[i] = lerp(p.se[i], se[i], r); }
     if (s.stance === 'twin') { p.ld[0] = lerp(p.ld[0], .30, r); p.ld[1] = lerp(p.ld[1], -.1, r); p.ld[2] = lerp(p.ld[2], -.94, r); }
     p.sd[0] -= .3 * r * (1 - r) * 4; p.lg[0] *= 1 - r; p.lh[0] = lerp(p.lh[0], .36, r); p.lh[1] = lerp(p.lh[1], .42, r); p.lh[2] = lerp(p.lh[2], .05, r);

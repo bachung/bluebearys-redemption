@@ -32,6 +32,12 @@ export function scissors() {
   const a = half(1), b = half(-1), pa = new THREE.Group(), pb = new THREE.Group(); for (const [p, o] of [[pa, a], [pb, b]]) { p.position.y = .19; o.position.y = -.19; p.add(o); g.add(p); }
   g.add(once('screw', m => m.add(cyl(.024, .024, .046, 14).rotateZ(1.571), '#e8c06a', { y: .19, shine: true }))); const e = new THREE.Mesh(new THREE.BoxGeometry(.004, .58, .006).translate(0, .56, 0), glow([.10, 1.1, 1.05], 1.7)); e.position.z = .0; g.add(e); g.userData.glow = e.material; g.userData.blades = [pa, pb]; return g;
 }
+/** Nana's longest hatpin: a spear with a pearl on the end of it. The paw is at the origin, the point up the axis. */
+export function hatpin() {
+  const g = once('hatpin', m => m.add(cyl(.0145, .0165, 1.12, 12), '#b9c4cc', { y: .34, shine: true }).add(cyl(.0012, .0145, .40, 12), '#eef6fa', { y: 1.10, shine: true }).add(ball(.072, 22, 16), '#f1e6da', { y: -.285, shine: true }).add(cyl(.030, .020, .05, 14), '#d9b25a', { y: -.205, shine: true }).add(tor(.022, .007, 8, 16), '#d9b25a', { y: .80, rx: 1.571, shine: true })
+    .add(cyl(.0205, .0205, .44, 12), '#8f2638', { y: .10 }).add(tor(.0225, .005, 6, 14), '#f0dfc0', { y: -.10, rx: 1.571 }).add(tor(.0225, .005, 6, 14), '#f0dfc0', { y: .30, rx: 1.571 }).add(ball(.030, 12, 9), '#8f2638', { y: .76, x: .03, s: [1.5, .8, .5], rz: .5 }).add(ball(.030, 12, 9), '#8f2638', { y: .76, x: -.03, s: [1.5, .8, .5], rz: -.5 }));
+  const e = new THREE.Mesh(cyl(.0030, .0058, .46, 6).translate(.0125, 1.03, 0), glow([1.0, .62, .80], 1.5)), f = e.clone(); f.rotation.y = Math.PI; g.add(e, f); g.userData.glow = e.material; return g;
+}
 export function slingshot() {
   const g = once('sling', m => { m.add(cyl(.017, .021, .17, 10), '#7a4b2a', { y: -.03 }); for (const s of [-1, 1]) m.add(cyl(.011, .016, .15, 10), '#8a5831', { x: .042 * s, y: .105, rz: -.55 * s }).add(cyl(.0125, .0125, .02, 10), '#c33a2c', { x: .082 * s, y: .165, rz: -.55 * s }); return m.add(cyl(.0225, .0225, .05, 10), '#d8c08e', { y: -.05 }); });
   const mk = () => { const o = new THREE.Mesh(cyl(.0045, .0045, 1, 6).translate(0, .5, 0), moldBand ??= new THREE.MeshStandardMaterial({ color: '#b5533a', roughness: .7 })); g.add(o); return o; }; g.userData.band = [mk(), mk()]; const s = new THREE.Mesh(cyl(.030, .030, .012, 14).rotateX(1.571), moldGold ??= new THREE.MeshStandardMaterial({ color: '#e9b24a', roughness: .35, metalness: .7 })); g.add(s); g.userData.shot = s; return g;
