@@ -15,6 +15,8 @@ import { Quest, Nav } from './quest.js';
 import { PERKS } from './perks.js';
 import { Sewing } from './tree.js';
 import { WAVES } from './game.js';
+import './answers.js';
+import './pairs2.js';
 import { ROCKS } from './world.js';
 import { katana, scabbard, mallet, orb, orbMat } from './weapons.js';
 import { sash } from './outfit.js';

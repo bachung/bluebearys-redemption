@@ -7,16 +7,16 @@ import { fwd, yawTo, dist, STANCE } from './game.js';
 import { collide } from './world.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), d_ = V(), M = new THREE.Matrix4(), PI = Math.PI;
 const NEU = { hp: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], sq: [0], rt: [0, 0, 0] };
-const OUT = { ...GUARD, sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] }, TO = { ...OUT, ld: STANCE_POSE.twin.ld }, SO = { ...OUT, op: [.10] };
-const END = { ...SITP, hd: [.28, .12, .14], sq: [0] }, H = { hold: true };
-const DAZE = { hp: [0, -.03, -.05], hr: [.10, 0, 0], ch: [.22, 0, 0], hd: [.15, .1, .1], rh: [-.36, .40, .20], lh: [.36, .38, .20], lg: [0], sd: [-.5, -.3, .8], se: [0, -.8, -.4], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0], fl: [.04, 0, .02, 0, .2], fr: [-.05, 0, -.08, 0, -.3] };
+export const OUT = { ...GUARD, sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] }, TO = { ...OUT, ld: STANCE_POSE.twin.ld }, SO = { ...OUT, op: [.10] };
+export const END = { ...SITP, hd: [.28, .12, .14], sq: [0] }, H = { hold: true };
+export const DAZE = { hp: [0, -.03, -.05], hr: [.10, 0, 0], ch: [.22, 0, 0], hd: [.15, .1, .1], rh: [-.36, .40, .20], lh: [.36, .38, .20], lg: [0], sd: [-.5, -.3, .8], se: [0, -.8, -.4], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0], fl: [.04, 0, .02, 0, .2], fr: [-.05, 0, -.08, 0, -.3] };
 /** Knees, a wobble, and down on the seat, starting at t. */
-const DOWN = (t, k = 1) => [
+export const DOWN = (t, k = 1) => [
   { t: t + .20 * k, e: 'in', hp: [0, -.21, .03], hr: [.12, 0, 0], ch: [.14, 0, 0], hd: [.18, 0, .05], rh: [-.40, .40, .10], lh: [.40, .40, .10], sq: [-.17], fl: [.05, 0, -.13, .9, .2], fr: [-.05, 0, -.14, .9, -.2], rt: [0, 0, 0] },
   { t: t + .44 * k, e: 'out', hp: [0, -.19, .04], hr: [.10, .02, .04], ch: [.24, 0, .03], hd: [.34, .04, .10], rh: [-.33, .24, .16], lh: [.33, .24, .16], sq: [.03] },
   { t: t + .78 * k, e: 'in', ...SITP, rh: [-.42, .38, .06], lh: [.42, .38, .06], hd: [-.12, -.05, -.08], sq: [-.18] }, { t: t + 1.0 * k, e: 'out', ...SITP, hd: [.32, .08, .08], sq: [.04] }, { t: t + 1.5 * k, ...END }];
 /** Lands on the seat with a bounce at t. */
-const PLOP = t => [{ t, e: 'in', ...SITP, rh: [-.44, .52, .10], lh: [.44, .52, .10], hd: [.2, 0, 0], sq: [-.26] }, { t: t + .16, e: 'out', ...SITP, hp: [0, -.20, -.02], rh: [-.46, .60, .06], lh: [.46, .60, .06], hd: [-.12, 0, 0], sq: [.12] }, { t: t + .32, e: 'in', ...SITP, hd: [.3, .1, .1], sq: [-.10] }, { t: t + .50, e: 'out', ...SITP, hd: [.32, .1, .12], sq: [.03] }, { t: t + 1.0, ...END }];
+export const PLOP = t => [{ t, e: 'in', ...SITP, rh: [-.44, .52, .10], lh: [.44, .52, .10], hd: [.2, 0, 0], sq: [-.26] }, { t: t + .16, e: 'out', ...SITP, hp: [0, -.20, -.02], rh: [-.46, .60, .06], lh: [.46, .60, .06], hd: [-.12, 0, 0], sq: [.12] }, { t: t + .32, e: 'in', ...SITP, hd: [.3, .1, .1], sq: [-.10] }, { t: t + .50, e: 'out', ...SITP, hd: [.32, .1, .12], sq: [.03] }, { t: t + 1.0, ...END }];
 // ------------------------------------------------------------------ Bluebeary's half
 Object.assign(HERO, {
   // needle: through, a paw on the shoulder, and drawn out with a turn
@@ -416,14 +416,14 @@ Object.assign(FOE, {
 // ------------------------------------------------------------------ the score
 // h, e: clips. hp, ep: paths [t, side, along, yaw, height]; along runs from Bluebeary to the other bear, who starts at 0. free: when you can act.
 // on: contacts { t: in, held, out, gone; w: whose; k: which part; to: whose, bone, x, y, z }. tr: when the blade leaves a trail.
-const S_ = (n, k = 1) => p => p.G.audio.play(n, k, p.E.pos);
-const stab = p => { const { G, P, E } = p, f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.audio.blow?.({ arm: P.stance, w: 1.1, pos: E.pos }); G.audio.play('iai', .8); G.fx.star(b, .9, p.col, .14); G.fx.sparks(b, f, 14, p.col.map(x => x * 1.6), 7); G.fx.fluff(c.copy(b).addScaledVector(f, E.r), f, 8); E.wound(p.d.cl || 'ripN', p.col0); E.bear.impact(f.x, f.z, 1.2, .4); E.bear.winceT = 9; E.vibK = .03; G.stop(.09); G.shake(.26); P.g.input.rumble?.(.7, 90); };
-const slash = p => { const { G, P, E } = p, r = fwd(p.yaw + PI / 2, d_), f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.fx.stitch(b.clone().addScaledVector(r, .5).setY(b.y + .18), b.clone().addScaledVector(r, -.5).setY(b.y - .16), 12); G.audio.blow?.({ arm: P.stance, w: 1.2, pos: E.pos }); E.wound('riposte', p.col0); E.bear.impact(f.x, f.z, 1.1, .6); E.bear.winceT = 9; E.vibK = .03; G.fx.fluff(b, f, 8); G.stop(.09); G.shake(.26); };
-const bonk = p => { const { G, E, P } = p, f = p.dir(a); E.bear.bones.head.getWorldPosition(b); b.addScaledVector(f, -.24 * E.bear.scale); G.audio.play('block', 1, E.pos); G.fx.star(b, .8, [2.4, 1.7, .8], .14); G.fx.fluff(b, f, 6); E.bear.impact(f.x, f.z, -1.5); E.bear.winceT = .5; E.vibK = P.vibK = .02; G.stop(.07); G.shake(.2); };
-const whump = k => p => { const { G, E } = p; G.audio.play('thud', 1.5 * k); G.fx.dust(E.pos, 12, .9 * k); G.fx.ring(E.pos, { r: 1.4 * k, life: .4, c: [1.8, 1.2, .6] }); G.shake(.36 * k); G.stop(.09); };
-const plop = p => { const { G, E } = p; G.audio.play('flump', 1, E.pos); G.fx.dust(E.pos, 9, .8 * E.bear.scale); G.fx.fluff(b.copy(E.pos).lift(.3), null, 6); G.shake(.12 * E.bear.scale); };
-const zip = p => { const { G, E, P } = p, f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.audio.play('zip', 1, E.pos); G.fx.litter(b, c.copy(f).multiplyScalar(-1), 10); G.fx.fluff(b, c, 10); P.bear.kick?.(-1); };
-const free = p => p.free(), dust = p => p.G.fx.dust(p.P.pos, 6, .6);
+export const S_ = (n, k = 1) => p => p.G.audio.play(n, k, p.E.pos);
+export const stab = p => { const { G, P, E } = p, f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.audio.blow?.({ arm: P.stance, w: 1.1, pos: E.pos }); G.audio.play('iai', .8); G.fx.star(b, .9, p.col, .14); G.fx.sparks(b, f, 14, p.col.map(x => x * 1.6), 7); G.fx.fluff(c.copy(b).addScaledVector(f, E.r), f, 8); E.wound(p.d.cl || 'ripN', p.col0); E.bear.impact(f.x, f.z, 1.2, .4); E.bear.winceT = 9; E.vibK = .03; G.stop(.09); G.shake(.26); P.g.input.rumble?.(.7, 90); };
+export const slash = p => { const { G, P, E } = p, r = fwd(p.yaw + PI / 2, d_), f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.fx.stitch(b.clone().addScaledVector(r, .5).setY(b.y + .18), b.clone().addScaledVector(r, -.5).setY(b.y - .16), 12); G.audio.blow?.({ arm: P.stance, w: 1.2, pos: E.pos }); E.wound('riposte', p.col0); E.bear.impact(f.x, f.z, 1.1, .6); E.bear.winceT = 9; E.vibK = .03; G.fx.fluff(b, f, 8); G.stop(.09); G.shake(.26); };
+export const bonk = p => { const { G, E, P } = p, f = p.dir(a); E.bear.bones.head.getWorldPosition(b); b.addScaledVector(f, -.24 * E.bear.scale); G.audio.play('block', 1, E.pos); G.fx.star(b, .8, [2.4, 1.7, .8], .14); G.fx.fluff(b, f, 6); E.bear.impact(f.x, f.z, -1.5); E.bear.winceT = .5; E.vibK = P.vibK = .02; G.stop(.07); G.shake(.2); };
+export const whump = k => p => { const { G, E } = p; G.audio.play('thud', 1.5 * k); G.fx.dust(E.pos, 12, .9 * k); G.fx.ring(E.pos, { r: 1.4 * k, life: .4, c: [1.8, 1.2, .6] }); G.shake(.36 * k); G.stop(.09); };
+export const plop = p => { const { G, E } = p; G.audio.play('flump', 1, E.pos); G.fx.dust(E.pos, 9, .8 * E.bear.scale); G.fx.fluff(b.copy(E.pos).lift(.3), null, 6); G.shake(.12 * E.bear.scale); };
+export const zip = p => { const { G, E, P } = p, f = p.dir(a); E.bear.bones.chest.getWorldPosition(b); G.audio.play('zip', 1, E.pos); G.fx.litter(b, c.copy(f).multiplyScalar(-1), 10); G.fx.fluff(b, c, 10); P.bear.kick?.(-1); };
+export const free = p => p.free(), dust = p => p.G.fx.dust(p.P.pos, 6, .6);
 /** The Nutcracker's key: how far it has been cranked at t, where a paw holds the rim, and what it does to his jaw. */
 const crank = t => -1.5 * smooth(.66, .80, t) - 1.5 * smooth(.94, 1.07, t) - .35 * smooth(1.24, 1.50, t), crankAt = (p, o, s) => { const a = clamp(crank(p.t) + 1.5 * smooth(.80, .92, p.t) + 1.5 * smooth(1.07, 1.2, p.t), -1.2, 0) * .8; o.set(s * .11 * Math.cos(a), o.y + s * .11 * Math.sin(a), o.z); };
 const cranked = (E, t) => { if (E.keyO) E.keyO.rotation.z = -crank(t); const k = t < .60 ? 0 : t < 1.6 ? .5 + .5 * Math.sin(t * 34) : t < 1.95 ? 1 : t < 2.95 ? Math.max(0, Math.sin((t - 1.95) * (22 - 12 * (t - 1.95)))) : t < 3.26 ? 1 : 1 - smooth(3.3, 3.7, t); if (E.jawO) { E.jawY ??= E.jawO.position.y; E.jaw = E.jawK = k; E.jawO.position.y = E.jawY - .055 * k; } };
@@ -518,7 +518,7 @@ export function touch(on, t, P, E, time) {
   for (const who of ['h', 'e']) {
     const B = (who === 'h' ? P : E).bear, p = B.pose; let hit = false; for (const q of on) {
       if (q.w !== who) continue; const w = ramp(q.t, t); if (w <= 0) continue; if (!hit) { hit = true; P.bear.group.updateMatrixWorld(true); E.bear.group.updateMatrixWorld(true); M.copy(B.inner.matrixWorld).invert(); }
-      const O = q.to[0] === 'h' ? P : E; a.set(q.to[2], q.to[3], q.to[4]); q.f?.({ t }, a); O.bear.bones[q.to[1]].localToWorld(a); a.applyMatrix4(M); const v = p[q.k];
+      const O = q.to[0] === 'h' ? P : E; a.set(q.to[2], q.to[3], q.to[4]); q.f?.({ t }, a); if (q.to[1] === 'tip') O.bear.tip(a, q.to[2]); else O.bear.bones[q.to[1]].localToWorld(a); a.applyMatrix4(M); const v = p[q.k];
       if (q.k === 'sd' || q.k === 'ld') { const g = q.k === 'sd' ? p.rh : p.lh; b.set(a.x - g[0], a.y - g[1], a.z - g[2]); if (b.lengthSq() < .004) continue; b.normalize(); for (let i = 0; i < 3; i++) v[i] = lerp(v[i], b.getComponent(i), w); }
       else if (q.k === 'fl' || q.k === 'fr') { const r = B.rest[q.k === 'fl' ? 'footL' : 'footR']; v[0] = lerp(v[0], a.x - r.x, w); v[1] = lerp(v[1], a.y - r.y, w); v[2] = lerp(v[2], a.z - r.z, w); }
       else { if (q.k === 'lh') p.lg[0] *= 1 - w; for (let i = 0; i < 3; i++) v[i] = lerp(v[i], a.getComponent(i), w); }

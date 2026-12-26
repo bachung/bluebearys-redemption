@@ -4,11 +4,13 @@
 import * as THREE from 'three';
 import { HERO, FOE, GUARD, SITP, clip, mirror } from './anim.js';
 import { clamp, lerp, smooth, angDiff } from './util.js';
-import { fwd, yawTo, dist } from './game.js';
+import { STANCE, fwd, yawTo, dist } from './game.js';
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), d = V(), M = new THREE.Matrix4(), Z = [0, 0, 0];
 const OUT = { ...GUARD, sq: [0], rt: Z, sp: Z }, HOME = { hp: Z, hr: Z, ch: Z, hd: Z, sq: [0], rt: Z }, L = [0];
-/** The Needle is the first to have this, against bears with bare paws and bears with a sword. */
-export const suits = (P, e) => P.stance === 'needle' && !!e && !e.boss && !e.T.small && (e.T.style === 'fists' || e.T.style === 'blade');
+/** Every ordinary bear answers a blow in kind. Bosses stand their ground, and cubs are too small to do anything but bounce. */
+export const suits = (P, e) => !!e && !e.boss && !e.T.small && e.T.style !== 'calm' && e.T.style !== 'tied';
+/** Tables the rest of the arms are added to, in answers.js. */
+export const OPEN = { needle: { first: 'l1', F: 'nF', B: 'nB', U: 'nU', C: 'nC' } }, PARRY = { needle: ['parryHit', 'parryHitR', 'parryHitT'] };
 
 // ------------------------------------------------------------------ opening cuts, all with the timing of the first one
 Object.assign(HERO, {
@@ -51,9 +53,9 @@ Object.assign(HERO, {
 });
 /** Which opening cut suits this moment. Later cuts in a string keep their place, unless the next bear is behind. */
 export function opening(P, n, t) {
-  if (P.stance !== 'needle' || !(n === 'l1' || n === 'l2')) return n; const was = P.st, near = !t || t.boss ? 9 : dist(P.pos, t.pos) - t.r;
-  if (t && Math.abs(angDiff(P.yaw, yawTo(P.pos, t.pos))) > 1.9) return 'nB'; if (n !== 'l1') return n;
-  if (was === 'step' || was === 'roll') return 'nU'; if (t && near > 1.45) return 'nF'; return near < .60 ? 'nC' : n;
+  const O = OPEN[P.stance], second = STANCE[P.stance].chain[1]; if (!O || !(n === O.first || n === second)) return n; const was = P.st, near = !t || t.boss ? 9 : dist(P.pos, t.pos) - t.r, pin = P.stance === 'pin';
+  if (O.B && t && Math.abs(angDiff(P.yaw, yawTo(P.pos, t.pos))) > 1.9) return O.B; if (n !== O.first) return n;
+  if (O.U && (was === 'step' || was === 'roll')) return O.U; if (O.F && t && near > (pin ? 1.95 : 1.45)) return O.F; return O.C && near < (pin ? .72 : .60) ? O.C : n;
 }
 
 // ------------------------------------------------------------------ how a bear answers each cut
@@ -80,14 +82,14 @@ Object.assign(FOE, {
     { t: .09, e: 'out', hp: [.02, .07, -.07], hr: [-.20, -.18, .06], ch: [-.38, -.22, .08], hd: [-.42, -.24, .12], rh: [-.46, .76, -.02], lh: [.48, .80, -.04], sq: [.10], fl: [.05, .07, .02, .6, .2], fr: [-.05, .06, -.06, .6, -.2] },
     { t: .21, e: 'in', hp: [0, -.08, -.08], hr: [.08, -.08, 0], ch: [.16, -.06, 0], hd: [.24, -.06, 0], rh: [-.40, .40, .12], lh: [.40, .40, .12], sq: [-.13], fl: [.05, 0, 0, 0, .2], fr: [-.05, 0, -.10, 0, -.3] }])
 });
-const REACT = { l1: 'rcA', nC: 'rcA', l2: 'rcB', nF: 'rcW', nB: 'rcW', nU: 'rcU', n3: 'rcC', thrust: 'rcC' };
+export const REACT = { l1: 'rcA', nC: 'rcA', l2: 'rcB', nF: 'rcW', nB: 'rcW', nU: 'rcU', n3: 'rcC', thrust: 'rcC' };
 /** The fold that belongs to this cut, or nothing if it came from the side or from behind. */
 export const react = (e, cut, from) => from.stance && suits(from, e) && REACT[cut] && Math.abs(angDiff(e.yaw, yawTo(e.pos, from.pos))) < 1.1 ? REACT[cut] : null;
 
 // ------------------------------------------------------------------ blows turned away
-const REEL = { hp: [.02, -.08, -.08], hr: [.10, .1, .10], ch: [.26, .05, .08], hd: [.36, .15, .22], rh: [-.36, .28, .14], lh: [.36, .30, .16], lg: L, sd: [-.42, -.45, .78], se: [0, -.8, -.45], sq: [-.06], rt: Z, fl: [.05, 0, -.02, 0, .3], fr: [-.05, 0, -.10, 0, -.4] };   // where the plain stagger is half a second in
+export const REEL = { hp: [.02, -.08, -.08], hr: [.10, .1, .10], ch: [.26, .05, .08], hd: [.36, .15, .22], rh: [-.36, .28, .14], lh: [.36, .30, .16], lg: L, sd: [-.42, -.45, .78], se: [0, -.8, -.45], sq: [-.06], rt: Z, fl: [.05, 0, -.02, 0, .3], fr: [-.05, 0, -.10, 0, -.4] };   // where the plain stagger is half a second in
 /** Its own swing carries it on round: s is what the paw or the sword is doing. */
-const swept = (s0, s1, s2) => [
+export const swept = (s0, s1, s2) => [
   { t: 0, hp: [0, -.04, .10], hr: [.22, .28, 0], ch: [.22, .38, 0], hd: [-.05, -.4, 0], lh: [.36, .46, -.04], lg: L, sq: [-.06], rt: Z, fr: [-.02, 0, .16, 0, 0], fl: [.03, 0, -.04, 0, .3], ...s0 },
   { t: .09, e: 'exp', hp: [.05, 0, .04], hr: [.02, .62, -.10], ch: [-.10, .60, -.12], hd: [.18, -.5, .10], lh: [.44, .42, -.16], sq: [.10], fl: [.08, .04, .02, -.2, .3], ...s1 },
   { t: .26, e: 'out', hp: [.09, -.08, .03], hr: [.16, .92, -.14], ch: [.16, .66, -.10], hd: [.10, -.70, .12], lh: [.42, .34, -.20], sq: [-.07], fl: [.14, 0, -.04, 0, .9], fr: [-.04, .03, .14, -.2, .3], ...s2 },
@@ -110,34 +112,40 @@ Object.assign(FOE, {
     { t: .46, hp: [.03, -.05, -.02], hr: [.14, -.10, .10], ch: [.22, 0, .08], hd: [.20, .10, .16], rh: [-.40, .40, .16], lh: [.42, .44, .12], sq: [.02], fl: [.07, 0, .06, 0, .4], fr: [-.06, .02, .02, .1, -.3] },
     { t: .66, ...REEL }])
 });
-/** Each blow: Bluebeary's half, the other bear's half, and which way it is thrown (to Bluebeary's left or right, and back). */
-const TURN = { swipe: ['parryHit', 'prP', -1.5, 2.1], swipe2: ['parryHitR', 'prQ', 1.5, 2.1], lunge: ['parryHitT', 'prL', 2.0, 2.4], cutA: ['parryHit', 'prS', -1.4, 2.6], dash: ['parryHit', 'prS', -1.6, 2.2], cutB: ['parryHitR', 'prD', .9, 2.6] };
-export const turned = (P, e) => suits(P, e) && TURN[e.mvN] || null;
+/** Each blow: where it comes from (the bear's right, its left, or straight on), the other bear's half, and which way it is thrown (to Bluebeary's left or right, and back). */
+export const TURN = { swipe: ['R', 'prP', -1.5, 2.1], swipe2: ['L', 'prQ', 1.5, 2.1], lunge: ['T', 'prL', 3.2, 4.0], cutA: ['R', 'prS', -1.4, 2.6], dash: ['R', 'prS', -1.6, 2.2], cutB: ['L', 'prD', .9, 2.6] };
+export const turned = (P, e) => TURN[e.mvN] || null;
+/** Bluebeary's half of it, for the weapon in paw. */
+export const guardOf = (P, e) => { const q = TURN[e.mvN]; return q && (PARRY[P.stance] || PARRY.needle)['RLT'.indexOf(q[0])]; };
+/** A boss only gives a little, but it gives in the right direction. */
+export function jolt(P, e, name) { const q = TURN[name]; if (!q) return false; e.anim.play(q[1], { fade: .03, speed: 1.25 }); return true; }
 /** After the guard has gone: the stagger is the one this parry earned, and it runs on into the ordinary one. */
 export function reel(P, e, name) { const q = TURN[name]; if (!q || e.st !== 'broken') return; e.anim.play(q[1], { fade: .03 }); e.bent = true; const y = yawTo(P.pos, e.pos); e.kb.copy(fwd(y, a)).multiplyScalar(q[3]).addScaledVector(fwd(y + Math.PI / 2, b), q[2]); }
 
-/** Where two weapons, or a weapon and a paw, come nearest to each other. Writes one point on each. */
-const p1 = V(), p2 = V();
-function nearest(P, e, u, v) {
-  const E = e.bear, sword = e.T.style === 'blade' && e.mal, K = e.T.edge || [.2, .84]; let m = 1e9;
-  for (let j = 0; j < (sword ? 9 : 1); j++) { if (sword) E.tip(p2, lerp(K[0], K[1], j / 8)); else E.bones[e.mvN === 'swipe2' || e.anim.name === 'prQ' ? 'handL' : 'handR'].getWorldPosition(p2); for (let i = 0; i < 10; i++) { P.bear.tip(p1, .24 + i * .064); const q = p1.distanceToSquared(p2); if (q < m) { m = q; u.copy(p1); v.copy(p2); } } }
-  return Math.sqrt(m);
+/** Where Bluebeary's weapon and whatever the blow is struck with come nearest to each other. Writes one point on each; N keeps which paws hold them, and how thick the bear's end of it is. */
+const p1 = V(), p2 = V(), N = { p: 'rh', e: 'rh', r: 0 };
+function nearest(P, e, u, v, mv = e.mvN) {
+  const E = e.bear, ham = e.T.style === 'hammer', two = P.arm === 'twin', L1 = (LONG[P.arm] || .95) * .86; let w = WITH[mv] || 'R', m = 1e9; if ((w === 'far' || w === 'end') && !e.mal) w = 'LR';
+  const try_ = (k, r) => { for (let h = 0; h < (two ? 2 : 1); h++) for (let i = 0; i < 10; i++) { P.bear[h ? 'tipL' : 'tip'](p1, lerp(.20, L1, i / 9)); const q = p1.distanceTo(p2) - r; if (q < m) { m = q; u.copy(p1); v.copy(p2); N.p = h ? 'lh' : 'rh'; N.e = k; N.r = r; } } };
+  if (w === 'far' || w === 'end') { const K = w === 'end' ? [-.45, .05] : e.T.edge || (ham ? [.3, .74] : [.2, .84]); for (let j = 0; j < 9; j++) { E.tip(p2, lerp(K[0], K[1], j / 8)); try_('rh', ham && j > 5 ? .13 * E.scale : .02); } }
+  else if (w === 'lid') { E.bones.handL.getWorldPosition(p2); try_('lh', .12 * E.scale); } else for (const h of w) { E.bones['hand' + h].getWorldPosition(p2); try_(h === 'L' ? 'lh' : 'rh', .05 * E.scale); }
+  return Math.max(0, m);
 }
 /** The place where a blow is stopped, for the sparks. */
-export function where(P, e, o) { P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true); const l = nearest(P, e, a, b); return o.copy(a).lerp(b, Math.min(.5, .08 / Math.max(l, .001))); }
+export function where(P, e, o) { P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true); const l = nearest(P, e, a, b); return o.copy(a).lerp(b, Math.min(.5, .08 / Math.max(l + N.r, .001))); }
 const shift = (B, k, w, x) => { M.copy(B.inner.matrixWorld).invert(); const m = M.elements, v = B.pose[k], s = Math.min(1, .26 / Math.max(1e-6, w.length())) * x; v[0] += (m[0] * w.x + m[4] * w.y + m[8] * w.z) * s; v[1] += (m[1] * w.x + m[5] * w.y + m[9] * w.z) * s; v[2] += (m[2] * w.x + m[6] * w.y + m[10] * w.z) * s; };
 /** After both bears are posed: for the instant of contact, steel is on steel and a cut is on the body. */
 export function late(G) {
   const P = G.player, q = P.met; if (!q) return; const e = q.e, t = P.t; if (P.st !== q.st || (e.dead && q.st !== 'attack') || t < q.t || t > q.t + q.d) { P.met = null; return; }
   const w = 1 - smooth(.25, 1, (t - q.t) / q.d); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true);
-  if (q.st === 'parryHit') { for (let i = 0; i < 2; i++) { nearest(P, e, a, b); c.subVectors(b, a); if (c.lengthSq() < .0009) break; const l = c.length(); c.multiplyScalar((l - .02) / l); shift(P.bear, 'rh', d.copy(c).multiplyScalar(.5), w); shift(e.bear, e.mvN === 'swipe2' || e.anim.name === 'prQ' ? 'lh' : 'rh', d.copy(c).multiplyScalar(-.5), w); P.bear.update(0, G.time); e.bear.update(0, G.time); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true); } return; }
+  if (q.st === 'parryHit') { for (let i = 0; i < 3; i++) { if (nearest(P, e, a, b, q.mv) < .02) break; c.subVectors(b, a); const l = c.length(); c.multiplyScalar((l - N.r - .01) / l); const k = e.boss ? .7 : .5; shift(P.bear, N.p, d.copy(c).multiplyScalar(k), w); shift(e.bear, N.e, d.copy(c).multiplyScalar(k - 1), w); P.bear.update(0, G.time); e.bear.update(0, G.time); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true); } return; }
   const g = P.bear.pose, y = yawTo(P.pos, e.pos); e.bear.bones.chest.getWorldPosition(b); b.addScaledVector(fwd(y, c), -.10 * e.bear.scale); M.copy(P.bear.inner.matrixWorld).invert(); b.applyMatrix4(M); b.set(b.x - g.rh[0], b.y - g.rh[1], b.z - g.rh[2]); if (b.lengthSq() < .01) return; b.normalize(); const v = g.sd; if (v[0] * b.x + v[1] * b.y + v[2] * b.z < .2) return; for (let i = 0; i < 3; i++) v[i] = lerp(v[i], b.getComponent(i), w * .7); P.bear.update(0, G.time);
 }
 /** Holds the moment of contact for d seconds of game time, which the freeze on a hit stretches out. */
-export const meet = (P, e, st, dur) => { P.met = { e, st, t: P.t - 1e-4, d: dur }; };
+export const meet = (P, e, st, dur) => { P.met = { e, st, mv: e.mvN, t: P.t - 1e-4, d: dur }; };
 
 // ------------------------------------------------------------------ last cuts
-const SEAT = (t, k = 1) => [   // knees, a wobble, down on the seat
+export const SEAT = (t, k = 1) => [   // knees, a wobble, down on the seat
   { t: t + .18 * k, e: 'in', hp: [0, -.21, .03], hr: [.12, 0, 0], ch: [.14, 0, 0], hd: [.18, 0, .05], rh: [-.40, .40, .10], lh: [.40, .40, .10], sq: [-.17], fl: [.05, 0, -.13, .9, .2], fr: [-.05, 0, -.14, .9, -.2], rt: Z },
   { t: t + .40 * k, e: 'out', hp: [0, -.19, .04], hr: [.10, .02, .04], ch: [.24, 0, .03], hd: [.34, .04, .10], rh: [-.33, .24, .16], lh: [.33, .24, .16], sq: [.03] },
   { t: t + .70 * k, e: 'in', ...SITP, rh: [-.42, .38, .06], lh: [.42, .38, .06], hd: [-.12, -.05, -.08], sq: [-.18] }, { t: t + .90 * k, e: 'out', ...SITP, hd: [.32, .08, .08], sq: [.04] }, { t: t + 1.4 * k, ...SITP, hd: [.28, .12, .14], sq: [0] }];
@@ -165,7 +173,7 @@ Object.assign(FOE, {
     { t: .10, hp: [-.02, -.02, -.03], hr: [.02, -.10, .02], ch: [.06, -.14, .02], hd: [.02, -.18, .03], sq: [0] }, { t: .46, hp: [-.02, -.02, -.03], hr: [.02, -.09, .02], ch: [.06, -.12, .02], hd: [.02, -.14, .03], sq: [0] },
     { t: .56, e: 'exp', hp: [0, .03, -.03], hr: [-.04, 0, 0], ch: [-.14, 0, 0], hd: [-.20, 0, 0], rh: [-.42, .56, .10], lh: [.42, .56, .10], sq: [.11] }, ...SEAT(.68)], { hold: true })
 });
-const LAST = { l1: ['feA', 1.0, 1.2], nC: ['feA', 1.6, .9], l2: ['feB', 1.0, -1.4], n3: ['feC', 1.0, 0], thrust: ['feC', 2.0, 0], nU: ['feU', 3.4, .4], nF: ['feF', 0, 0] };
+export const LAST = { l1: ['feA', 1.0, 1.2], nC: ['feA', 1.6, .9], l2: ['feB', 1.0, -1.4], n3: ['feC', 1.0, 0], thrust: ['feC', 2.0, 0], nU: ['feU', 3.4, .4], nF: ['feF', 0, 0] };
 /** The ending this cut has coming, or nothing: some are sent spinning, as before. */
 export function last(e, cut) { const P = e.g.player, q = LAST[cut]; if (!q || e.pr || !suits(P, e) || Math.abs(angDiff(e.yaw, yawTo(e.pos, P.pos))) > 1.1) return null; const y = yawTo(P.pos, e.pos); return { clip: q[0], kb: fwd(y, V()).multiplyScalar(q[1]).addScaledVector(fwd(y + Math.PI / 2, a), q[2]) }; }
 /** A long cut that finishes somebody carries on past them, if there is floor to land on. */
@@ -184,10 +192,12 @@ function swept_(K, i, p, S, r, t) { const k = K[i] ||= { t: -1, a: V(), b: V() }
 /** Shows the very instant of contact: the picture stands a frame or so behind the clock, once for each blow. */
 export const touchOf = (o, dt) => { const K = o.swK; if (!K || K.back === undefined || o.anim.t < .05) return; o.anim.t = Math.max(0, o.anim.t - (1 + K.back) * dt * (o.anim.speed || 1)); K.back = undefined; };
 const keep = (K, i, t) => { const k = K[i]; k.t = t; k.a.copy(q0); k.b.copy(q1); };
+/** Struck with the wrong end on purpose: the pearl, the handles, the hilt. */
+const NEAR = { pC: -.45, sC: -.25, tC: -.16, nC: -.12 };
 const LONG = { twin: .66, snip: .85, pin: 1.28 };
 /** Bluebeary's weapon, against one bear. Call note() once a frame after asking about everybody. */
-export function arrived(P, e) { const K = P.swK ||= [], S = e.bear.scale; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, .06); P.bear[f](q1, LONG[P.arm] || .95); if (swept_(K, i, e.pos, S, .27 * S + .07, P.t)) return true; } return false; }
-export function note(P) { const K = P.swK ||= []; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, .06); P.bear[f](q1, LONG[P.arm] || .95); K[i] ||= { t: -1, a: V(), b: V() }; keep(K, i, P.t); } }
+export function arrived(P, e) { const K = P.swK ||= [], S = e.bear.scale; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, NEAR[P.atkName] || .06); P.bear[f](q1, LONG[P.arm] || .95); if (swept_(K, i, e.pos, S, .27 * S + .07, P.t)) return true; } return false; }
+export function note(P) { const K = P.swK ||= []; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, NEAR[P.atkName] || .06); P.bear[f](q1, LONG[P.arm] || .95); K[i] ||= { t: -1, a: V(), b: V() }; keep(K, i, P.t); } }
 /** What each blow is struck with: a paw, both, the far end, the near end. The rest are whole bodies, and land as they always did. */
 const WITH = { swipe: 'R', swipe2: 'L', lunge: 'R', nip: 'LR', slap: 'LR', twirl: 'LR', bash: 'lid', butt: 'end', ladle: 'far', swat: 'far', sweep: 'far', poke: 'far', cutA: 'far', cutB: 'far', dash: 'far', stab: 'far', flurry: 'far', drill: 'far' };
 /** A bear's weapon, against Bluebeary. */
