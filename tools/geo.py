@@ -85,8 +85,8 @@ class Geo:
         for i in range(m):
             j=(i+1)%n
             for k in range(seg):
-                l=(k+1)%seg;F.append([i*seg+k,i*seg+l,j*seg+l,j*seg+k]);U.append([(i*.1*us,k/seg),(i*.1*us,(k+1)/seg),((i+1)*.1*us,(k+1)/seg),((i+1)*.1*us,k/seg)])
-        if not closed:F+= [list(range(seg))[::-1],[(n-1)*seg+k for k in range(seg)]];U+=[[(0,0)]*seg]*2
+                l=(k+1)%seg;F.append([i*seg+k,j*seg+k,j*seg+l,i*seg+l]);U.append([(i*.1*us,k/seg),((i+1)*.1*us,k/seg),((i+1)*.1*us,(k+1)/seg),(i*.1*us,(k+1)/seg)])   # facing out
+        if not closed:F+= [list(range(seg)),[(n-1)*seg+k for k in range(seg)][::-1]];U+=[[(0,0)]*seg]*2
         s.add(V,F,U,col,True,M)
     def prism(s,poly,h,col,M=None,us=.5,bev=.015,off=None):
         """extruded simple polygon (ccw, in xy), chamfered top and bottom"""

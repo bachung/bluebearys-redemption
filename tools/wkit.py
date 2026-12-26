@@ -167,10 +167,15 @@ def bigspool(g):
     g.of(CLOTH+T_).lathe(p+[(.5,1.86)],ONE,None,34)
 @part([('c',0,0,.92,0,1.75)])
 def yarn(g):
-    r=.92;q=np.random.default_rng(4);g.of(CLOTH+T_);g.lathe([(r*.9*sin(a),r-r*.9*cos(a)) for a in np.linspace(0,pi,12)],W(.42),None,20);B=[q.normal(size=3) for _ in range(6)]
-    for k in range(38):
-        n=B[k%6]+q.normal(size=3)*.16;n/=np.linalg.norm(n);a=np.cross(n,[.3,.9,.2]);a/=np.linalg.norm(a);b=np.cross(n,a);o=((k//6)-3)*.10*r+q.uniform(-.02,.02)*r;t=np.linspace(0,2*pi,24,endpoint=False);rr=math.sqrt(max(.05,(r*(.93+.05*(k%3)/2))**2-o*o))
-        g.tube(np.array([0,0,r])+n*o+(a*np.cos(t)[:,None]+b*np.sin(t)[:,None])*rr,r*.062,W(q.uniform(.8,1.1)),4,closed=True)
+    r=.92;q=np.random.default_rng(4);g.of(CLOTH+T_);g.lathe([(r*.93*sin(a),r-r*.93*cos(a)) for a in np.linspace(0,pi,16)],W(.42),None,28);B=[q.normal(size=3) for _ in range(6)];N=30;m=5
+    for k in range(36):   # wound in six directions, each strand lying on the ball
+        n=B[k%6]+q.normal(size=3)*.05;n/=np.linalg.norm(n);a=np.cross(n,[.3,.9,.2]);a/=np.linalg.norm(a);b=np.cross(n,a);rs=r*(.925+.055*((k*5)%6)/5);o=((k//6)-2.5)*.135*r;rr=math.sqrt(rs*rs-o*o);w=r*.068;V=[];F=[];U=[];up=n*(rr/rs)-0
+        for i in range(N):
+            t=i*2*pi/N;d=a*cos(t)+b*sin(t);e=(n*o+d*rr)/rs;f=np.cross(e,np.cross(n,d));f/=np.linalg.norm(f)
+            for j in range(m):h=j*2*pi/m;V.append(np.array([0,0,r])+n*o+d*rr+e*w*.8*cos(h)+f*w*sin(h))
+        for i in range(N):
+            for j in range(m):F.append([i*m+j,((i+1)%N)*m+j,((i+1)%N)*m+(j+1)%m,i*m+(j+1)%m]);U.append([(i*.2,j*.1),(i*.2+.2,j*.1),(i*.2+.2,j*.1+.1),(i*.2,j*.1+.1)])
+        g.add(V,F,U,W(q.uniform(.8,1.1)),True)
 @part([('b',0,0,.68,.68,0,1.32)])
 def crate(g):
     s=1.3;g.of(WOOD).box((0,0,s/2),(s*.94,s*.94,s*.94),DARK*.6,bev=.01)
@@ -312,8 +317,8 @@ def lavender(g):
         for i in range(5):g.lathe([(0,0),(.055,.03),(.04,.07),(0,.09)],ONE*(.8+.08*i),mv(e[0],e[1],e[2]+i*.085),5)
 @part([('c',0,0,.42,0,1.55),('c',0,0,1.05,1.2,2.0)],glow=(0,1.0,0,1.,.35,.2,2.))
 def toadstool(g):
-    g.of(STONE).lathe([(0,0),(.40,0),(.44,.1),(.30,.6),(.26,1.2),(.30,1.5)],BONE,None,20);g.lathe([(.27,.92),(.50,.80),(.46,.88),(.27,1.0)],BONE*.9,None,20)
-    g.of(GLOSS+T_).lathe([(1.06,1.34),(1.12,1.42),(1.0,1.72),(.62,2.0),(0,2.1)],ONE,None,28);g.of(CLOTH).lathe([(.28,1.46),(1.06,1.34)],BONE*.7,None,28);q=np.random.default_rng(3);g.of(CLOTH)
+    g.of(STONE).lathe(soft([(0,0),(.40,0),(.46,.1),(.31,.6),(.26,1.2),(.30,1.5)]),BONE,None,28);g.lathe(soft([(.26,.94),(.38,.83),(.51,.78),(.48,.86),(.36,.96),(.26,1.04)],1),BONE*.9,None,28)
+    g.of(GLOSS+T_).lathe(soft([(1.04,1.34),(1.13,1.40),(1.02,1.74),(.62,2.02),(0,2.11)]),ONE,None,40);g.of(CLOTH).lathe([(.28,1.46),(1.06,1.35)],BONE*.7,None,40);q=np.random.default_rng(3);g.of(CLOTH)
     for k in range(13):
         a=k*2.4;t=.15+.075*k;r=1.06*math.sin(t*pi/2);z=1.42+.68*cos(t*pi/2)
         if r<1.0:blob(g,(r*cos(a),r*sin(a),z),.05+.07*q.uniform(),CREAM,k,0,8,5,(1,1,.5))
@@ -416,7 +421,7 @@ def candle(g):
     g.of(WOOD).cyl(.02,.14,W(.05),mv(0,0,.96),5);g.of(EMIT).lathe([(0,1.08),(.07,1.16),(.085,1.24),(.05,1.38),(0,1.54)],np.array([1.,.55,.18])*3.2,None,10)
 @part([('c',0,0,.62,0,1.7)])
 def pot(g):   # chimney pot
-    g.of(STONE+T_).lathe([(0,0),(.62,0),(.62,.16),(.50,.24),(.46,1.05),(.52,1.14),(.60,1.20),(.60,1.42),(.52,1.62),(.42,1.62),(.40,1.1),(0,1.0)],ONE,None,20)
+    g.of(STONE+T_).lathe(soft([(0,0),(.60,0),(.62,.02),(.62,.15),(.60,.17),(.51,.24),(.46,1.05),(.52,1.14),(.60,1.20),(.60,1.42),(.54,1.61),(.44,1.62),(.41,1.55),(.40,1.1),(0,1.0)],1),ONE,None,32)
 @part([('c',0,0,.10,0,2.6)],glow=(0,2.75,0,1.,.66,.34,7.))
 def roofpost(g):   # a little lamp on a stick
     g.of(METAL).cyl(.05,2.5,W(.10),None,8);g.lathe([(0,2.42),(.16,2.46),(.20,2.52),(.18,2.54)],W(.10),None,12);g.lathe([(.22,3.0),(.10,3.14),(.03,3.24),(0,3.26)],W(.10),None,12)
@@ -518,17 +523,17 @@ def sock(g):
     g.add(V,[[i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k][::-1] for i in range(13) for k in range(n)],[[(0,0),(.1,0),(.1,.1),(0,.1)]]*(13*n),ONE,True);g.of(CLOTH).box((-.10,.52,.10),(.42,.09,.19),CREAM,bev=.04);g.box((-.08,.34,.10),(.41,.05,.185),CREAM,bev=.03)
 @part([])
 def pebbles(g):
-    for k,(x,y,s) in enumerate(((0,0,.2),(.34,.12,.14),(-.28,.22,.16),(.1,-.34,.11),(-.3,-.2,.09))):g.of(STONE);blob(g,(x,y,s*.4),s,W(.42+.09*(k%3)),k,.18,9,6,(1.15,1,.65))
+    for k,(x,y,s) in enumerate(((0,0,.2),(.34,.12,.14),(-.28,.22,.16),(.1,-.34,.11),(-.3,-.2,.09))):g.of(STONE);blob(g,(x,y,s*.4),s,W(.42+.09*(k%3)),k,.09,16,10,(1.15,1,.62))
 @part([('c',0,0,.5,0,1.4)])
 def cairn(g):
     z=0
-    for k,s in enumerate((.52,.42,.34,.24,.15)):h=s*.58;g.of(STONE);blob(g,(.05*sin(k*2.3),.05*cos(k*1.7),z+h*.5),s,W(.36+.07*(k*2%3)),k+3,.10,12,8,(1.1,1,.55));z+=h*.98
+    for k,s in enumerate((.52,.42,.34,.24,.15)):h=s*.58;g.of(STONE);blob(g,(.05*sin(k*2.3),.05*cos(k*1.7),z+h*.5),s,W(.36+.07*(k*2%3)),k+3,.06,24,12,(1.1,1,.55));z+=h*.98
 @part([])
 def sweet(g):
     g.of(GLOSS+T_);blob(g,(0,0,.13),.15,ONE,2,0,10,7,(1.25,1,.9))
     for s in(-1,1):g.of(GLOSS+T_).lathe([(.03,0),(.14,.16),(.11,.15),(0,.02)],ONE*.8,mv(s*.17,0,.13)@rot('y',s*pi/2),8,smooth=False)
 @part([])
-def thimble(g):g.of(METAL).lathe([(.26,0),(.27,.03),(.24,.06),(.20,.42),(.15,.50),(0,.52)],GOLD*.8,None,18);[g.lathe([(.245-.01*k,.10+.07*k),(.252-.01*k,.115+.07*k),(.243-.01*k,.13+.07*k)],GOLD*.55,None,18) for k in range(4)]
+def thimble(g):g.of(METAL).lathe(soft([(.26,0),(.275,.03),(.24,.06),(.20,.42),(.15,.505),(0,.52)]),GOLD*.8,None,30);[g.lathe([(.245-.01*k,.10+.07*k),(.252-.01*k,.115+.07*k),(.243-.01*k,.13+.07*k)],GOLD*.55,None,30) for k in range(4)]
 @part([])
 def matchbox(g):
     g.of(CLOTH).box((0,0,.13),(1.0,.62,.26),GOLD*.9,bev=.015);g.box((0,-.02,.262),(.7,.4,.004),CRIM,bev=.001);g.box((.2,0,.12),(.95,.56,.19),CREAM*.7,bev=.01);g.of(WOOD)
@@ -623,8 +628,13 @@ def cane(g):   # sugar stick, planted
     e,n=at(L);blob(g,e,.13,CREAM,2,.0,8,6)
 @part([])
 def stocking(g):   # hangs from its origin, toe to the right
-    g.of(CLOTH+T_);g.tube(curve([(0,0,-.15),(0,0,-.9),(.02,0,-1.7),(.18,0,-2.15),(.62,-.02,-2.32),(1.0,-.03,-2.30)],16),[.40]*2+[.41]*3+[.40]*4+[.42]*3+[.40,.36,.30,.16],ONE,12);g.of(CLOTH).tube([(0,0,-.34),(0,0,-.24),(0,0,.02),(0,0,.10)],[.42,.50,.50,.42],CREAM,12)
-    g.of(CLOTH);blob(g,(.92,-.03,-2.3),.36,CREAM*.95,2,.02,10,7);blob(g,(.0,.0,-2.2),.36,CREAM*.95,3,.02,10,7);g.tube([(-.2,.0,.08),(-.24,0,.32),(-.12,0,.32),(-.14,0,.08)],.03,CREAM*.8,5)
+    P=curve([(0,0,.02),(0,0,-.7),(-.01,0,-1.35),(-.03,0,-1.80),(.10,0,-2.16),(.46,0,-2.33),(.88,0,-2.30),(1.26,0,-2.22)],34);t=np.linspace(0,1,34);R=.335+.075*np.exp(-((t-.60)/.13)**2)+.02*np.exp(-((t-.82)/.12)**2);R=R*np.sqrt(np.clip(1-np.clip((t-.86)/.142,0,1)**2,.004,1))
+    with g.push(sc(1,.72,1)):   # a leg, a heel and one foot
+        g.of(CLOTH+T_);g.tube(P,R,ONE,18);g.of(CLOTH);k=26;g.tube(P[k:],R[k:]+.014,CREAM*.95,18);g.tube(P[k-1:k+1],R[k-1:k+1]+.024,CREAM*.8,18)
+        blob(g,(-.055,0,-1.96),.375,CREAM*.95,2,.0,20,12,(1,1.02,1))
+        for h in(-.62,-.80):g.tube([(0,0,h-.05),(0,0,h+.05)],[.352,.352],CREAM*.95,18)
+        g.lathe(soft([(.30,-.36),(.43,-.34),(.47,-.24),(.47,.0),(.43,.10),(.33,.12),(.30,.02)]),CREAM,None,26)
+    g.tube([(-.2,.0,.08),(-.26,0,.24),(-.22,0,.36),(-.12,0,.36),(-.09,0,.24),(-.14,0,.08)],.03,CREAM*.8,6)
 @part([('b',0,0,1.1,.9,0,2.2)])
 def ginger(g):   # a gingerbread house with somebody's teeth in it
     B=srgb('#a5622f');g.of(CLOTH);g.box((0,0,.8),(2.0,1.6,1.6),B,bev=.05);g.prism([(-1.0,1.55),(1.0,1.55),(0,2.5)],1.6,B,rot('x',pi/2)@mv(0,0,-.8),bev=.03)
