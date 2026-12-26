@@ -4,7 +4,7 @@ import { clamp, damp, parseBin, rand } from './util.js';
 import { furShared, wind } from './fur.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6, h0 = V3();
 import { uDoor } from './world.js';
-import { furnish } from './level.js';
+import { furnish, resettle } from './level.js';
 import { skyDome, panes } from './sky.js';
 import { behind } from './glass.js';
 export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, tTr: { value: null }, uTr: { value: new THREE.Vector4() } };
@@ -158,7 +158,7 @@ export class Open {
     const { fromBase64, unpack } = await import('./util.js'), get = async f => { const r = await fetch('assets/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return unpack(fromBase64([new Uint8Array(await r.arrayBuffer())])); }, tl = async (f, c) => { const t = await rgbTex('assets/' + f); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const again = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 3) throw e; await new Promise(q => setTimeout(q, 700 * 2 ** i)); } };
     if (!this.kit) { const [k, ti, tn, so, sn] = await again(() => Promise.all([get('w_kit.txt'), tl('tile.jpg', 1), tl('tile_n.jpg'), tl('soil.jpg', 1), tl('soil_n.jpg')])); this.kit = parseBin(k); shared.tWd.value = this.tex.wood; shared.tWn.value = this.tex.wood_n; shared.tPl.value = this.tex.plaster; shared.tPn.value = this.tex.plaster_n; shared.tTi.value = ti; shared.tTn.value = tn; shared.tSo.value = so; shared.tSn.value = sn; }
-    const one = async n => { const [b, g, gs, t, ts] = await Promise.all([get(`w_${n}.txt`), ...['g', 'gs', 't', 'ts'].map(s => rgbTex(`assets/w_${n}_${s}.webp`))]); return [n, parseBin(b), { g, gs, t, ts }]; }, add = ([n, b, l]) => { if (b.head.terrain) this.field.hills.push({ ...b.head.terrain, h: b.geo.terrain.attributes.h.array }); this.field.load(b.head.col); furnish(b, this.field); if (b.head.water) this.field.water.push(b.head.water); this.r[n] = new Region(this, b, l); onStep?.(n); };
+    const one = async n => { const [b, g, gs, t, ts] = await Promise.all([get(`w_${n}.txt`), ...['g', 'gs', 't', 'ts'].map(s => rgbTex(`assets/w_${n}_${s}.webp`))]); return [n, parseBin(b), { g, gs, t, ts }]; }, add = ([n, b, l]) => { if (b.head.terrain) this.field.hills.push({ ...b.head.terrain, h: b.geo.terrain.attributes.h.array }); resettle(b, (x, z) => this.field.ground(x, z, 30)); this.field.load(b.head.col); furnish(b, this.field); if (b.head.water) this.field.water.push(b.head.water); this.r[n] = new Region(this, b, l); onStep?.(n); };
     for (const n of ROOMS) { if (!this.r[n]) add(await again(() => one(n))); this.ready = true; } this.all = true;
   }
   /** Name of the place a point is in. Null is the workshop. */

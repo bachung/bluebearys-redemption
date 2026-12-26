@@ -36,7 +36,7 @@ HERO.lift = clip(2.9, [{ t: 0, ...NEU, rh: [-.35, .34, .06], lh: [.35, .34, .06]
 /** Who lives where, and what they do all day. p: x, z and, for some, which way they face or how wide they roam. */
 const HOMES = {
   till: [{ a: 'pat', p: [19.8, 39.2, .6], k: ['brawler', 'brawler'] }, { a: 'gab', p: [16.8, 41.6, 1.2], k: ['thrower', 'blade'] }, { a: 'sweep', p: [15.0, 37.4], q: [18.2, 36.6], k: ['cub'] }],
-  loft: [{ a: 'gab', p: [-23, 49.3, .9], k: ['gun', 'brawler'] }, { a: 'nap', p: [-27.4, 48.4, 1.9], k: ['cub'] }, { a: 'nap', p: [-22.2, 45.6, .4], k: ['cub'] }],
+  loft: [{ a: 'gab', p: [-23, 49.3, .9], k: ['gun', 'brawler'] }, { a: 'nap', p: [-25.6, 47.0, 1.9], k: ['cub'] }, { a: 'nap', p: [-22.2, 45.6, .4], k: ['cub'] }],
   soap: [{ a: 'jig', p: [-52.0, 37.8], k: ['blade', 'blade'] }, { a: 'drum', p: [-50.7, 36.9, -1.1], k: ['thrower'] }, { a: 'dash', p: [-56, 30.6, 1.8], k: ['cub', 'cub'] }],
   bench: [{ a: 'dash', p: [51.4, 51.7, 1.7], k: ['cub', 'cub'] }, { a: 'gab', p: [57.2, 51.6, .5], k: ['shield', 'blade'] }, { a: 'sweep', p: [53.6, 58.2], q: [53.4, 60.0], k: ['thrower'] }],
   ring: [{ a: 'round', p: [93.6, 13.4], k: ['cub', 'brawler', 'cub', 'brawler'] }, { a: 'drum', p: [96.4, 16.2, -2.4], k: ['jest'] }],
