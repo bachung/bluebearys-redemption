@@ -54,7 +54,7 @@ const PI2 = Math.PI / 2;
 // ------------------------------------------------------------------ moonlight
 export const Attic = {
   beamsUp() {
-    this.beams = BEAMS.map(([g, f, r, ph]) => { const b = beamM(), q = poolM(), at = V(...g), to = V(f[0], FL, f[1]), cone = new THREE.Mesh(new THREE.CylinderGeometry(.62, 1, 1, 36, 6, true).translate(0, -.5, 0), b), pool = new THREE.Mesh(new THREE.CircleGeometry(1, 44).rotateX(-1.571), q); b.uniforms.uC.value.setRGB(.34, .50, .88); q.uniforms.uC.value.setRGB(.42, .60, 1.0); for (const m of [cone, pool]) { m.frustumCulled = false; m.renderOrder = 4; this.scene.add(m); } const w = f1.copy(to).sub(at), L = w.length(); cone.position.copy(at); cone.quaternion.setFromUnitVectors(DOWN, w.divideScalar(L)); cone.scale.set(r, L, r); pool.position.set(to.x, FL + .045, to.z); pool.scale.set(r, 1, r); return { at, to, r, ph, b, q, cone, pool, k: 1 }; });
+    this.beams = BEAMS.map(([g, f, r, ph]) => { const b = beamM(.35), q = poolM(), at = V(...g), to = V(f[0], FL, f[1]), cone = new THREE.Mesh(new THREE.CylinderGeometry(.62, 1, 1, 36, 6, true).translate(0, -.5, 0), b), pool = new THREE.Mesh(new THREE.CircleGeometry(1, 44).rotateX(-1.571), q); b.uniforms.uC.value.setRGB(.34, .50, .88); q.uniforms.uC.value.setRGB(.42, .60, 1.0); for (const m of [cone, pool]) { m.frustumCulled = false; m.renderOrder = 4; this.scene.add(m); } const w = f1.copy(to).sub(at), L = w.length(); cone.position.copy(at); cone.quaternion.setFromUnitVectors(DOWN, w.divideScalar(L)); cone.scale.set(r, L, r); pool.position.set(to.x, FL + .045, to.z); pool.scale.set(r, 1, r); return { at, to, r, ph, b, q, cone, pool, k: 1 }; });
     this.open.beam = p => this.moonAt(p);
   },
   /** How much moon falls on a place, 0 to 1. */

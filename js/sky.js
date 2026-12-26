@@ -33,18 +33,20 @@ export function skyDome(shared) {
   const o = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), mat(shared, { side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.); gl_Position=p.xyww; gl_Position.z*=.99999; }', fragmentShader: `varying vec3 d; ${SKY} void main(){ gl_FragColor=vec4(outside(normalize(d)),1.); }` }, { homes: [[.42, .250, .170, .300], [1.18, .190, .135, .225], [1.90, .230, .185, .300], [-.34, .170, .120, .205], [2.62, .210, .160, .262], [-1.02, .210, .150, .250]] })); o.frustumCulled = false; o.renderOrder = -5; return o;
 }
 /** Windows. at, size: the pane. face: which way it looks in (0 +z, 1 +x, 2 -z, 3 -x). eye: where the view was composed from. homes: [bearing, half width, eaves, ridge] */
+/** Skylights in the attic: where along it, and which slope. */
+const LIGHTS = [[3.0, -1], [13.5, 1], [20.0, -1], [27.5, 1], [37.0, -1]];
 const PI2 = Math.PI / 2, PANES = {
   shop: [{ at: [0, 7.75, 56.42], size: [32.6, 9.7], face: 2, eye: [0, 4.6, 34], dusk: 1, trees: .55, k: .92, homes: [[PI2 - .62, .19, .20, .34], [PI2 - .25, .165, .245, .37], [PI2 + .12, .185, .19, .33], [PI2 + .50, .175, .235, .36], [PI2 + .86, .17, .20, .32], [PI2 - .98, .16, .22, .33]] }],
   laundry: [{ at: [-55, 9.1, 9.7], size: [14.4, 7.4], face: 0, eye: [-53, 6.2, 34], moon: [-.17, .185, -1], trees: .8, k: 1.25, homes: [[-PI2 - .10, .15, .075, .135], [-PI2 + .33, .13, .085, .15]] }],
   kitchen: [{ at: [-55, 12, -46.36], size: [8.8, 5.6], face: 0, eye: [-58, 8.4, -24], moon: [.17, .235, -1], trees: .85, k: 1.25, homes: [[-PI2 - .02, .12, .075, .14]] }],
   bath: [{ at: [-55.5, 8.5, 95.3], size: [17.4, 7], face: 2, eye: [-55, 5.4, 70], moon: [.13, .19, 1], trees: .8, k: 1.2, homes: [[PI2 + .20, .15, .070, .135], [PI2 - .36, .12, .085, .15]] }],
-  attic: [{ at: [46.4, 12.6, -48], size: [2.32], face: 3, eye: [24, 8.2, -47], moon: [1, .215, .02], trees: .7, k: 1.6, snow: 1, homes: [] }],
+  attic: [{ at: [46.4, 12.6, -48], size: [2.32], face: 3, eye: [24, 8.2, -47], moon: [1, .215, .02], trees: .7, k: 1.6, snow: 1, homes: [] }, ...LIGHTS.map(([x, s]) => ({ at: [x, 13.36, -48 + s * 7.5], size: [3.4, 6.08], slope: -(PI2 - s * .6197), both: true, eye: [x, 5.6, -48], moon: [.10, .80, .42 * s], trees: 0, k: 1.5, snow: .8, frost: 1, homes: [] }))],
   lounge: [78, 94].map((z, i) => ({ at: [30.33, 9.25, z], size: [7.2, 10.9], face: 3, eye: [4, 4.6, 86], snow: 1, frost: 1, trees: .9, k: 1.15, moon: [1, .30, .30], homes: [[-.42, .14, .10, .20], [-.10, .13, .125, .215], [.20, .14, .09, .19], [.48, .13, .12, .21]] }))
 };
 export function panes(name, shared) {
   return (PANES[name] || []).map(w => {
-    const g = w.size.length > 1 ? new THREE.PlaneGeometry(...w.size) : new THREE.CircleGeometry(w.size[0], 40); g.rotateY(w.face * PI2).translate(...w.at);
-    return new THREE.Mesh(g, mat(shared, { vertexShader: 'varying vec3 vP; varying vec2 vU; void main(){ vP=position; vU=uv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+    const g = w.size.length > 1 ? new THREE.PlaneGeometry(...w.size) : new THREE.CircleGeometry(w.size[0], 40); if (w.slope) g.rotateX(w.slope); else g.rotateY(w.face * PI2); g.translate(...w.at);
+    return new THREE.Mesh(g, mat(shared, { side: w.both ? THREE.DoubleSide : THREE.FrontSide, vertexShader: 'varying vec3 vP; varying vec2 vU; void main(){ vP=position; vU=uv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 vP; varying vec2 vU; uniform vec3 uA; uniform float uK,uFr; ${SKY} void main(){ vec3 e=mix(cameraPosition,uA,.62); vec3 c=outside(normalize(vP-e))*uK; c*=.94+.10*texture(uNoise,vP*.21).b;
       if(uFr>0.){ vec2 b=min(vU,1.-vU)*vec2(1.,1.5); float n=texture(uNoise,vP*.33).b*.6+texture(uNoise,vP*1.7).b*.4, f=smoothstep(.16,.0,min(b.x,b.y)+n*.11-.035); c=mix(c,vec3(.36,.45,.62)*(.55+.7*n),f*.75*uFr); }
       gl_FragColor=vec4(c,1.); }` }, w));
