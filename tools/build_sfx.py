@@ -59,12 +59,12 @@ for i in range(5):
     put('clang', mix(.34, (nrm(dec(metL[i], .07)), .60, 0), (nrm(plateL[i]), .8, 0), (nrm(dec(metM[i], .05)), .5, 0)))
     put('pot', mix(.40, (nrm(plateH[i]), .7, 0), (nrm(plateM[i]), .8, 0), (nrm(hp(tin[i], 700)), .6, .002)))
     put('chop', mix(.18, (nrm(dec(hp(metH[i], 600), .03)), .8, 0), (nrm(dec(hp(ptc(slice2, .8), 2500), .02)), .7, .018), (nrm(hp(woodL[i], 1000)), .7, .018)))   # two blades closing
-def air(s, lo, hi, top, peak=.45):
-    """A sleeve through the air: soft noise that swells and fades, brightest in the middle of the swing. No blade in it, since it plays on every swing."""
-    n = int(s * FS); x = lp(np.cumsum(rng.standard_normal(n)) * .02 + rng.standard_normal(n) * .35, top, 4); u = np.linspace(0, 1, n); w = np.where(u < peak, u / peak, (1 - u) / (1 - peak)); e = np.sin(w * np.pi / 2) ** 2
-    low, high = bp(x, lo * .6, lo * 1.5), bp(x, lo, hi); y = nrm(low) * e * .75 + nrm(high) * e ** 2.2 * .7; return lp(y, top, 2)
+def air(s, f0, f1, bw, peak=.45):
+    """A blade through the air. The noise is one wide, smooth hump that slides up as the swing arrives and down as it leaves: a narrow band whistles, and cutting the top off sounds like it is behind a door."""
+    n = int(s * FS); N = 1024; F, T, Z = sg.stft(rng.standard_normal(n + N), FS, nperseg=N, noverlap=N * 3 // 4); u = np.clip(T / s, 0, 1); w = np.where(u < peak, u / peak, (1 - u) / (1 - peak)); fc = f0 * (f1 / f0) ** (np.sin(w * np.pi / 2) ** 1.5)
+    o = np.log2(np.maximum(F, 20)[:, None] / fc[None, :]); Z *= np.sqrt(1000 / np.maximum(F, 60))[:, None] * np.exp(-o ** 2 / (2 * np.where(o > 0, bw * 1.2, bw * 1.0) ** 2)); x = sg.istft(Z, FS, nperseg=N, noverlap=N * 3 // 4)[1][:n]; v = np.linspace(0, 1, n); q = np.where(v < peak, v / peak, (1 - v) / (1 - peak)); return x * np.sin(q * np.pi / 2) ** 2.4
 for i in range(5):
-    put('whoosh', air(.21, 640, 1750, 3000)); put('gale', air(.36, 480, 1500, 2700, .5))
+    put('whoosh', air(.21, 580, 1450, 1.15)); put('gale', air(.36, 420, 1200, 1.2, .5))
 for i in range(3):
     put('smash', mix(.62, (sat(nrm(plateH[i]), 1.8), .7, 0), (sat(nrm(punchH[i + 1]), 3), .9, 0), (nrm(plank[i]), .6, .012), (nrm(dec(bp(plank[i + 1], 400, 5000), .05)), .5, .05), (crackle(.5, 110, 900, 6000, .12), .6, .01), (nrm(hp(woodL[i], 800)), .4, .11), (nrm(hp(woodL[i + 1], 800)), .3, .19)))
 for g, n in (('grass', 'footstep_grass'), ('wood', 'footstep_wood'), ('stone', 'footstep_concrete'), ('rug', 'footstep_carpet')):

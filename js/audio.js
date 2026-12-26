@@ -10,7 +10,7 @@ const BLOW = {
   snip: [['chop', .95, .95, 0], ['thwack', .95, .88, .012], ['whump', .62, .92, .014], ['tear', .60, .84, .030]],
 };
 export class Audio {
-  constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; }
+  constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; this.tone = { swing: 5, heavy: 5 }; }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; let c; try { c = this.ctx = new C(); } catch { return; } c.resume?.();
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : LEVEL; const lim = this.lim = c.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .11; const cl = c.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1, m = Math.abs(x) * 1.5; cv[i] = Math.sign(x) * (m < .75 ? m : .75 + .22 * Math.tanh((m - .75) / .22)); } cl.curve = cv; const pre = c.createGain(); pre.gain.value = 1 / 1.5; this.master.connect(lim).connect(pre).connect(cl).connect(c.destination);   // a pile-up of blows rounds off instead of crackling
@@ -20,13 +20,15 @@ export class Audio {
     this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.master); this.revS = c.createGain(); this.revS.gain.value = this.vol.sfx; this.revS.connect(this.rev); this.revM = c.createGain(); this.revM.gain.value = this.vol.mus; this.revM.connect(this.rev); this.next = c.currentTime + .1; this.step = 0;
   }
   mute(m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : LEVEL, this.ctx.currentTime, .05); }
+  /** Lets a setting be heard from the pause menu, where the sound is asleep: wake it, play, and go back to sleep if the menu is still open. */
+  async sample(fn, asleep, s = 1.3) { const c = this.ctx; if (!c) return; this.quiet = !!fn; try { await c.resume(); fn?.(); } catch { } clearTimeout(this.nap); this.nap = setTimeout(() => { this.quiet = false; if (asleep()) c.suspend?.(); }, s * 1000); }
   /** Loudness of the effects or of the music, 0 to 1. */
   level(k, v) { this.vol[k] = v; const c = this.ctx; if (!c) return; const S = (g, x) => g.gain.setTargetAtTime(x, c.currentTime, .03); if (k === 'sfx') { S(this.sfx, v); S(this.revS, v); } else { S(this.mus, .38 * v); S(this.revM, v); } }
   /** The recorded pieces. Until they arrive, or if they never do, blows fall back on synthesis. */
   async fetch() { try { const r = await fetch('assets/sfx.mp3'); if (!r.ok) return; const b = await this.ctx.decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .25) i++; if (i < d.length) { this.t0 = i / b.sampleRate; this.bank = b; } } catch { } }   // the click at the start marks where the map counts from: decoders disagree about mp3 padding
   /** One recorded piece, never the same take twice running. */
-  smp(t, k, { g = 1, r = 1, rev = .06, lp = 0, bus } = {}) {
-    const c = this.ctx, L = SFX[k]; if (!this.bank) return; let i = R() * L.length | 0; if (i === this.last[k]) i = (i + 1) % L.length; this.last[k] = i; const [a, d] = L[i], s = c.createBufferSource(), e = c.createGain(); s.buffer = this.bank; s.playbackRate.value = r * (.97 + R() * .06); e.gain.value = g; let o = s; if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); o = f; } o.connect(e).connect(bus || this.sfx); if (rev) { const q = c.createGain(); q.gain.value = rev; e.connect(q).connect(this.revS); } s.start(t, this.t0 + a, d);
+  smp(t, k, { g = 1, r = 1, rev = .06, lp = 0, bus, tone } = {}) {
+    const c = this.ctx, L = SFX[k]; if (!this.bank) return; let i = R() * L.length | 0; if (i === this.last[k]) i = (i + 1) % L.length; this.last[k] = i; const [a, d] = L[i], s = c.createBufferSource(), e = c.createGain(); s.buffer = this.bank; const B = tone ? this.tone[tone] - 5 : 0; s.playbackRate.value = r * 2 ** (B * .1) * (.97 + R() * .06); e.gain.value = g; let o = s; if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); o = f; } if (B) { const f = c.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 1800; f.gain.value = B * 2.4; o.connect(f); o = f; } o.connect(e).connect(bus || this.sfx); if (rev) { const q = c.createGain(); q.gain.value = rev; e.connect(q).connect(this.revS); } s.start(t, this.t0 + a, d);
   }
   /** The music steps back for a moment, so the blow has the room to itself. */
   duck(to, hold, back = .25) { const c = this.ctx, g = this.dk.gain, t = c.currentTime; if (t < (this.dkT || 0) && to > this.dkV) return; this.dkT = t + hold; this.dkV = to; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .008); g.setTargetAtTime(1, t + hold, back / 3); }
@@ -41,16 +43,16 @@ export class Audio {
   blow({ arm = 'needle', w = 1, n = 0, down = false, big = 1, pos, round = false } = {}) {
     const c = this.ctx; if (!c || c.state !== 'running') return; let t = c.currentTime + .001; if (t - this.hitT < .05) this.hitN++; else { this.hitN = 0; this.hitT = t; } const many = this.hitN; if (many > 4) return; t += many * .024;   // several at once: a quick roll rather than one lump
     const H = Math.max(0, w - 1) / .6, up = 2 ** (Math.min(n, 7) * .55 / 12), k = many ? .55 : 1, keep = this.sfx; if (pos) this.sfx = this.from(pos);
-    if (this.bank) for (const [q, g, r, d] of BLOW[arm] || BLOW.needle) { const low = q === 'whump' || q === 'knock'; this.smp(t + d, q, { g: k * g * (low ? .62 + (arm === 'thimble' || arm === 'snip' ? .30 : .55) * H + (down ? .25 : 0) : .74 + .18 * H + (down ? .12 : 0)), r: r * (low ? 1 - .16 * Math.min(1, H) - (down ? .08 : 0) : up * (1 - .06 * H)), rev: .05 + .06 * H + (down ? .12 : 0), ...(round ? low ? {} : { lp: 1500 } : {}) }); }
+    if (this.bank) for (const [q, g, r, d] of BLOW[arm] || BLOW.needle) { const low = q === 'whump' || q === 'knock'; this.smp(t + d, q, { g: k * g * (round && q === 'snick' ? .7 : 1) * (low ? .62 + (arm === 'thimble' || arm === 'snip' ? .30 : .55) * H + (down ? .25 : 0) : .74 + .18 * H + (down ? .12 : 0)), r: r * (low ? 1 - .16 * Math.min(1, H) - (down ? .08 : 0) : up * (1 - .06 * H)), rev: .05 + .06 * H + (down ? .12 : 0), ...(round && !low ? { lp: 4200, tone: 'heavy' } : {}) }); }
     else { this.nz(t, { f: 2600, q: .8, a: .001, d: .05, g: .9 * k }); this.nz(t, { f: 900, f2: 200, ty: 'lowpass', a: .001, d: .12, g: 1.1 * k }); }
     this.tn(t, { f: 165 - 35 * H, f2: 50 - 8 * H, a: .001, d: .10 + .12 * H, g: k * (.34 + .42 * H), rev: .03 });
-    if (H > .5 && !many) this.nz(t, round ? { f: 420, f2: 130, ty: 'lowpass', a: .010, d: .26, g: .7, rev: .2 } : { f: 1500, f2: 260, q: .6, a: .001, d: .16, g: .5, rev: .2 });
+    if (H > .5 && !many) this.nz(t, round ? { f: 1100, f2: 240, ty: 'lowpass', a: .005, d: .24, g: .6, rev: .2 } : { f: 1500, f2: 260, q: .6, a: .001, d: .16, g: .5, rev: .2 });
     if (down && !many) { this.smp(t + .004, 'whump', { g: .55 * big, r: .66, rev: .3 }); this.tn(t, { f: 98, f2: 31, a: .002, d: .5, g: .75, rev: .2 }); this.smp(t + .05, 'tear', { g: .6, r: .7, rev: .35 }); }
     else if (!many && (H > .5 || R() < .38)) this.oof(t + .035, big, .5 + .5 * Math.min(1, H));
     this.sfx = keep; this.duck(down ? .30 : round ? .6 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1, round ? .5 : .25);
   }
   /** Bluebeary's own swing. Quiet on purpose: it plays on every press, and the blow is what should be heard. big: a heavy or a finisher. */
-  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.22, thimble: .84, snip: .80 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .15 : .20, r: r * (.9 + R() * .2), rev: .04 }); }
+  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .95, twin: 1.18, thimble: .88, snip: .84 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .15 : .20, r: r * (.9 + R() * .2), rev: .04, tone: 'swing' }); }
   /** The air going out of a stuffed bear: a small squeak, lower for a bigger bear. */
   oof(t, big = 1, g = 1) { const f = (430 + R() * 130) / big; this.tn(t, { f: f * 1.25, f2: f * .72, ty: 'triangle', a: .008, d: .13, g: .20 * g, rev: .2 }); this.tn(t, { f: f * 2.5, f2: f * 1.5, a: .008, d: .10, g: .07 * g, rev: .2 }); this.nz(t, { f: 1100 / big, f2: 600 / big, q: 1.4, a: .012, d: .12, g: .20 * g }); }
   env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -94,7 +96,7 @@ export class Audio {
       case 'charge': this.tn(t, { f: 160, f2: 640, ty: 'triangle', a: .3, d: .3, g: .10, rev: .5 }); break;
       case 'full': this.tn(t, { f: 1318, a: .002, d: .5, g: .16, rev: .8 }); break;
       case 'rip': this.smp(t, 'tear', { g: .5 * k, r: .8, rev: .3 }); this.nz(t, { f: 7000, f2: 900, q: 1, a: .004, d: .35, g: .6, rev: .5 }); this.tn(t, { f: 1760, f2: 440, ty: 'sawtooth', a: .003, d: .25, g: .08, rev: .7 }); break;
-      case 'surge': this.smp(t, 'gale', { g: .26, r: .75, rev: .3 }); this.nz(t, { f: 300, f2: 760, q: .8, a: .06, d: .34, g: .22, rev: .4 }); this.tn(t, { f: 128, f2: 58, a: .03, d: .36, g: .34, rev: .2 }); this.tn(t + .02, { f: 392, f2: 523, a: .06, d: .5, g: .035, rev: .8 }); break;
+      case 'surge': this.smp(t, 'gale', { g: .30, r: .85, rev: .3, tone: 'heavy' }); this.nz(t, { f: 900, f2: 2400, q: .6, a: .07, d: .32, g: .16, rev: .4 }); this.tn(t, { f: 128, f2: 58, a: .03, d: .30, g: .22, rev: .2 }); this.tn(t + .02, { f: 392, f2: 523, a: .06, d: .5, g: .035, rev: .8 }); break;
       case 'zip': for (let i = 0; i < 10; i++) this.nz(t + i * .014, { f: 2600 + i * 260, q: 5, a: .001, d: .02, g: .28 }); break;
       case 'draw': this.nz(t, { f: 2500, f2: 7500, q: 3, a: .12, d: .25, g: .16, rev: .5 }); this.tn(t + .05, { f: 2900, a: .05, d: .5, g: .03, rev: .8 }); break;
       case 'roar': for (const d of [-14, 0, 12]) this.tn(t, { f: 92, f2: 58, ty: 'sawtooth', a: .12, d: 1.1, g: .20, rev: .5, det: d }); this.nz(t, { f: 420, f2: 190, q: 1.2, a: .1, d: 1.1, g: .5, rev: .4 }); break;
@@ -131,7 +133,7 @@ export class Audio {
   box(t, f, g) { this.tn(t, { f, a: .002, d: 1.1, g, rev: .6, bus: this.mus }); this.tn(t, { f: f * 3.01, a: .001, d: .35, g: g * .28, rev: .5, bus: this.mus }); this.tn(t, { f: f * 5.4, a: .001, d: .12, g: g * .12, rev: .4, bus: this.mus }); }
   koto(t, f, g) { this.tn(t, { f: f * 1.02, f2: f, ty: 'triangle', a: .001, d: .55, g, rev: .4, bus: this.mus }); this.tn(t, { f: f * 2, ty: 'sawtooth', a: .001, d: .09, g: g * .25, rev: .3, bus: this.mus }); }
   update() {   // look-ahead sequencer
-    const c = this.ctx; if (!c || c.state !== 'running') return; if (this.next < c.currentTime - .5) this.next = c.currentTime + .05; const I = this.intensity, bpm = this.mode === 'boss' ? 148 : this.mode === 'fight' ? 128 : 84, s16 = 60 / bpm / 4;
+    const c = this.ctx; if (!c || c.state !== 'running' || this.quiet) return; if (this.next < c.currentTime - .5) this.next = c.currentTime + .05; const I = this.intensity, bpm = this.mode === 'boss' ? 148 : this.mode === 'fight' ? 128 : 84, s16 = 60 / bpm / 4;
     if (this.hush) { this.next = Math.max(this.next, c.currentTime + .05); return; }
     while (this.next < c.currentTime + .14) {
       const t = this.next, s = this.step, b = s % 16, bar = (s >> 4) % 8, D = 146.83, N = n => D * 2 ** (n / 12); this.next += s16; this.step++;
