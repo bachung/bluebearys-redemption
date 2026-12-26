@@ -5,7 +5,7 @@ import { Game, STANCE, STANCES, TYPES, DIFF, fwd, yawTo, dist } from './game.js'
 import { Dyed } from './foes2.js';
 import { Hero, ARMS } from './hero.js';
 import { Walls } from './walls.js';
-import { CAMPS, MAIN, STRAYS, BOSSES, TANGLES, GOLD, FINDS, PALS, HOME } from './camps.js';
+import { CAMPS, MAIN, STRAYS, BOSSES, TANGLES, GOLD, FINDS, PALS, HOME, STANDS } from './camps.js';
 import { Trials, clock } from './trials.js';
 import { Extras } from './extras.js';
 import { SKILLS, PATCHES } from './skills.js';
@@ -53,8 +53,10 @@ const FW = { x: 0, z: 0 }, P_ = g => g.player;
 const use_ = a => a === 'use' || a === 'usep' || a === 'light';
 /** Shortest way over the places in assets/nav.json. */
 class Nav {
-  constructor(j) { this.p = j.p; this.l = j.l; this.d = new Float64Array(j.p.length); this.from = new Int16Array(j.p.length); }
-  near(v, up = 2) { let b = -1, m = 1e9; for (let i = 0; i < this.p.length; i++) { const q = this.p[i], d = Math.hypot(q[0] - v.x, q[2] - v.z) + Math.abs(q[1] - v.y) * up; if (d < m) { m = d; b = i; } } return b; }
+  constructor(j) { this.p = j.p; this.l = j.l; this.d = new Float64Array(j.p.length); this.from = new Int16Array(j.p.length); for (const q of STANDS) this.round(q, 1); }
+  /** Something solid has been put down on the way: go round it if there is a way round. */
+  round([x, y, z], r) { const P = this.p; P.forEach((a, i) => { if (Math.hypot(a[0] - x, a[2] - z) > r + 4 || Math.abs(a[1] - y) > 1.5) return; if (Math.hypot(a[0] - x, a[2] - z) < r * .85) (this.off ??= new Set()).add(i); const L = this.l[i]; for (let k = 0; k < L.length; k += 2) { const b = P[L[k]], ex = b[0] - a[0], ez = b[2] - a[2], t = clamp(((x - a[0]) * ex + (z - a[2]) * ez) / (ex * ex + ez * ez || 1)); if (Math.hypot(a[0] + ex * t - x, a[2] + ez * t - z) < r) L[k + 1] += 14; } }); }
+  near(v, up = 2) { let b = -1, m = 1e9; for (let i = 0; i < this.p.length; i++) { if (this.off?.has(i)) continue; const q = this.p[i], d = Math.hypot(q[0] - v.x, q[2] - v.z) + Math.abs(q[1] - v.y) * up; if (d < m) { m = d; b = i; } } return b; }
   /** Places from a to b. Ledges too high for Bluebeary as they are now are only used when there is nothing else. */
   way(a, b, any) {
     const top = any ? 9 : this.top ? this.top() + .07 : 9, s = this.near(a), g = this.near(b), D = this.d.fill(1e9), F = this.from.fill(-1), P = this.p, H = [[0, s]]; D[s] = 0; const push = x => { let i = H.length; H.push(x); while (i) { const j = (i - 1) >> 1; if (H[j][0] <= x[0]) break; H[i] = H[j]; i = j; } H[i] = x; }, pop = () => { const r = H[0], x = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= x[0]) break; H[i] = H[c]; i = c; } H[i] = x; } return r; };
