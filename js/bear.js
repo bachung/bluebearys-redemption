@@ -48,7 +48,7 @@ const rA = new THREE.Vector3(), rB = new THREE.Vector3(), rC = new THREE.Vector3
 /** How far a thing reaches along its own axis below and above the paw, and how thick it is at the far end. Measured once. */
 const hv = new THREE.Vector3(), hm = new THREE.Matrix4(), hi = new THREE.Matrix4(); function reachOf(o) {
   let e = o.userData.ext; if (e) return e; e = o.userData.ext = [0, 0, 0]; o.updateWorldMatrix(true, true); o.updateMatrix(); hi.copy(o.matrixWorld).invert().premultiply(o.matrix); const L = [];
-  o.traverse(m => { const P = m.isMesh && m.geometry.attributes.position; if (!P) return; hm.multiplyMatrices(hi, m.matrixWorld); const st = Math.max(1, P.count >> 9); for (let i = 0; i < P.count; i += st) { hv.fromBufferAttribute(P, i).applyMatrix4(hm); L.push(hv.y, Math.abs(hv.x)); e[0] = Math.min(e[0], hv.y); e[1] = Math.max(e[1], hv.y); } });
+  o.traverse(m => { const P = m.isMesh && m.geometry.attributes.position; if (!P) return; hm.multiplyMatrices(hi, m.matrixWorld); const st = Math.max(1, P.count >> 9); for (let i = 0; i < P.count; i += st) { hv.fromBufferAttribute(P, i).applyMatrix4(hm); L.push(hv.y, Math.max(Math.abs(hv.x), Math.abs(hv.z))); e[0] = Math.min(e[0], hv.y); e[1] = Math.max(e[1], hv.y); } });
   for (let i = 0; i < L.length; i += 2) if (L[i] > e[1] - .25) e[2] = Math.max(e[2], L[i + 1]); return e;
 }
 const BALLS = [['hips', .02, 0, .178], ['chest', .02, -.008, .158], ['head', .197, .034, .238]]; const TWICE = [...BALLS, ...BALLS.slice(1)], kA = new THREE.Vector3(), kB = new THREE.Vector3(), kC = new THREE.Vector3(), kD = new THREE.Vector3(), kN = new THREE.Vector3(), kQ = new THREE.Quaternion();

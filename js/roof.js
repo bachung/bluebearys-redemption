@@ -62,7 +62,7 @@ const drift = i => once('drift' + i % 3, m => { const g = new THREE.LatheGeometr
 // ------------------------------------------------------------------ what is different about a sledger, and about him
 { const w = (n, f) => { const o = Dyed.prototype[n]; Dyed.prototype[n] = f(o); };
   w('equip', o => function () { o.call(this); const B = this.bear, t = this.type; if (t === 'sledger') { this.trayO = tray(); this.tray(false); } if (t === 'lamp') { this.mal = pole(); this.mal.userData.ext = [-.43, 1.25, .30]; B.weapon.add(this.mal); this.lan = lanternO(); this.lan.position.set(0, 1.20, .20); this.mal.add(this.lan); this.lit_ = 1; } });
-  Dyed.prototype.tray = function (on) { const o = this.trayO; if (!o) return; o.removeFromParent(); if (on) { this.bear.group.add(o); o.position.set(0, .05, .06); o.rotation.set(0, 0, 0); o.scale.setScalar(1.28); } else { this.bear.weapon.add(o); o.position.set(.02, .22, .06); o.rotation.set(PI2 - .2, 0, 0); o.scale.setScalar(1); } };
+  Dyed.prototype.tray = function (on) { const o = this.trayO; if (!o) return; o.removeFromParent(); if (on) { this.bear.group.add(o); o.position.set(0, .05, .06); o.rotation.set(0, 0, 0); o.scale.setScalar(1.28); } else { this.bear.weapon.add(o); o.position.set(-.07, .31, .05); o.rotation.set(PI2 - .2, 0, 0); o.scale.setScalar(1); } };
   /** Where the lantern is. */
   Dyed.prototype.tip = function (v) { if (!this.lan) return v.copy(this.pos).lift(1.4); this.lan.core.getWorldPosition(v); return v; };
   w('mind', o => function (dt) {
