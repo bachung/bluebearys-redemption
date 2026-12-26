@@ -229,20 +229,20 @@ def blade(g,p,h,w,ang,bend,col,n=4):
     F=[];U=[]
     for i in range(n-1):F.append([2*i,2*i+1,2*i+3,2*i+2]);U.append([(0,i/n),(1,i/n),(1,(i+1)/n),(0,(i+1)/n)])
     F.append([2*n-2,2*n-1,2*n]);U.append([(0,1),(1,1),(.5,1)]);g.add(V,F+[f[::-1] for f in F],U+[u_[::-1] for u_ in U],col,True)
-def broad(g,p,ang,L,wd,rise,col,n=6,fold=.25,droop=1.):
-    """a broad leaf with a midrib fold"""
+def broad(g,p,ang,L,wd,rise,col,n=6,fold=.25,droop=1.,m=2,wave=0.):
+    """a broad leaf with a midrib fold; m strips across, and a wavy edge if asked"""
     V=[];d=np.array([cos(ang),sin(ang),0]);s=np.array([-sin(ang),cos(ang),0]);p=np.array(p);U=[]
     for i in range(n+1):
         t=i/n;c=p+d*L*(t-.12*t*t)+np.array([0,0,rise*L*(math.sin(t*pi*.62)-droop*.55*t*t)]);w=wd*math.sin(min(1,t*1.02+.03)**.75*pi)**.8 if i<n else 0
-        V+=[c-s*w/2+np.array([0,0,fold*w*.5]),c,c+s*w/2+np.array([0,0,fold*w*.5])]
-    F=[];W_=[]
+        for k in range(m+1):x=2*k/m-1;V.append(c+s*w/2*x+np.array([0,0,fold*w*.5*(abs(x)**1.5 if m>2 else abs(x))+wave*w*x*x*math.sin(t*15+(2 if x>0 else 0))]))
+    F=[];W_=[];r=m+1
     for i in range(n):
-        for k in(0,1):F.append([3*i+k,3*i+k+1,3*i+k+4,3*i+k+3]);W_.append([(k/2,i/n),((k+1)/2,i/n),((k+1)/2,(i+1)/n),(k/2,(i+1)/n)])
-    g.add(V,F+[f[::-1] for f in F],W_+[w[::-1] for w in W_],col,True)
+        for k in range(m):F.append([r*i+k,r*i+k+1,r*i+k+r+1,r*i+k+r]);W_.append([(k/m,i/n),((k+1)/m,i/n),((k+1)/m,(i+1)/n),(k/m,(i+1)/n)])
+    g.add(V,F,W_,col,True);g.add(V,[f[::-1] for f in F],[w[::-1] for w in W_],col,True)   # two skins, so each keeps smooth normals
 @part([('c',0,0,.12,0,2.0)],hide=.7)
 def hosta(g):
     g.of(LEAF)
-    for k in range(13):a=k*2.4;broad(g,(0,0,.02),a,u(.9,1.35),u(.42,.60),u(.75,1.3),LEAFG*u(.7,1.15)*np.array([.9,1,.75]))
+    for k in range(13):a=k*2.4;broad(g,(0,0,.02),a,u(.9,1.35),u(.42,.60),u(.75,1.3),LEAFG*u(.7,1.15)*np.array([.9,1,.75]),10,.34,1.,4,.05)
 @part([],hide=.7)
 def fern(g):
     g.of(LEAF)
@@ -263,7 +263,7 @@ def daisy(g):
 @part([('c',0,0,.10,0,3)])
 def tulip(g):
     stem(g,[(0,0,0),(-.05,0,.9),(0,.04,1.7),(.02,0,2.2)],.06)
-    for k in range(3):broad(g,(0,0,.02),k*2.2+.5,1.5,.36,1.15,LEAFG*u(.7,.95),7,.5,.6)
+    for k in range(3):broad(g,(0,0,.02),k*2.2+.5,1.5,.36,1.15,LEAFG*u(.7,.95),9,.5,.6,4,.03)
     g.of(LEAF+T_)
     for k in range(6):
         a=k*pi/3;r=.30 if k%2 else .27;g.grid(lambda s,t,a=a,r=r:(((r*(math.sin(min(1,.18+t*.95)*pi*.62)))*cos(a+(s-.5)*1.25*math.sin(min(1,t*1.0+.12)*pi)**.5),(r*(math.sin(min(1,.18+t*.95)*pi*.62)))*sin(a+(s-.5)*1.25*math.sin(min(1,t*1.0+.12)*pi)**.5),2.12+t*.72),(s,t)),4,6,ONE*(1 if k%2 else .86));
