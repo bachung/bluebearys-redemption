@@ -1,7 +1,7 @@
 // The map of the house: a picture of every room from above, with what you have found so far marked on it.
 import { CAMPS, BOSSES, GOLD, STANDS, PALS, HOME } from './camps.js';
 import { SPOTS } from './quiet.js';
-const $ = i => document.getElementById(i), X0 = -83, Z0 = -116, W = 198, H = 215, X = x => ((x - X0) / W * 100).toFixed(2) + '%', Y = z => ((z - Z0) / H * 100).toFixed(2) + '%';
+const $ = i => document.getElementById(i), X0 = -83, Z0 = -116, W = 198, H = 229, X = x => ((x - X0) / W * 100).toFixed(2) + '%', Y = z => ((z - Z0) / H * 100).toFixed(2) + '%';
 const ROOMS = [['The workshop', -9.4, -8.6, 9.4, 8.8], ['The toy shop', -29.9, 12.1, 29.9, 55.9], ['The laundry', -77.8, 10.1, -34.1, 49.9, 'west'], ['The garden', 34.2, -11.6, 109.8, 65.8, 'east'], ['The dollhouse', 50.2, -61.5, 93.8, -12.2, 'gate'], ['The Hollow', -44.2, -16.8, -12.6, 8.6, 'inw'], ['The old chimney', 14.4, -29.8, 48.8, -10.8, 'inw'], ['The kitchen', -81.8, -45.8, -47.2, 7.0, 'in_kitchen'], ['The model railway', -44.8, -64.6, -9.2, -19.4, 'in_rail'], ['The attic', -5.8, -62.8, 45.8, -33.2, 'in_attic'], ['The flooded bathroom', -77.8, 52.2, -34.2, 94.6, 'in_bath'], ['The roof', -7.6, -112.6, 46.6, -64.6, 'in_roof'], ['The living room', -29.9, 71.1, 29.9, 108.9, 'in_lounge']];
 const I = {
   you: '<svg viewBox="0 0 30 30"><circle cx="15" cy="17" r="9" fill="#3f8fe0" stroke="#fff" stroke-width="2.500"/><path d="M15 1l5 8H10z" fill="#fff"/></svg>', red: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500" fill="#c3242c" stroke="#fff3d6" stroke-width="2.500"/><path d="M8.500 8.500l7 7M15.500 8.500l-7 7" stroke="#fff3d6" stroke-width="2.500"/></svg>',
