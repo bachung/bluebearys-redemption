@@ -174,3 +174,26 @@ export function through(P, e) {
   P.thru = { from, to, t: P.t, d: .21 };
 }
 export function pass(P) { const q = P.thru; if (!q) return false; const u = clamp((P.t - q.t) / q.d); const v = (smooth(-.25, 1, u) - .104) / .896; P.pos.x = lerp(q.from.x, q.to.x, v); P.pos.z = lerp(q.from.z, q.to.z, v); P.vel.set(0, 0, 0); if (u >= 1) P.thru = null; return true; }
+
+// ------------------------------------------------------------------ a blow lands when it gets there
+const q0 = V(), q1 = V(), o0 = V(), o1 = V();
+/** Distance from the stretch a-b to an upright body at p, from its ankles to its brow. */
+function reachOf(A, B, p, S) { let m = 1e9; const y0 = p.y + .16 * S, y1 = p.y + .92 * S; for (let i = 0; i <= 10; i++) { const u = i / 10, x = lerp(A.x, B.x, u) - p.x, y = lerp(A.y, B.y, u), z = lerp(A.z, B.z, u) - p.z, h = y < y0 ? y0 - y : y > y1 ? y - y1 : 0; m = Math.min(m, Math.hypot(x, h, z)); } return m; }
+/** Has it come within r of the body, now or on the way here from the frame before? */
+function swept_(K, i, p, S, r, t) { const k = K[i] ||= { t: -1, a: V(), b: V() }; let hit = false; const n = t - k.t < .05 && t > k.t ? 4 : 1; for (let j = 1; j <= n && !hit; j++) { const u = j / n; o0.copy(q0); o1.copy(q1); if (n > 1) { o0.lerpVectors(k.a, q0, u); o1.lerpVectors(k.b, q1, u); } hit = reachOf(o0, o1, p, S) < r; if (hit) K.back = 1 - (n > 1 ? u : 1); } return hit; }
+/** Shows the very instant of contact: the picture stands a frame or so behind the clock, once for each blow. */
+export const touchOf = (o, dt) => { const K = o.swK; if (!K || K.back === undefined || o.anim.t < .05) return; o.anim.t = Math.max(0, o.anim.t - (1 + K.back) * dt * (o.anim.speed || 1)); K.back = undefined; };
+const keep = (K, i, t) => { const k = K[i]; k.t = t; k.a.copy(q0); k.b.copy(q1); };
+const LONG = { twin: .66, snip: .85, pin: 1.28 };
+/** Bluebeary's weapon, against one bear. Call note() once a frame after asking about everybody. */
+export function arrived(P, e) { const K = P.swK ||= [], S = e.bear.scale; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, .06); P.bear[f](q1, LONG[P.arm] || .95); if (swept_(K, i, e.pos, S, .27 * S + .07, P.t)) return true; } return false; }
+export function note(P) { const K = P.swK ||= []; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, .06); P.bear[f](q1, LONG[P.arm] || .95); K[i] ||= { t: -1, a: V(), b: V() }; keep(K, i, P.t); } }
+/** What each blow is struck with: a paw, both, the far end, the near end. The rest are whole bodies, and land as they always did. */
+const WITH = { swipe: 'R', swipe2: 'L', lunge: 'R', nip: 'LR', slap: 'LR', twirl: 'LR', bash: 'lid', butt: 'end', ladle: 'far', swat: 'far', sweep: 'far', poke: 'far', cutA: 'far', cutB: 'far', dash: 'far', stab: 'far', flurry: 'far', drill: 'far' };
+/** A bear's weapon, against Bluebeary. */
+export function lands(e, P) {
+  let w = WITH[e.mvN]; if (!w) return true; const B = e.bear, S = B.scale, K = e.swK ||= [], ham = e.T.style === 'hammer', p = P.pos, t = e.t; if (w === 'far' && !e.mal) w = 'LR'; let hit = false; const test = (i, r) => { if (swept_(K, i, p, 1, .27 + r, t)) hit = true; keep(K, i, t); };
+  if (w === 'far') { const E = e.T.edge || (ham ? [.3, .74] : [.2, .84]); B.tip(q0, E[0]); B.tip(q1, E[1]); test(0, ham ? .20 * S : .07); } else if (w === 'end') { B.tip(q0, -.45); B.tip(q1, .3); test(0, .10); }
+  else if (w === 'lid') { B.bones.handL.getWorldPosition(q0); q1.copy(q0); test(0, .34 * S); } else { let i = 0; for (const h of w) { B.bones['hand' + h].getWorldPosition(q0); q1.copy(q0); test(i++, .13 * S); } }
+  return hit;
+}
