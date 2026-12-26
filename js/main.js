@@ -220,7 +220,7 @@ function tick(rdt, raw) {
   fade = Math.max(0, fade - rdt * 1.7); f.uFade.value = fade * fade; audio.update(); renderer.info.reset(); post.render(scene, camera, rdt, bears()); if (raw) gfx.frame(raw);
 } let now2 = 0;
 /** The workshop as solid shapes, with its double door in the south wall. */
-function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, 0, 1.2, 9, 0, 9); F.box(8.2, 0, 1.2, 9, 0, 9); F.box(0, -7.6, 9, 1.5, 0, 9); F.box(-4.68, 8, 3.32, 2, 0, 9); F.box(4.58, 8, 2.42, 2, 0, 9); for (const [x, z, r] of ROCKS) if (!(z > 5)) F.cyl(x, z, r, 0, 6); F.gate = F.box(.4, 7.9, 1.8, .25, 0, 6); return F; }
+function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, -4.325, 1.2, 4.675, 0, 9); F.box(-8.2, 5.475, 1.2, 3.525, 0, 9); F.box(-9.15, 1.15, .25, .8, 2.05, 9); F.hole = F.box(-8.2, 1.15, 1.2, .8, 0, 6); F.box(8.2, 0, 1.2, 9, 0, 9); F.box(0, -7.6, 9, 1.5, 0, 9); F.box(-4.68, 8, 3.32, 2, 0, 9); F.box(4.58, 8, 2.42, 2, 0, 9); for (const [x, z, r] of ROCKS) if (!(z > 5)) F.cyl(x, z, x < -7.3 && z > -1 && z < 3 ? r * .8 : r, 0, 6); F.gate = F.box(.4, 7.9, 1.8, .25, 0, 6); return F; }
 (async () => {
   let a; try { a = await load(); } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'A file did not load. Check your connection and reload the page.'; return; }
   $('load').querySelector('p').textContent = 'Fluffing the bears…'; await new Promise(r => setTimeout(r, 30));

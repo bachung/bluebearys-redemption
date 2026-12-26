@@ -8,16 +8,22 @@ import { Prize, goldButton } from './things.js';
 import { once } from './arms.js';
 import { STEP } from './field.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), y1 = V(), y2 = V(), y3 = V(), y4 = V(), UP = V(0, 1, 0), $ = i => document.getElementById(i), BLUE = '#5fa8e0';
-const REACH = 12, YANK = 9.5, HAND = 1.02, big = e => !!TYPES[e.type]?.big || e.type === 'hammer';
+const REACH = 12, YANK = 9.5, REEL = 7, HAND = 1.02, big = e => !!TYPES[e.type]?.big || e.type === 'hammer';
+/** True when a bear stands by an edge that drops away towards p. Hillsides and steps do not count: there is nothing there to be pulled off. */
+function brink(F, e, p) {
+  if (!F) return false; const y = Math.atan2(p.x - e.pos.x, p.z - e.pos.z);
+  for (const a of [0, .6, -.6]) { let h = e.gy; const s = Math.sin(y + a), c = Math.cos(y + a); for (let r = .3; r <= 2.4; r += .3) { const g = F.ground(e.pos.x + s * r, e.pos.z + c * r, e.gy + .5); if (h - g > 1.2) return true; if (g > h + .5) break; h = g; } } return false;
+}
 /** Embroidery hoops to swing from: [x, y, z, heading]. Indoors they hang from the ceiling, outdoors from a balloon. */
 export const HOOPS = [
   [-3, 7.0, 17.5, 0], [-3, 7.6, 32, 0], [-3, 7.8, 42.5, 0], [-3, 14.0, 28.5, 1.571, 4.3], [-3, 14.0, 40, 1.571, 4.3], [16, 7.4, 21, 0], [18.5, 7.8, 32, 0], [-21.5, 7.4, 21, 0], [-21.5, 9.6, 33.5, 0], [8.6, 13.2, 48.6, 1.2],
   [-41.5, 6.8, 25, -1.571], [-51.5, 6.8, 26, -1.571], [-62.5, 7.0, 31.5, -1.2], [-53, 7.4, 38.5, 0],
   [47.5, 7.2, 24.5, 1.571], [57.5, 7.2, 28, 1.2], [67.5, 7.2, 32.5, .9], [76, 7.0, 41, .8], [85.5, 7.8, 49, 1.0], [56, 7.6, 40.5, 0], [82.5, 7.4, 17, 1.571], [94, 8.6, 14, 1.571], [70, 7.2, 12, 0],
-  [72, 7.4, -18.5, 3.142], [72, 7.8, -29, 3.142]
+  [72, 7.4, -18.5, 3.142], [72, 7.8, -29, 3.142],
+  [-22, 9.0, -7.5, 3.142, 0, 13], [23, 5.4, -21.4, 1.571, 0, 15]
 ];
 /** Places worth standing on that nobody can walk to: [x0, x1, z0, z1, y]. */
-const SKY = [[-12.9, -7.1, 22.2, 46.2, 10.6], [1.1, 6.9, 22.2, 46.2, 10.6]];
+const SKY = [[-12.9, -7.1, 22.2, 46.2, 10.6], [1.1, 6.9, 22.2, 46.2, 10.6], [-26.2, -17.8, -17, -15, 7.6], [29.2, 31.95, -29.95, -26.8, 5]];
 const LEAN = { hp: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], sq: [0], rt: [0, 0, 0] };
 Object.assign(HERO, {
   // ---- an underarm throw that goes straight into holding on
@@ -131,7 +137,7 @@ export const Yarn = {
   /** Hoops, and one button each for whoever swings through. */
   stockY(n) {
     const O = this.open, S = this.scene, F = this.field, in_ = (x, z) => (O.where(x, z) || 'home') === n; this.hoops ??= [];
-    HOOPS.forEach((q, i) => { if (!in_(q[0], q[2])) return; if (!this.hoops.some(h => h.i === i)) { const out = n === 'garden' || n === 'fort', g = new THREE.Group(), o = hoop(), at = V(q[0], q[1], q[2]), top = out ? 2.4 : 15 - q[1]; o.position.y = -.12; g.position.set(q[0], q[1] + .5, q[2]); const c = cord(top - .4); c.position.y = .5; g.add(o, c); if (out) { const b = balloon(i); b.position.y = top + .82; b.rotation.y = i; g.add(b); } g.rotation.y = q[3]; S.add(g); this.hoops.push({ i, g, o, at, out, yaw: q[3], L: q[4], sway: 0, ph: i * 1.7 }); }
+    HOOPS.forEach((q, i) => { if (!in_(q[0], q[2])) return; if (!this.hoops.some(h => h.i === i)) { const out = n === 'garden' || n === 'fort', g = new THREE.Group(), o = hoop(), at = V(q[0], q[1], q[2]), top = out ? 2.4 : (q[5] || 15) - q[1]; o.position.y = -.12; g.position.set(q[0], q[1] + .5, q[2]); const c = cord(top - .4); c.position.y = .5; g.add(o, c); if (out) { const b = balloon(i); b.position.y = top + .82; b.rotation.y = i; g.add(b); } g.rotation.y = q[3]; S.add(g); this.hoops.push({ i, g, o, at, out, yaw: q[3], L: q[4], sway: 0, ph: i * 1.7 }); }
       const s = Math.sin(q[3]), c = Math.cos(q[3]); if (this.sv.got['h' + i]) return; let y = q[1] - 4.4; const x = q[0] + s * 4.3, z = q[2] + c * 4.3, g = F.ground(x, z, y); if (g > y - .8) y = g + .8; const b = goldButton(); b.scale.setScalar(.72); this.prizes.push(new Prize(S, b, { x, y: y - .55, z }, { tag: 'h' + i, r: 1.15, h: .8, get: z => { this.sv.got['h' + i] = 1; this.audio.play('button'); this.fx.star(z.o.position, .9, [2, 1.5, .6], .25); this.earn(1); this.save(); } })); });
     if (n === 'shop' && !this.sv.flags.yarn) this.prizes.push(new Prize(S, ballOfYarn(), { x: .4, y: 0, z: 13.2 }, { tag: 'yarn', r: 1.1, h: .5, glow: [.5, 1.1, 2], get: () => { this.sv.flags.yarn = this.sv.flags.yarnC = 1; this.audio.play('ready'); this.goal = null; this.save(); this.yarnCard(); } }));
   },
@@ -140,12 +146,13 @@ export const Yarn = {
   known(v) { for (const s of SKY) if (v.x > s[0] && v.x < s[1] && v.z > s[2] && v.z < s[3] && Math.abs(v.y - s[4]) < .8) return true; if (!this.nav) return false; const i = this.nav.near(v, 3), q = this.nav.p[i]; return !!q && Math.hypot(q[0] - v.x, q[2] - v.z) < 1.3 && Math.abs(q[1] - v.y) < .6; },
   /** The best thing to throw at from here. */
   yarnAim() {
-    const P = this.player, p = P.pos, F = this.field, st = P.st; if (!this.sv?.flags.yarn || !(st === 'free' || st === 'noto' || st === 'air') || this.sf || this.talk?.id === 'red' || this.state !== 'play' || P.dead) return null; const air = P.fell || P.y > .3, y = p.y, hd = this.cam.head, eye = y + 1.1; let b = null, bs = 1e9; if (F.roof(p.x, p.z, y + .9) < y + 1.7) return null;
+    if (!this.field) return null;
+    const P = this.player, p = P.pos, F = this.field, st = P.st; if (!this.sv?.flags.yarn || !(st === 'free' || st === 'noto' || st === 'air') || this.sf || this.talk?.id === 'red' || this.state !== 'play' || P.dead) return null; const air = P.fell || P.y > .3, y = p.y, hd = this.cam.head, eye = y + 1.1; let b = null, no = null, bs = 1e9; if (F.roof(p.x, p.z, y + .9) < y + 1.7) return null;
     const see = v => { y1.copy(v).project(this.lens); return y1.z < 1 && Math.abs(y1.x) < .96 && y1.y < 1.25 && y1.y > -.9 ? Math.abs(y1.x) : -1; }, clear = v => { y2.set(p.x, y, p.z); return F.sees(y2, eye, v, v.y); }, over = v => { y2.set(p.x, y, p.z); return F.roof(p.x, p.z, y + .9) > v.y + 1.6 && F.sees(y2, v.y + 1.5, v, v.y); }, hot = this.foes.some(e => !e.dead && !e.calm && dist(e.pos, p) < 11);
-    for (const e of this.foes) { if (e.dead || e.boss || e.ride || e.st === 'hugged' || e.st === 'box') continue; const h = e.gy - P.gy, d = dist(e.pos, p); if (h < 1.0 || h > 7.5 || d > YANK || air || (P.ykT || 0) < 0) continue; y3.copy(e.pos).lift(.8 * e.bear.scale); const s = d > 1 ? Math.abs(angDiff(hd, yawTo(p, e.pos))) : 0; if (s > .7 || (!clear(y3) && !(d < 7 && over(y3)))) continue; const k = s + d * .03 - .5; if (k < bs) { bs = k; b = big(e) && !this.has('strong') ? { t: 'no', e, label: 'Too heavy to pull', mute: true } : { t: 'yank', e, label: 'Yank down' }; } }
+    for (const e of this.foes) { if (e.dead || e.boss || e.ride || e.st === 'hugged' || e.st === 'box') continue; const h = e.gy - P.gy, d = dist(e.pos, p); if (h < 1.6 || h > 7.5 || d > YANK || air || !brink(F, e, p)) continue; y3.copy(e.pos).lift(.8 * e.bear.scale); const s = d > 1 ? Math.abs(angDiff(hd, yawTo(p, e.pos))) : 0; if (s > .7 || (!clear(y3) && !(d < 7 && over(y3)))) continue; const k = s + d * .03 - .5; const why = big(e) && !this.has('strong') ? 'Too heavy to pull' : (P.ykT || 0) < 0 ? 'Winding the yarn back in' : ''; if (why) no ??= { t: 'no', e, label: why, mute: true }; else if (k < bs) { bs = k; b = { t: 'yank', e, label: 'Yank down' }; } }
     for (const o of this.ties || []) { if (o.off?.()) continue; const d = Math.hypot(o.at.x - p.x, o.at.z - p.z, o.at.y - eye); if (d > (o.r || 10) || d < .8 || air) continue; const s = Math.abs(angDiff(hd, yawTo(p, o.at))); if (s > .8) continue; y3.set(p.x, eye, p.z).sub(o.at).setLength(.6).add(o.at); if (!clear(y3)) continue; const k = s + d * .03 - .5; if (k < bs) { bs = k; b = { t: 'pull', at: o.at, tie: o, label: o.label }; } }
     if (!this.bossId) for (const h of this.hoops || []) { const c = h.at, d = Math.hypot(c.x - p.x, c.y - eye, c.z - p.z); if (d > REACH || c.y < y + 1.9 || (h === P.hkL && this.time - P.hkT < .9)) continue; const l = Math.hypot(c.x - p.x, c.z - p.z), a = l > 2.4 ? Math.abs(angDiff(hd, yawTo(p, c))) : .3; if (a > (air ? 1.35 : .8) || !clear(c)) continue; const k = a * .8 + d * .03 - (air ? .8 : .10); if (k < bs) { bs = k; b = { t: 'swing', at: c, h, label: 'Swing' }; } }
-    if (!b || air) { const z = this.ledge(clear, air); if (z && z.s < bs) b = { t: 'zip', at: z.edge, z, label: 'Zip up' }; } if (b) b.hot = hot; return b;
+    if (!b || air) { const z = this.ledge(clear, air); if (z && z.s < bs) b = { t: 'zip', at: z.edge, z, label: 'Zip up' }; } b ??= no; if (b) b.hot = hot; return b;
   },
   /** The nearest edge up there with room behind it, along the way the camera looks. Looking up reaches for higher ones. */
   ledge(clear, air) {
@@ -159,7 +166,7 @@ export const Yarn = {
   /** Throws at whatever is being offered. */
   yarn_(k) {
     const P = this.player; if (P.st === 'swing') { if (P.t > .18) P.loose(); return true; } k ??= this.yt; if (!k || k.mute) return false; if (!(P.st === 'free' || P.st === 'noto' || P.st === 'air')) return false; this.ask = null; if (!this.sv.flags['y_' + k.t]) this.sv.flags['y_' + k.t] = 1;
-    if (k.t === 'swing') P.hook(k.h); else if (k.t === 'zip') P.zipTo(k.z); else if (k.t === 'yank') { P.yank_(k.e); P.ykT = k.e.calm ? 0 : -6; } else if (k.t === 'pull') P.yank_(null, k.tie); return true;
+    if (k.t === 'swing') P.hook(k.h); else if (k.t === 'zip') P.zipTo(k.z); else if (k.t === 'yank') { P.yank_(k.e); P.ykT = -REEL; } else if (k.t === 'pull') P.yank_(null, k.tie); return true;
   },
   /** After everyone has moved: the thread, the hoops, and what it could catch next. */
   yarnTick(dt) {

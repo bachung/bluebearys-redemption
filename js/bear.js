@@ -68,7 +68,7 @@ export class Bear {
     this.weapon = new THREE.Group(); this.inner.add(this.weapon); this.pose = poseCopy(REST); this.out = poseCopy(REST);
     this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9),
       ix: new Spring(150, 8), iy: new Spring(130, 8), iz: new Spring(150, 8), nx: new Spring(110, 7), nz: new Spring(110, 7), px: new Spring(95, 7), pz: new Spring(95, 7) };   // i: torso, n: neck, p: paws, all shoved by blows
-    this.look = [0, 0]; this.blinkT = rand(1, 4); this.lid = 1; this.squint = 0; this.winceT = 0; this.vib = 0; this.scK = 0; this.scS = .1; this.cutI = 0;
+    this.look = [0, 0]; this.blinkT = rand(1, 4); this.lid = 1; this.squint = 0; this.winceT = 0; this.vib = 0; this.cross = 0; this.brow = 0; this.scK = 0; this.scS = .1; this.cutI = 0;
     this.vel = V(); this.last = null; this.headScale = 1.12; this.tuck = 0; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
   }
   setFace(f) {
@@ -120,7 +120,7 @@ export class Bear {
     this.pivot.position.x = this.vib; this.pivot.position.z = this.vib * .6;
     B.hips.position.set(R.hips.x + p.hp[0], R.hips.y + p.hp[1], R.hips.z + p.hp[2]); E(B.hips, p.hr, ix * .22, iz * .22); E(B.spine, p.sp, ix * .40, iz * .40, iy * .3); E(B.chest, p.ch, ix * .45 - .02 * br, iz * .45, iy * .6 + L[0] * .25); E(B.head, p.hd, clamp(s.hx.x, -.35, .35) + .015 * br + clamp(s.nx.x, -.6, .6) + L[1] + (this.tilt || 0) * .6, clamp(s.hz.x, -.35, .35) + clamp(s.nz.x, -.6, .6), L[0] * .75);
     B.chest.scale.setScalar(1 + .012 * br); B.head.scale.setScalar(this.headScale / (1 + .012 * br));
-    B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7), 0, clamp(s.earLz.x, -.5, .5) - this.tuck)); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7), 0, clamp(s.earRz.x, -.5, .5) + this.tuck)); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
+    B.earL.quaternion.setFromEuler(e1.set(clamp(s.earLx.x, -.7, .7) - this.cross * .38, 0, clamp(s.earLz.x, -.5, .5) - this.tuck - this.cross * .24 * (this.tuck ? 0 : 1))); B.earR.quaternion.setFromEuler(e1.set(clamp(s.earRx.x, -.7, .7) - this.cross * .38, 0, clamp(s.earRz.x, -.5, .5) + this.tuck + this.cross * .24 * (this.tuck ? 0 : 1))); B.tail.rotation.y = clamp(s.tail.x, -.6, .6);
     // -- chest and hip frames in character space
     const cq = q3.copy(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion), hs = this._hs ??= V(), cp = this._cp ??= V(), HQ = this._hq ??= Q(), CQ = this._cq ??= Q(); CQ.copy(cq); HQ.copy(B.hips.quaternion);
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
@@ -145,7 +145,7 @@ export class Bear {
       if (k > .001) { S.position.lerp(t1.copy(this.handR).addScaledVector(d, this.scS), k); S.quaternion.slerp(this.wq, k); }
     }
     // -- face: blinks, a squint for effort, eyes screwed shut on a blow
-    if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w; }
+    if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w + (n === 'browAngry' ? this.brow : 0); } if (this.brow > 0) this.brow = Math.max(0, this.brow - dt * .55);
   }
   /** World position of a point on the weapon axis. */
   tipL(out, y) { return out.set(0, y, 0).applyMatrix4(this.off.matrixWorld); }

@@ -1,5 +1,5 @@
 """Mesh, light and pack the open world.
-usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort | kit"""
+usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls | kit"""
 import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -84,7 +84,7 @@ def light(ty,loc,**k):
     l=bpy.data.lights.new('l',ty);o=bpy.data.objects.new('l',l);o.location=loc;SC.collection.objects.link(o)
     for a,b in k.items():setattr(l,a,b)
     return o
-sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN in('shop','laundry') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
+sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN in('shop','laundry','walls') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
 OTH=[]
 for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN!='garden' else 30),shadow_soft_size=.25,color=tuple(c)))
 for a in r.areas:

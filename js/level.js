@@ -2,7 +2,7 @@
 // Pieces come from the same kit as the baked rooms and read the same baked light, so they can be moved without baking anything again.
 const TAU = Math.PI * 2;
 /** Solid shape of each piece at scale 1: [half x, half z, height] for boxes, [radius, height] for round ones. */
-const SOLID = { block: [.56, .56, 1.13], bigblock: [1.12, 1.12, 2.26], crate: [.68, .68, 1.33], book: [.97, 1.28, .42], thinbook: [.97, 1.28, .28], gift: [.62, .62, 1.18], giftflat: [1.22, .92, .62], drum: [.86, 1.09], spool: [.42, .92], bigspool: [1.02, 2.10], towels: [1.18, .88, 1.24], soap: [.92, .60, .62], basket: [1.35, 1.34], flowerpot: [1.36, 2.24], smallpot: [.78, 1.34], bucket: [1.0, 2.1], domino: [.40, .12, 1.62], bookup: [.22, 1.28, 1.92], chair: [.58, .58, 1.2], peg: [.2, 1.9] };
+const SOLID = { block: [.56, .56, 1.13], bigblock: [1.12, 1.12, 2.26], crate: [.68, .68, 1.33], book: [.97, 1.28, .42], thinbook: [.97, 1.28, .28], gift: [.62, .62, 1.18], giftflat: [1.22, .92, .62], drum: [.86, 1.09], spool: [.42, .92], bigspool: [1.02, 2.10], towels: [1.18, .88, 1.24], soap: [.92, .60, .62], basket: [1.35, 1.34], sockball: [.5, .95], flowerpot: [1.36, 2.24], smallpot: [.78, 1.34], bucket: [1.0, 2.1], domino: [.40, .12, 1.62], bookup: [.22, 1.28, 1.92], chair: [.58, .58, 1.2], peg: [.2, 1.9] };
 const WOOD = [.86, .80, .72], RED = [.95, .62, .58], BLUE = [.66, .80, .98], GOLD = [1, .86, .60];
 /** Every piece: kit name, x, y, z, turn, size, tint. */
 function pieces(P) {
@@ -16,13 +16,15 @@ function pieces(P) {
   // ---- the Soap Works
   P.at('laundry'); put('crate', -44.6, -.4, 45.2, .2); put('crate', -46.0, -.4, 45.6, -.1); put('crate', -45.4, .93, 45.4, .3); put('towels', -56.6, -.4, 41.2, .2); put('crate', -57.6, -.4, 43.4, .1); put('crate', -56.2, -.4, 43.6, 0); put('crate', -56.8, .93, 43.5, .2); plank(-56.0, 2.26, 43.5, -50.4, 2.12, 44.0); put('bigspool', -50.0, 0.02, 44.0, 0, 1, BLUE); plank(-49.6, 2.12, 44.2, -45.7, 2.26, 45.3); put('basket', -44.6, -.4, 37.4, 0); put('soap', -56.8, -.4, 37.0, .6, 1.2); put('towels', -52.4, -.4, 33.4, 1.3); put('crate', -46.4, .1, 34.0, .4); put('basket', -40.0, -.4, 33.4, 0); put('towels', -38.6, -.4, 26.0, .4);
   // ---- the Potting Bench
-  P.at('garden'); put('crate', 48.6, null, 54.4, .3); put('flowerpot', 50.4, null, 55.8, 0); put('bigspool', 55.4, null, 54.8, 0, 1, GOLD); plank(50.9, 2.24, 55.7, 55.0, 2.12, 54.9); plank(55.9, 2.12, 55.1, 58.4, 3.16, 57.6); put('crate', 60.4, null, 53.2, .4); put('crate', 61.6, null, 52.4, .1); put('crate', 61.0, 1.33, 52.8, .3); put('flowerpot', 47.6, null, 48.6, 0); put('smallpot', 46.0, null, 49.6, 0); put('smallpot', 55.4, null, 46.6, 0); put('crate', 53.0, null, 46.0, .2);
+  P.at('garden'); put('crate', 48.6, null, 54.4, .3); put('flowerpot', 50.4, null, 55.8, 0); put('bigspool', 55.4, null, 54.8, 0, 1, GOLD); plank(50.9, 2.24, 55.7, 55.0, 2.12, 54.9); plank(55.9, 2.12, 55.1, 58.4, 3.16, 57.6); put('crate', 60.4, null, 53.2, .4); put('crate', 61.6, null, 52.4, .1); put('crate', 61.0, 1.33, 52.8, .3); put('flowerpot', 47.6, null, 48.6, 0); put('smallpot', 46.0, null, 49.6, 0); put('crate', 53.0, null, 46.0, .2); put('smallpot', 54.4, null, 45.6, 0); put('flowerpot', 56.2, null, 46.0, 0); plank(55.6, 2.12, 54.2, 56.1, 'top', 46.8);
   // ---- Toadstool Ring
   put('flowerpot', 88.6, null, 12.4, 0); put('smallpot', 88.2, null, 14.6, 0); put('flowerpot', 94.6, null, 7.4, 0); plank(89.2, 'top', 12.0, 94.1, 'top', 7.7); put('crate', 99.6, null, 17.4, .3); put('bigspool', 98.6, null, 19.2, 0, 1, RED); put('crate', 96.2, null, 7.0, .4);
   // ---- the Courtyard
   P.at('fort'); for (const s of [-1, 1]) { const X = 72 + s * 12.2; put('crate', X + s * 1.8, 0, -17.6, .2 * s); put('bigblock', X, 0, -18.2, 0, 1, RED); put('bigblock', X, 0, -28.6, 0, 1, s > 0 ? GOLD : BLUE); plank(X, 2.26, -18.9, X, 2.26, -23.4); put('bigspool', X, 0, -23.4, 0, 1, GOLD); plank(X, 2.12, -23.6, X, 2.26, -28.0); plank(X - s * .4, 2.26, -28.4, X - s * 5.0, 2.12, -30.4); put('bigspool', X - s * 5.4, 0, -30.5, 0, 1, RED); put('drum', X - s * 5.6, 0, -20.6, 0); } put('crate', 69.2, 0, -27.8, .2); put('crate', 75.4, 0, -20.2, -.3); put('gift', 66.4, 0, -25.4, .5); put('gift', 78.4, 0, -26.4, .2);
+  // ---- the vent in the laundry, and what lies about inside the walls
+  P.at('walls'); put('crate', -39.4, 0, -2.6, .2); put('sockball', -42.0, 0, 1.4, .4, 1, [.5, .46, .42]); put('soap', -43.4, 0, 3.4, 1.2, .9, [.5, .44, .36]); put('crate', -35.0, 0, -3.6, -.2);
 }
-const YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
+const WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
 /** Hiding places. y is the floor they grow on; null asks the ground. */
 export const COVER = [
   // shop and Till
@@ -31,10 +33,12 @@ export const COVER = [
   // laundry
   [-42.4, null, 41.6, 1.7, LINT], [-42.2, null, 35.6, 1.7, LINT], [-48.4, null, 47.4, 1.7, LINT], [-53.8, null, 47.8, 1.6, LINT], [-58.6, null, 40.4, 1.8, LINT], [-54.6, null, 34.6, 1.6, LINT], [-48.2, null, 41.4, 1.5, LINT], [-52.4, null, 40.6, 1.5, LINT], [-40.4, null, 22.4, 1.7, LINT],
   // garden: the long grass is there already, these fill the bare paths
-  [51.6, null, 48.0, 1.8, MOSS], [57.2, null, 50.0, 1.7, MOSS], [50.0, null, 52.4, 1.6, MOSS], [58.8, null, 55.0, 1.6, MOSS], [48.6, null, 44.8, 1.9, MOSS], [62.6, null, 49.0, 1.9, MOSS], [55.0, null, 57.6, 1.6, MOSS],
+  [51.6, null, 48.0, 1.8, MOSS], [52.4, null, 50.8, 1.5, MOSS], [56.8, null, 47.8, 1.5, MOSS], [57.2, null, 50.0, 1.7, MOSS], [50.0, null, 52.4, 1.6, MOSS], [58.8, null, 55.0, 1.6, MOSS], [48.6, null, 44.8, 1.9, MOSS], [62.6, null, 49.0, 1.9, MOSS], [55.0, null, 57.6, 1.6, MOSS],
   [90.6, null, 9.6, 1.7, MOSS], [97.6, null, 9.2, 1.7, MOSS], [91.0, null, 17.6, 1.7, MOSS], [95.8, null, 16.6, 1.6, MOSS], [100.4, null, 13.2, 1.7, MOSS], [86.0, null, 9.8, 1.9, MOSS], [92.4, null, 23.2, 1.9, MOSS], [101.6, null, 20.0, 1.9, MOSS], [92.0, null, 14.2, 1.5, MOSS], [88.6, null, 13.6, 1.6, MOSS],
   // fort
-  [66.2, 0, -16.6, 1.7, SHAG], [77.8, 0, -16.6, 1.7, SHAG], [63.0, 0, -21.4, 1.6, SHAG], [81.0, 0, -21.4, 1.6, SHAG], [64.0, 0, -26.8, 1.6, SHAG], [80.0, 0, -26.8, 1.6, SHAG], [71.6, 0, -19.2, 1.6, SHAG], [68.4, 0, -31.0, 1.6, SHAG], [75.6, 0, -31.0, 1.6, SHAG], [72.2, 0, -26.8, 1.4, SHAG], [76.6, 0, -20.6, 1.4, SHAG], [68.0, 0, -24.4, 1.4, SHAG]
+  [66.2, 0, -16.6, 1.7, SHAG], [77.8, 0, -16.6, 1.7, SHAG], [63.0, 0, -21.4, 1.6, SHAG], [81.0, 0, -21.4, 1.6, SHAG], [64.0, 0, -26.8, 1.6, SHAG], [80.0, 0, -26.8, 1.6, SHAG], [71.6, 0, -19.2, 1.6, SHAG], [68.4, 0, -31.0, 1.6, SHAG], [75.6, 0, -31.0, 1.6, SHAG], [72.2, 0, -26.8, 1.4, SHAG], [76.6, 0, -20.6, 1.4, SHAG], [68.0, 0, -24.4, 1.4, SHAG], [65.6, 0, -33.2, 1.5, SHAG], [78.4, 0, -33.4, 1.5, SHAG], [73.4, 0, -29.6, 1.3, SHAG],
+  // inside the walls: lint and loose wool
+  [-40.4, 0, -1.4, 1.5, LINT], [-35.4, 0, -1.0, 1.4, LINT], [-29.6, 0, -.4, 1.6, WOOL], [-26.2, 0, 5.4, 1.6, WOOL], [-20.8, 0, 1.0, 1.5, WOOL], [-26.6, 0, -7.6, 1.5, LINT], [-19.4, 0, -10.6, 1.6, LINT], [-14.6, 0, -11.2, 1.5, WOOL], [-15.2, 0, 3.2, 1.5, LINT], [-6.0, 0, -12.6, 1.4, WOOL], [1.8, 0, -13.2, 1.3, LINT], [7.0, 0, -13.6, 1.3, WOOL], [16.0, 0, -13.4, 1.5, LINT], [16.0, 0, -24.0, 1.5, LINT], [22.0, -2.6, -24.8, 1.6, LINT], [25.6, -2.6, -18.2, 1.4, LINT], [30.0, 0, -18.6, 1.4, LINT], [38.6, 0, -23.4, 1.4, WOOL]
 ];
 /** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
 export function lay(region, floor, field) {

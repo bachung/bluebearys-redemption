@@ -41,12 +41,14 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
 - Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools and the searchlight.
-- **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places.
+- **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places. It only works on a bear standing on a real ledge, and the yarn takes a few seconds to wind back in.
+- Bluebeary is all smiles until a fight starts.
 - Out in the house: a toy train to ride or rob, wandering duelists, and presents that may not be presents.
 
 ## Finding your way
 
 - **Golden thread** drifts by to show the way when nothing is happening.
+- **Inside the walls** there is another way round. A grille in the laundry opens onto it. Two more ways out, to the workshop and the dollhouse, can only be opened from the far side first, and then they stay open.
 - **The map** marks camps, friends, sewing kits and how many golden buttons are left in each room.
 - **A ladybird** turns up now and then. Follow it to something hidden.
 - **Ribbon stands** are a quick test of timing. Cut the ribbons in order for buttons and extra slingshot shots.
@@ -101,6 +103,7 @@ Then open http://localhost:8000.
 - `assets/`: models, textures and baked light
 - `vendor/`: [three.js](https://threejs.org), MIT licensed
 - `tools/`: the Python and Blender scripts that made the assets (the source `.blend` is not included)
+- To add a part of the house: build it as a function in `tools/regions.py`, list it in `ROOMS` and `PLACE` in `js/region.js`, then give it props in `js/level.js` and bears in `js/camps.js`
 - `dev/view.html`: a pose viewer for the animations
 
 ## Credits

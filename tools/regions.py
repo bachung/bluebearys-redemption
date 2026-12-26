@@ -235,7 +235,7 @@ def laundry():
             if h and h[0][2]<=0:
                 for x in(a-.1,b+.1):T.of(WOOD).box((x,0,(h[0][3])/2),(.4,.5,h[0][3]),DARK,M,bev=.04)
                 T.box(((a+b)/2,0,h[0][3]+.2),(b-a+.8,.5,.4),DARK,M,bev=.04)
-    tw(-34,10,-78,10,[(14,28,5.6,12.6)]);tw(-78,10,-78,50);tw(-78,50,-34,50);tw(-34,50,-34,10,[(18,22,0,4.6)])
+    tw(-34,10,-78,10,[(5.8,8.2,F,2.3),(14,28,5.6,12.6)]);tw(-78,10,-78,50);tw(-78,50,-34,50);tw(-34,50,-34,10,[(18,22,0,4.6)])
     T.of(STONE).grid(lambda a,b:((-78+44*a,-10-40*b,H),(44*a,40*b)),12,10,srgb('#8b8f80'),us=.25)
     for x in range(-74,-34,8):r.box(x,30,.7,40,H-.8,H,DARK*.7,solid=False)
     # cold window
@@ -455,17 +455,28 @@ def fort():
     r=Region('fort',50,94,-62,-12);T=r.T;q=r.q;r.sun=dict(dir=(-.46,-.70,-.54),e=5.2,col=(.62,.78,1.));r.sky=(.085,.12,.23);r.cbox(72,-37,24,27,-2,0)
     tiles(r.G,50,94,-36,-12,2.,srgb('#8d8a80'),srgb('#77736c'),k=STONE);tiles(r.G,56,88,-62,-36,2.,srgb('#e6d3c4'),srgb('#8a2f34'))
     # block walls
-    def bw(x0,z0,x1,z1,n=5):
+    def bw(x0,z0,x1,z1,n=5,hole=None):
         L=math.hypot(x1-x0,z1-z0);m=round(L/1.9);yaw=math.atan2(z0-z1,x1-x0)
         for row in range(n):
             o=.95 if row%2 else 0
             for i in range(m+(1 if row%2 else 0)):
                 a=max(0,i*1.9-o);b=min(L,i*1.9-o+1.9)
                 if b-a<.2:continue
-                t=(a+b)/2/L;c=[CRIM*.62,CREAM*.7,CRIM*.5,PALE*.7][(i*3+row*5)%4]*q.uniform(.85,1.1);r.box(x0+(x1-x0)*t,z0+(z1-z0)*t,b-a-.02,1.1,row*.92,row*.92+.9,c,yaw,solid=False,bev=.05)
-        r.cbox((x0+x1)/2,(z0+z1)/2,L/2,.55,-1,n*.92,yaw)
+                t=(a+b)/2/L;c=[CRIM*.62,CREAM*.7,CRIM*.5,PALE*.7][(i*3+row*5)%4]*q.uniform(.85,1.1)
+                if hole and row<hole[2]:   # leave the way into the passage open, and end the row cleanly on either side
+                    lo,hi=hole[0]-z0,hole[1]-z0
+                    if a>=lo and b<=hi:continue
+                    if a<lo<b:b=lo
+                    elif a<hi<b:a=hi
+                    if b-a<.12:continue
+                    t=(a+b)/2/L
+                r.box(x0+(x1-x0)*t,z0+(z1-z0)*t,b-a-.02,1.1,row*.92,row*.92+.9,c,yaw,solid=False,bev=.05)
+        if not hole:r.cbox((x0+x1)/2,(z0+z1)/2,L/2,.55,-1,n*.92,yaw)
+        else:
+            for a,b,h in((z0,hole[0],-1),(hole[1],z1,-1),(hole[0],hole[1],hole[2]*.92)):r.cbox(x0,(a+b)/2,.55,(b-a)/2,h,n*.92)
+            r.box(x0,(hole[0]+hole[1])/2,1.2,hole[1]-hole[0],-.3,.02,PALE*.7,bev=.03)
         for i in range(int(L/2.6)):t=(i+.5)/int(L/2.6);r.box(x0+(x1-x0)*t,z0+(z1-z0)*t,1.3,1.1,n*.92,n*.92+1.0,CREAM*.7 if i%2 else CRIM*.6,yaw,solid=False,bev=.06)
-    bw(50.6,-12.6,68.6,-12.6);bw(75.4,-12.6,93.4,-12.6);bw(50.6,-35.4,50.6,-12.6);bw(93.4,-12.6,93.4,-35.4)
+    bw(50.6,-12.6,68.6,-12.6);bw(75.4,-12.6,93.4,-12.6);bw(50.6,-35.4,50.6,-12.6,hole=(-22.65,-20.35,3));bw(93.4,-12.6,93.4,-35.4)
     for x in(67.6,76.4):
         r.box(x,-12.6,2.4,2.4,0,7.2,CRIM*.6,bev=.08);r.box(x,-12.6,2.8,2.8,7.2,7.7,CREAM*.7,bev=.06);T.of(GLOSS).lathe([(1.75,7.7),(1.7,7.8),(.05,10.8),(0,10.8)],TEAL*.6,r.P(x,-12.6),24);r.put('banner',x,-11.2,6.6,0)
     r.box(72,-12.6,7,1.0,5.6,6.6,DARK,bev=.06);r.cbox(72,-12.6,3.5,.5,5.6,6.6)
@@ -513,7 +524,157 @@ def fort():
     for x in(57,87):r.put('banner',x,-14.4 if False else -13.3,4.4,pi)
     r.areas.append(dict(p=(72,-48,12.2),d=(0,-1,.01),size=(26,18),e=420,col=(1,.45,.34)))
     r.mark('camp',72,-24,0,id='yard',name='The Courtyard',r=11);r.mark('boss',72,-47,0,id='red',name='Big Red',r=10.5);r.mark('gate',72,-12.6,0,id='gate')
-for f in(shop,laundry,garden,fort):f()
+# =========================================================================================== inside the walls
+def walls():
+    """Between the rooms: laundry vent, the hollow beside the workshop, the run behind its window, the old flue, the courtyard wall."""
+    r=Region('walls',-46,50,-31,10);T=r.T;q=np.random.default_rng(41);r.sun=dict(dir=(.30,-.86,.41),e=16.,col=(1.,.74,.44));r.sky=(.05,.055,.07)
+    LATH=srgb('#a8855c');PLA=srgb('#6e5a48');STUD=srgb('#8a6238');DUST=srgb('#8f8378');BRICK=srgb('#7a4436');BATT=srgb('#d8848c');F1=-.40;PIT=-2.6
+    def boards(x0,x1,z0,z1,h,col=srgb('#8d6a48'),w=.92,al='x',g=None,h2=None):
+        """floorboards. h2: height at the far end, for a slope along z"""
+        g=(g or r.G).of(WOOD);A,B,C_,D=(x0,x1,z0,z1) if al=='x' else (z0,z1,x0,x1);n=max(1,round((D-C_)/w));w=(D-C_)/n
+        for i in range(n):
+            a=A;o=q.uniform(0,3)
+            while a<B-.01:
+                b=min(B,a+q.uniform(2.4,4.4));b=B if B-b<.8 else b;c0,c1=C_+i*w+.012,C_+(i+1)*w-.012;c=col*q.uniform(.72,1.12);Z=lambda z:h if h2 is None else h+(h2-h)*(z-z0)/(z1-z0)
+                P=[(a+.01,-c1,Z(c1)),(b-.01,-c1,Z(c1)),(b-.01,-c0,Z(c0)),(a+.01,-c0,Z(c0))] if al=='x' else [(c0,-(b-.01),h),(c1,-(b-.01),h),(c1,-(a+.01),h),(c0,-(a+.01),h)]
+                uv=[(a*.35+o,c1*.35),(b*.35+o,c1*.35),(b*.35+o,c0*.35),(a*.35+o,c0*.35)] if al=='x' else [(-b*.35+o,c0*.35),(-b*.35+o,c1*.35),(-a*.35+o,c1*.35),(-a*.35+o,c0*.35)]
+                g.add(P,[[0,1,2,3]],[uv],c);a=b
+    def side(x0,z0,x1,z1,h0,h1,holes=(),mat='lath',st=3.1,batt=.22):
+        """bare inside of a wall; the way is on the left walking from 0 to 1. holes: (from,to,bottom,top)"""
+        L=math.hypot(x1-x0,z1-z0);yaw=math.atan2(z0-z1,x1-x0);M=mv(x0,-z0,0)@rot('z',yaw);cuts=sorted({0,L,*[v for h in holes for v in h[:2]]});ix,iz=(z1-z0)/L,-(x1-x0)/L
+        def quad(a,b,c,d,y,col,k,us=.3):T.of(k).grid(lambda s,t:((b+(a-b)*s,y,c+(d-c)*t),(b+(a-b)*s+x0,c+(d-c)*t)),max(1,round((b-a)/3)),max(1,round((d-c)/3)),col,M,us=us)
+        for a,b in zip(cuts,cuts[1:]):
+            H=[h for h in holes if h[0]<(a+b)/2<h[1]];sp=[(h0,h1)] if not H else [(h0,H[0][2]),(H[0][3],h1)]
+            for c,d in sp:
+                if d<=c+.02:continue
+                m=(a+b)/2;r.cbox(x0+(x1-x0)*m/L-ix*.4,z0+(z1-z0)*m/L-iz*.4,(b-a)/2,.4,c-(1 if c<=h0 else 0),d,yaw)
+                quad(a,b,c,d,0,(BRICK if mat=='brick' else PLA)*.8,STONE,.3)
+                if mat=='brick':
+                    y=c+.05;row=0
+                    while y<min(d,c+9)-.3:
+                        x=a-(.6 if row%2 else 0)
+                        while x<b-.05:
+                            u,v=max(a,x),min(b,x+1.14)
+                            if v-u>.15 and q.random()<.9:quad(u,v,y,y+.44,.05+.03*q.random(),BRICK*q.uniform(.6,1.25),STONE,.5)
+                            x+=1.2
+                        y+=.5;row+=1
+                else:
+                    y=c+.12
+                    while y<d-.2:
+                        x=a
+                        while x<b-.05:
+                            e=min(b,x+q.uniform(2.2,4.2));e=b if b-e<.6 else e
+                            if q.random()<.86:quad(x,e,y,min(y+.30,d),.05,LATH*q.uniform(.55,1.05),WOOD,.35)
+                            x=e+.03
+                        y+=.42
+        n=max(1,round(L/st))
+        for i in range(n+1):
+            a=i*L/n
+            if any(h[0]-.3<a<h[1]+.3 for h in holes):continue
+            T.of(WOOD).box((a,.14,(h0+h1)/2),(.34,.40,h1-h0),STUD*q.uniform(.7,1.),M,bev=.04,us=.35)
+            if mat=='lath' and i<n and q.random()<batt and not any(h[0]<a+st and h[1]>a for h in holes):   # wool stuffed between two studs
+                hh=q.uniform(1.6,min(4.5,h1-h0-.5));T.of(CLOTH).box((a+L/n/2,.14,h0+hh/2),(L/n-.4,.44,hh),BATT*q.uniform(.5,.75),M,bev=.16)
+        T.of(WOOD).box((L/2,.13,h1-.16),(L,.34,.32),STUD*.7,M,bev=.03)
+        for a,b in zip([0,*[h[1] for h in holes if h[2]<=h0]],[*[h[0] for h in holes if h[2]<=h0],L]):
+            if b>a:T.box(((a+b)/2,.12,h0+.13),(b-a,.30,.26),STUD*.75,M,bev=.03)
+    def lid(x0,x1,z0,z1,h,gaps=()):
+        """boards overhead. gaps: places where a board has slipped and light falls in"""
+        w=.98;n=round((z1-z0)/w);w=(z1-z0)/n
+        for i in range(n):
+            z=z0+i*w;cut=[g for g in gaps if g[2]<z+w/2<g[3]];a=x0
+            for g in sorted(cut):
+                if g[0]>a:T.of(WOOD).add([(a,-z,h),(g[0],-z,h),(g[0],-(z+w),h),(a,-(z+w),h)],[[0,1,2,3]],[[(a*.3,z*.3),(g[0]*.3,z*.3),(g[0]*.3,(z+w)*.3),(a*.3,(z+w)*.3)]],DARK*q.uniform(.6,.9))
+                a=g[1]
+            if a<x1:T.of(WOOD).add([(a,-z,h),(x1,-z,h),(x1,-(z+w),h),(a,-(z+w),h)],[[0,1,2,3]],[[(a*.3,z*.3),(x1*.3,z*.3),(x1*.3,(z+w)*.3),(a*.3,(z+w)*.3)]],DARK*q.uniform(.6,.9))
+        r.cbox((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2,h,h+.6)
+        for x in np.arange(x0+1.6,x1,3.2):r.box(x,(z0+z1)/2,.42,z1-z0,h-.7,h,STUD*.6,solid=False,bev=.04)
+    def bulbs(P,p=3.2,every=4.6,sag=.5):
+        """a string of fairy lights along a line of points: somebody has been this way before"""
+        cs=[(1.,.62,.26),(1.,.42,.30),(.55,.80,1.),(1.,.80,.42),(.62,1.,.60)];L=[];k=0
+        for (a,b) in zip(P,P[1:]):
+            A,B=A2(a),A2(b);d=math.dist(a,b);m=max(2,int(d/.8))
+            for i in range(m):t=i/m;c=A*(1-t)+B*t;L.append((c[0],-c[1],c[2]-sag*4*t*(1-t)))
+        L.append((P[-1][0],-P[-1][1],P[-1][2]));T.of(GLOSS).tube(L,.022,GREEN*.25,4)
+        acc=99
+        for i,v in enumerate(L[:-1]):
+            acc+=math.dist(v,L[i+1])
+            if i%2==0:c=cs[k%5];k+=1;r.E.lathe([(0,-.30),(.07,-.24),(.09,-.14),(.05,-.03),(0,-.03)],A2(c)*2.6,mv(*v),8);T.of(GLOSS).lathe([(.05,-.05),(.055,.02),(0,.03)],GREEN*.3,mv(*v),8)
+            if acc>=every:acc=0;r.light(v[0],-v[1],v[2]-.45,cs[(k-1)%5],p)
+    def pipe(P,rad,col,k=METAL,solid=False,flange=0):
+        T.of(k).tube(curve([(x,-z,h) for x,z,h in P],len(P)*7),rad,col,12)
+        if flange:
+            for (a,b) in zip(P,P[1:]):
+                m=[(a[i]+b[i])/2 for i in range(3)];d=A2(b)-A2(a);yaw=math.atan2(d[0],d[1]);T.of(METAL).lathe([(rad,-.13),(rad+.11,-.13),(rad+.11,.13),(rad,.13)],col*.8,r.P(m[0],m[1],m[2],yaw)@rot('x',pi/2),14)
+    def tunnel(x0,x1,z0,z1,h0,h1,al='x',col=STUD*.8):
+        if al=='x':
+            for z in(z0-.14,z1+.14):r.box((x0+x1)/2,z,x1-x0,.28,h0,h1,col,bev=.03)
+            r.box((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0+.56,h1,h1+.24,col*.8,bev=.03)
+        else:
+            for x in(x0-.14,x1+.14):r.box(x,(z0+z1)/2,.28,z1-z0,h0,h1,col,bev=.03)
+            r.box((x0+x1)/2,(z0+z1)/2,x1-x0+.56,z1-z0,h1,h1+.24,col*.8,bev=.03)
+    fl=lambda x0,x1,z0,z1,h:r.cbox((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2,h-1,h)
+    # ---------------- the pipe run, behind the laundry
+    boards(-44.5,-38,5.2,9.3,F1,al='z');fl(-44.5,-38,5.2,9.3,F1);boards(-44.5,-38,2.4,5.2,0,h2=F1);r.col.append([1,-41.25,3.8,3.25,1.4,0,-1.4,0,F1]);boards(-44.5,-38,-5,2.4,0);fl(-44.5,-38,-5,2.4,0)
+    side(-44.5,-5,-44.5,9.3,0-.4,7);side(-44.5,9.3,-38,9.3,F1,7,[(2.2,4.6,F1,2.3)]);side(-38,9.3,-38,2,F1,7);side(-38,2,-32,2,0,7,batt=.8);side(-32,-5,-44.5,-5,0,7)
+    boards(-42.3,-39.9,9.3,10.02,F1,al='z');r.cbox(-41.1,9.8,1.2,.6,F1-1,F1);tunnel(-42.3,-39.9,9.3,10.0,F1,2.3,'z');lid(-44.5,-38,-5,9.3,7);lid(-38,-32,-5,2,7)
+    boards(-38,-32,-5,2,0);fl(-38,-32,-5,2,0)
+    CU=srgb('#b5703f');LEAD=W(.42)
+    pipe([(-43.6,9.2,4.6),(-43.6,4,4.6),(-43.6,-2,4.6),(-43.2,-4.1,4.2),(-41,-4.35,3.9),(-36,-4.35,3.9),(-32.2,-4.35,3.9)],.42,CU*.8,flange=1);pipe([(-43.7,9.2,1.1),(-43.7,3,1.1),(-43.7,-3.6,1.1),(-43.7,-4.2,-.5)],.30,LEAD,flange=1);pipe([(-38.7,9.2,5.6),(-38.7,3,5.6),(-37.6,1.3,5.6),(-32.2,1.3,5.6)],.24,LEAD,flange=1)
+    T.of(METAL).lathe([(.62,-.06),(.74,0),(.62,.06),(.5,0),(.62,-.06)],CRIM*.8,r.P(-42.7,1.2,1.35)@rot('y',pi/2),22);[T.tube([(-42.7,-1.2,1.35),(-42.7,-1.2+.6*cos(a),1.35+.6*sin(a))],.05,CRIM*.7,6) for a in(0,2.09,4.19)];T.tube([(-43.6,-1.2,1.35),(-42.7,-1.2,1.35)],.07,W(.4),8);r.cbox(-43.5,2.3,.75,7,F1-.5,1.5)
+    # ---------------- the hollow: everything that ever rolled under a skirting board ended up here
+    X0,X1,Z0,Z1,HH=-32,-12,-17,9,13
+    boards(X0,X1,Z0,Z1,0);fl(X0,X1,Z0,Z1,0)
+    side(X0,Z0,X0,Z1,0,HH,[(12,19,0,7)]);side(X0,Z1,X1,Z1,0,HH);side(X1,Z1,X1,Z0,0,HH,[(7.05,8.65,0,2.15),(19.6,26-.01,0,8)]);side(X1,Z0,X0,Z0,0,HH)
+    lid(X0,X1,Z0,Z1,HH,[(-28,-23,-9.4,-7.4),(-21,-17,-4.4,-2.4),(-25,-20,1.2,3.2)])
+    tunnel(-12,-9.6,.35,1.95,0,2.1);boards(-12,-9.3,.35,1.95,.0);fl(-12,-9.3,.35,1.95,0)
+    # timbers to walk on
+    for x,z0,z1 in((-26.6,-17,9),(-17.6,-17,9)):r.box(x,(z0+z1)/2,.95,z1-z0,4.1,4.75,STUD*.95,bev=.06)
+    r.box(-22.1,-11.2,8.1,.95,4.12,4.73,STUD*.85,bev=.06)
+    for x,z in((-26.6,-3.2),(-17.6,5.6),(-17.6,-13.6)):r.box(x,z,.9,.9,0,4.1,STUD*.8,bev=.06)
+    r.box(-22,-16.0,8.4,2.0,7.2,7.6,OAK*.7,bev=.06);[r.box(x,-16.4,.5,1.2,6.2,7.2,DARK,solid=False,bev=.04) for x in(-25.4,-18.6)]   # a shelf nobody can see from anywhere
+    # the way up: books, blocks, a ruler
+    r.put('crate',-30.2,-8.6,0,.2,1.05);r.put('bigblock',-29.6,-11.0,0,.1);r.put('crate',-29.7,-11.2,2.26,.35,.95);r.ramp(-29.2,-11.4,3.5,-26.9,-12.6,4.72,1.1,OAK)
+    r.put('bigspool',-14.4,7.2,0,0,1,BLUE);r.put('crate',-13.2,5.0,0,.3,1.1);r.ramp(-14.6,6.8,2.12,-17.3,3.6,4.72,1.1,OAK)
+    # the parlour
+    r.put('roundtable',-22.2,-2.6,0,.4,1);r.put('chair',-24.0,-1.6,0,2.2,1);r.put('chair',-20.6,-1.4,0,-2.4,1);r.put('sofa',-22.4,-6.6,0,0,.9)
+    r.put('brazier',-24.8,1.6,0);r.put('brazier',-15.2,-8.2,0);r.put('lantern',-22,-2.6,7.6);r.put('lantern',-15,-14.2,5.6,sc_=.8)
+    for n,x,z,a,s,c in(('drum',-28.6,6.6,.3,1.1,CRIM),('book',-30.2,4.2,.3,1,NAVY*1.6),('book',-30.1,4.3,.5,.9,TEAL),('block',-26.6,7.4,.4,1,None),('block2',-25.2,7.9,-.2,1,None),('ball',-20.4,7.2,0,1.1,ORNG),('car',-18.6,3.4,2.3,1.1,RED),('top',-29.8,-3.9,0,1.2,PURP),('gift',-13.6,-3.6,.3,1,GREEN),('crate',-13.4,-6.0,.1,1,None),('spool',-24.6,-13.8,0,1.2,GOLD),('spool',-23.6,-14.6,0,1.,CRIM),('towels',-20.0,-14.4,.2,1,SKY),('basket',-28.4,-15.2,0,1,None),('rings',-19.6,-8.8,0,1.1,None),('acorn',-14.0,-15.6,0,1.3,None),('acorn',-13.2,-14.9,1,1.1,None),('domino',-20.9,3.2,.5,1,None),('domino',-21.5,4.0,.9,1,None),('domino',-22.2,4.6,1.2,1,None)):r.put(n,x,z,.42 if (x,z)==(-30.1,4.3) else 0,a,s,c)
+    for x,z,rr,c in((-16.2,-1.4,.55,CRIM),(-27.8,-6.6,.7,GOLD),(-24.6,4.8,.5,BLUE),(-19.2,-12.0,.6,TEAL),(-30.4,1.4,.45,CREAM)):   # buttons the size of plates
+        T.of(GLOSS).lathe([(0,.05),(rr*.72,.05),(rr*.8,.10),(rr*.96,.10),(rr,.05),(rr*.95,0)],c*.8,r.P(x,z,0),26);[T.cyl(rr*.10,.012,INK,r.P(x,z,.05)@rot('z',k*pi/2+.78)@mv(rr*.26,0,0),8,bev=.001) for k in range(4)]
+    for x,z,a in((-28.0,2.6,.5),(-18.6,-5.4,1.9),(-15.4,1.0,-.4)):T.of(METAL).lathe([(0,.0),(.58,.0),(.62,.03),(.62,.09),(.58,.12),(0,.12)],GOLD*.55,r.P(x,z,.0,a),30)   # lost pennies
+    # ---------------- behind the window
+    boards(-12,14,-17,-10.6,0);fl(-12,14,-17,-10.6,0)
+    side(-12,-10.6,14,-10.6,0,8,batt=.45);side(14,-17,-12,-17,0,8,batt=.35)
+    lid(-12,14,-17,-10.6,8,[(-9.6,-5.5,-15.4,-13.4),(-2.8,1.8,-13.6,-11.6),(4.5,9,-15.6,-13.6),(9.5,13,-13.2,-11.2)])
+    pipe([(-12,-16.3,5.9),(-6,-16.3,5.9),(0,-16.3,5.9),(6,-16.3,5.9),(14,-16.3,5.9)],.34,CU*.75,flange=1);pipe([(-12,-16.45,5.2),(0,-16.45,5.2),(14,-16.45,5.2)],.16,LEAD)
+    for x,z,d in((-7.2,-15.6,2.8),(-1.6,-11.9,2.6),(4.0,-15.7,2.6),(9.6,-11.9,2.6)):r.box(x,z,.62,d,0,8,STUD*.8,bev=.05)   # studs that stand in the way
+    for n,x,z,a,s,c in(('crate',-9.4,-15.8,.2,1.1,None),('book',-3.6,-16.0,.2,1,CRIM),('book',-3.5,-16.0,.5,.92,GREEN*.8),('bigspool',1.2,-15.8,0,1,RED),('crate',7.4,-15.6,-.2,1.2,None),('drum',6.4,-11.8,0,.9,TEAL),('ball',12.4,-15.8,0,1,BLUE),('gift',-.2,-11.6,.2,.9,GOLD),('car',11.8,-11.8,2.8,1,GREEN)):r.put(n,x,z,.42 if x==-3.5 else 0,a,s,c)
+    # ---------------- the flue: cold on top, embers at the bottom
+    FX0,FX1,FZ0,FZ1,FH=14,32,-30,-10.6,15
+    boards(14,18,FZ0,FZ1,0,al='z');fl(14,18,FZ0,FZ1,0);boards(28,32,FZ0,FZ1,0,al='z');fl(28,32,FZ0,FZ1,0)
+    tiles(r.G,18,28,-30,-10,2.,BRICK*.9,BRICK*.7,h=PIT,k=STONE);r.cbox(23,-20.3,5,9.7,PIT-1,PIT)
+    side(FX0,FZ0,FX0,FZ1,0,FH,[(13,19.39,0,8)]);side(FX1,FZ1,FX1,FZ0,0,FH,[(7.7,14.1,0,4.4)],mat='brick',st=6)
+    side(FX0,FZ1,18,FZ1,0,FH,mat='brick',st=99);side(18,FZ1,28,FZ1,PIT,FH,mat='brick',st=5);side(28,FZ1,FX1,FZ1,0,FH,mat='brick',st=99);side(FX1,FZ0,28,FZ0,0,FH,mat='brick',st=99);side(28,FZ0,18,FZ0,PIT,FH,mat='brick',st=5);side(18,FZ0,FX0,FZ0,0,FH,mat='brick',st=99)
+    for x,s in((18,1),(28,-1)):   # the two brinks
+        T.of(STONE).grid(lambda a,b,x=x,s=s:((x,-(FZ1+(FZ0-FZ1)*(a if s>0 else 1-a)),PIT+(0-PIT)*b),(a*19,b*2.6)),8,1,BRICK*.6,us=.3);r.box(x-s*.12,(FZ0+FZ1)/2,.5,FZ1-FZ0,-.22,.05,STUD*.9,bev=.04)
+    lid(FX0,FX1,FZ0,FZ1,FH,[(19.6,26.4,-23,-19)])
+    r.ramp(18.2,-28.6,0,24.6,-28.6,PIT,1.7,OAK);r.ramp(27.8,-12.2,0,21.4,-12.2,PIT,1.7,OAK)
+    r.box(23,-16.2,10.6,.62,-.12,.12,PALE*.8,bev=.04)   # one way over: a ruler's width of board
+    r.box(30.6,-28.4,2.7,3.1,4.6,5.0,OAK*.75,bev=.06);r.box(30.6,-28.4,.5,.5,0,4.6,STUD*.8,bev=.05)   # a high corner, for those with yarn
+    for x,z in((23,-20.6),(19.4,-17.6),(26.4,-23.2)):r.put('brazier',x,z,PIT)
+    r.light(23,-20.6,PIT+.6,(1.,.36,.12),9)
+    for n,x,z,h,a,s,c in(('crate',26.8,-28.6,PIT,.2,1.1,None),('bigblock',19.4,-24.6,PIT,.2,1,None),('crate',19.4,-22.4,PIT,.1,1,None),('rock',25.8,-15.0,PIT,.5,1,None),('rock',20.4,-14.6,PIT,1.5,.8,None),('twig',22.2,-21.8,PIT,.5,1.3,None),('twig',24.0,-19.6,PIT,2.2,1.3,None),('bigspool',30.4,-12.4,0,0,1,GOLD),('crate',15.4,-28.6,0,.3,1.2,None),('towels',15.6,-19.4,0,1.5,1,CRIM),('drum',30.6,-25.4,0,0,1,CRIM)):r.put(n,x,z,h,a,s,c)
+    # ---------------- the last stretch, to the back of the courtyard wall
+    boards(32,50.0,-24.7,-18.3,0);fl(32,50.02,-24.7,-18.3,0);side(32,-18.3,49.2,-18.3,0,4.4,batt=.5);side(49.2,-24.7,32,-24.7,0,4.4,batt=.5);side(49.2,-18.3,49.2,-24.7,0,4.4,[(2.05,4.35,0,2.76)]);lid(32,49.2,-24.7,-18.3,4.4,[(37.6,41,-22.8,-20.8)])
+    tunnel(49.2,50.06,-22.65,-20.35,0,2.76)
+    for x,z,d in((36.6,-23.4,2.6),(41.6,-19.5,2.4),(46.0,-23.5,2.4)):r.box(x,z,.6,d,0,4.4,STUD*.8,bev=.05)
+    for n,x,z,a,s,c in(('bigblock',43.6,-23.4,.2,1,None),('block',38.4,-19.2,.4,1,None),('block2',39.4,-19.0,-.2,1,None),('block',38.9,-19.1,.1,1,None),('crate',47.6,-19.4,.2,1,None),('plane',34.6,-23.0,1.2,1,CRIM)):r.put(n,x,z,1.12 if x==38.9 else 0,a,s,c)
+    # ---------------- lights somebody hung to find the way back
+    bulbs([(-41.1,9.2,2.9),(-39.2,4.4,4.0),(-39.0,-1.2,3.9),(-35.2,1.5,3.8),(-32,-1.4,4.2),(-30.8,-3.8,5.2)],3.2);bulbs([(-30.8,-3.8,5.2),(-26.6,-3.0,5.4),(-22,-4.2,6.2),(-17.6,-1.0,5.4),(-12.3,1.15,2.9)],3.6);bulbs([(-17.6,-1.0,5.4),(-17.6,-9,5.3),(-12.2,-13.4,5.0),(-7.2,-14.1,4.3),(-1.6,-13.3,4.2),(4,-14.3,4.3),(9.6,-13.3,4.2),(14.1,-14,4.6)],3.2)
+    bulbs([(14.1,-14,4.6),(17.8,-19.6,4.2),(23,-20.6,4.8),(28.2,-21.4,4.2),(32.2,-21.5,3.6),(36.6,-22.0,3.6),(41.6,-20.8,3.6),(46,-22.2,3.6),(49.1,-21.5,3.2)],3.0,every=4.6)
+    r.light(-22,-2.6,7.2,(1.,.66,.34),26);r.light(-15,-14.2,5.2,(1.,.62,.30),11)
+    r.mark('gate',-41.1,9.9,F1,id='vent');r.mark('gate',-9.5,1.15,0,id='hole');r.mark('gate',50.6,-21.5,0,id='block')
+for f in(shop,laundry,garden,fort,walls):f()
 if __name__=='__main__':
     for n,r in RG.items():
         t=sum(len(f)-2 for g in(r.G,r.T,r.E) for f in g.f);it=sum(sum(len(f)-2 for f in PARTS[i[0]][0].f) for i in r.inst);print(n,'static tris',t,'inst',len(r.inst),'inst tris',it,'colliders',len(r.col),'lights',len(r.lights),'hide',len(r.hide))

@@ -36,12 +36,19 @@ export class Hero extends Player {
   setStance(s) { if (!this.g.story) return super.setStance(s); if (STANCE[s]?.arm) { this.wield(s); return; } if (this.arm !== 'katana') { if (this.g.knows(s || this.lastSt)) this.lastSt = s || this.lastSt; this.wield('katana'); return; } super.setStance(s); this.lastSt = this.stance; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const G = this.g; if (!G.story) { this.crK = 0; this.bear.tilt = 0; if (this.st === 'yank') OWN.yank.call(this, dt, G.input, G); return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
+    const G = this.g; if (!G.story) { this.crK = 0; this.bear.tilt = 0; if (this.st === 'yank') OWN.yank.call(this, dt, G.input, G); this.temper(dt); return super.update(dt); } const I = G.input, F = G.field, st = this.st; const own = OWN[st]; if (!own) this.ride = false;
     if (this.cr && (st === 'attack' || st === 'charge' || st === 'parry' || st === 'riposte' || st === 'duel' || st === 'knock' || st === 'rip')) this.cr = false; if (this.cr && st === 'free' && this.run > .3 && I.down.dodge && this.t > .6) this.cr = false;
     this.crK = damp(this.crK, this.cr && (st === 'free' || st === 'noto' || st === 'aim') ? 1 : 0, 12, dt); this.top = lerp(4.6, 2.5, this.crK); this.pace = lerp(1, this.soft ? .62 : .50, this.crK) * (this.wet > .05 ? .90 : 1) * (G.has('spring') ? 1.07 : 1) * (this.wait > 0 ? .4 : 1);
     const cv = G.inCover(this.pos), low = this.crK > .5 || st === 'sneak'; this.cover = cv && low && this.st !== 'attack' && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 2); if (this.cover !== this.wasCover) { this.wasCover = this.cover; G.audio.play('rustle', .8); G.hud.hide?.(this.cover); }
     this.bear.tilt = damp(this.bear.tilt || 0, st === 'aim' ? clamp(G.cam.pitch, -.35, .6) : 0, 14, dt); if (Math.abs(this.bear.tilt) < .002) this.bear.tilt = 0;
-    if (own) own.call(this, dt, I, G, F); super.update(dt); flourish(this, G, dt); if (st === this.st || !own) this.after(dt, I, G, F);
+    if (own) own.call(this, dt, I, G, F); this.temper(dt); super.update(dt); flourish(this, G, dt); if (st === this.st || !own) this.after(dt, I, G, F);
+  }
+  /** Happy while there is nobody to fight. The brows come down the moment there is. */
+  temper(dt) {
+    const G = this.g, B = this.bear, f = B.faceName, st = this.st, cross = !this.dead && st !== 'hug' && (st === 'duel' || G.foes.some(e => !e.dead && !e.calm && e.st !== 'leave' && (e.boss || !G.story || dist(e.pos, this.pos) < 18)));
+    this.mildT = cross ? 0 : (this.mildT ?? 9) + dt; const mad = cross || this.mildT < 1.6; B.cross = damp(B.cross, mad ? 1 : 0, mad ? 18 : 5, dt); this.glee = damp(this.glee || 0, mad || this.crK > .3 || this.hp < this.max * .3 ? 0 : 1, 4, dt);
+    if (mad === this.mad && f !== 'hero') return; if (!['hero', 'calm', 'angry'].includes(f)) return; const was = this.mad; this.mad = mad; B.setFace(mad ? 'angry' : 'calm'); if (was === undefined || was === mad) return;
+    if (mad) { B.brow = .05; B.blinkT = .1; B.kick(-1.6); for (const s of [-1, 1]) { c1.set(this.pos.x + Math.cos(this.yaw) * .2 * s, this.pos.y + this.y + 1.02, this.pos.z - Math.sin(this.yaw) * .2 * s); G.fx.fluff(c1, c2.set(Math.cos(this.yaw) * s, .9, -Math.sin(this.yaw) * s), 4, [.92, .92, .95], .055); } G.audio.play('chuff', .7); } else { B.blinkT = .13; B.kick(1.5); }
   }
   after(dt, I, G, F) {
     this.pipT += dt; if (this.pips < this.pipM && this.pipT > 2.4) { this.pipT = 0; this.pips++; }
