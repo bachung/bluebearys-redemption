@@ -39,7 +39,7 @@ export function sample(c, t0, pose, home) {
   return pose;
 }
 /** The same clip performed by the other paw. */
-function mirror(keys) {
+export function mirror(keys) {
   const nx = v => [-v[0], ...v.slice(1)], ry = v => [v[0], -v[1], -v[2]], ft = v => [-v[0], v[1], v[2], v[3] ?? 0, -(v[4] ?? 0)];
   return keys.map(k => { const o = { ...k }; for (const c of ['hr', 'sp', 'ch', 'hd', 'rt']) if (k[c]) o[c] = ry(k[c]); if (k.hp) o.hp = nx(k.hp); delete o.rh; delete o.lh; delete o.fl; delete o.fr; if (k.rh) o.lh = nx(k.rh); if (k.lh) o.rh = nx(k.lh); if (k.fl) o.fr = ft(k.fl); if (k.fr) o.fl = ft(k.fr); return o; });
 }
