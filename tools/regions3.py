@@ -56,11 +56,20 @@ def bath():
     for z in(cz-9,cz+9):
         for x in(cx-4,cx+4):T.of(METAL);blob(T,(x,-z,-2.5),.9,GOLD*.8,3,.05,14,8,(1,1.2,.8))
     for a,b,w,d in((cx-hx+.55,cz,.55,hz-.6),(cx+hx-.55,cz,.55,hz-.6),(cx,cz-hz+.55,hx-.6,.55),(cx,cz+hz-.55,hx-.6,.55)):r.cbox(a,b,w,d,F,RT+.02)
-    FM=3.72;r.cbox(cx,cz,hx-1.,hz-1.,1.5,FM);T.of(CLOTH)
-    T.grid(lambda a,b:((cx+(hx-1.1)-2*(hx-1.1)*a,-(cz-(hz-1.1)+2*(hz-1.1)*b),FM+.05+.07*sin(a*23+b*9)*sin(b*31)),(a*9,b*24)),14,30,W(.97)*A2((.95,.98,1.)))
-    foam=lambda x,z,h,rr,n:[blob(T,(x+rr*q.uniform(-.7,.7)*(1-k/n*.5),-(z+rr*q.uniform(-.7,.7)*(1-k/n*.5)),h+k/n*rr*.75),rr*q.uniform(.34,.60),W(.97)*A2((q.uniform(.94,.99),q.uniform(.97,1.),q.uniform(1.,1.03))),k,.06,10,7) for k in range(n)]
-    for x,z,rr in((-74.6,68.,1.5),(-69.4,72.4,1.5),(-73.8,77.,1.6),(-69.2,81.6,1.5),(-74.2,85.4,1.5)):foam(x,z,FM,rr,13);r.hide.append([x,z,rr*1.05,FM+1.05])
-    for k in range(26):x,z=q.uniform(cx-4.6,cx+4.6),q.uniform(cz-12,cz+12);foam(x,z,FM-.12,q.uniform(.4,.8),3)
+    FM=3.72;r.cbox(cx,cz,hx-1.,hz-1.,1.5,FM);T.of(SNOW)
+    foam=lambda x,z,h,rr,n:[blob(T,(x+rr*q.uniform(-.4,.4),-(z+rr*q.uniform(-.7,.7)),h+k/n*rr*.75),rr*q.uniform(.34,.60),W(.84)*A2((.96,.98,1.02)),k,.05,14,9) for k in range(n)]
+    MO=((-74.6,68.,1.5),(-69.4,72.4,1.5),(-73.8,77.,1.6),(-69.2,81.6,1.5),(-74.2,85.4,1.5));BL=[];SM=[]   # one skin of foam: every bubble is a dome, and they melt together
+    for x,z,rr in MO:
+        for k in range(15):t=q.uniform(0,6.28);d=rr*np.sqrt(q.uniform(0,1))*.86;s=rr*q.uniform(.30,.48);BL.append((x+d*cos(t),z+d*sin(t),s*1.05,s,(1-d/rr)*rr*.52))
+        BL.append((x,z,rr*.8,rr*.7,rr*.36));r.hide.append([x,z,rr*1.05,FM+1.05])
+    for k in range(46):x,z=q.uniform(cx-4.6,cx+4.6),q.uniform(cz-12,cz+12);s=q.uniform(.28,.75);BL.append((x,z,s,s*.5,0))
+    for x,z,rr in MO:
+        for k in range(70):t=q.uniform(0,6.28);d=rr*np.sqrt(q.uniform(0,1))*1.0;s=q.uniform(.16,.34)*rr*.72;b=max([0]+[p[4]+p[3]*np.sqrt(max(0,1-((x+d*cos(t)-p[0])**2+(z+d*sin(t)-p[1])**2)/p[2]**2)) for p in BL if p[2]>.4 and (x+d*cos(t)-p[0])**2+(z+d*sin(t)-p[1])**2<p[2]**2]);SM.append((x+d*cos(t),z+d*sin(t),s,s*.85,max(0,b-s*.35)))
+    BL=np.array(BL+SM)
+    def FH(x,z):
+        d2=((x-BL[:,0])**2+(z-BL[:,1])**2)/BL[:,2]**2;h=np.where(d2<1,BL[:,4]+BL[:,3]*np.sqrt(np.clip(1-d2,0,1)),0);m=h.max();return float(np.log(np.exp(np.clip(h,0,3)*24).sum()-len(h)+1)/24) if m>0 else 0.
+    NX,NZ=76,168;HM=np.array([[FH(cx+(hx-1.1)*(1-2*a/NX),cz-(hz-1.1)+2*(hz-1.1)*b/NZ) for b in range(NZ+1)] for a in range(NX+1)]);HM=(HM*8+np.roll(HM,1,0)+np.roll(HM,-1,0)+np.roll(HM,1,1)+np.roll(HM,-1,1))/12
+    T.grid(lambda a,b:((cx+(hx-1.1)*(1-2*a),-(cz-(hz-1.1)+2*(hz-1.1)*b),FM-.02+.05*sin(a*23+b*9)*sin(b*31)+HM[int(round(a*NX)),int(round(b*NZ))]),(a*9,b*24)),NX,NZ,W(.82)*A2((.96,.985,1.)))
     for x,z in((-65.0,70.),(-65.1,71.4),(-65.0,84.6)):foam(x,z,3.6,.7,6);foam(x+.12,z,2.4,.5,4)   # running over the side
     # taps
     T.of(METAL)
@@ -128,7 +137,7 @@ def bath():
     T.of(METAL)
     for k in range(5):T.lathe([(1.5-.25*k,F+.02),(1.42-.25*k,F+.05),(1.35-.25*k,F+.02)],W(.4),r.P(-52,67),28)
     for y,rr,c in((12.9,.30,GOLD*.7),(13.5,.2,W(.4))):T.tube([(-34.7,-51.8,y),(-34.7,-94.6,y)],rr,c,10);T.tube([(-77.2,-51.7,y),(-34.8,-51.7,y)],rr,c,10)
-    r.areas.append(dict(p=(-71.6,76,13.2),d=(0,-1,.01),size=(9,22),e=1150,col=(.78,.90,1.)));r.areas.append(dict(p=(-55,73,13.4),d=(0,-1,.01),size=(36,36),e=300,col=(.95,.66,.70)))
+    r.areas.append(dict(p=(-71.6,76,13.2),d=(0,-1,.01),size=(9,22),e=520,col=(.78,.90,1.)));r.areas.append(dict(p=(-55,73,13.4),d=(0,-1,.01),size=(36,36),e=300,col=(.95,.66,.70)))
 # =========================================================================================== the roofs, in the snow
 def roof():
     r=Region('roof',-8,48,-112,-63.4);T=r.T;q=np.random.default_rng(29);ST=-6.;r.base=0;r.top=19

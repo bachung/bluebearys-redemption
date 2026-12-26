@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clamp, lerp, smooth, Spring, damp, rand } from './util.js';
-import { furMaterial, shellGeometry, setShells } from './fur.js';
+import { furMaterial, shellGeometry, setShells, wind } from './fur.js';
 import { REST, poseCopy, poseLerp } from './anim.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
@@ -68,7 +68,7 @@ export class Bear {
     this.seg = {}; for (const s of ['L', 'R']) { this.seg['a' + s] = [dirOff('arm' + s, 'fore' + s), dirOff('fore' + s, 'hand' + s)]; this.seg['l' + s] = [dirOff('thigh' + s, 'shin' + s), dirOff('shin' + s, 'foot' + s)]; }
     this.weapon = new THREE.Group(); this.inner.add(this.weapon); this.pose = poseCopy(REST); this.out = poseCopy(REST);
     this.spr = { earLx: new Spring(210, 9), earRx: new Spring(190, 9), earLz: new Spring(230, 9), earRz: new Spring(210, 9), hx: new Spring(150, 13), hz: new Spring(150, 13), sq: new Spring(260, 13), tail: new Spring(150, 7), lx: new Spring(90, 9), lz: new Spring(90, 9), ly: new Spring(90, 9),
-      ix: new Spring(150, 8), iy: new Spring(130, 8), iz: new Spring(150, 8), nx: new Spring(110, 7), nz: new Spring(110, 7), px: new Spring(95, 7), pz: new Spring(95, 7) };   // i: torso, n: neck, p: paws, all shoved by blows
+      ix: new Spring(150, 8), iy: new Spring(130, 8), iz: new Spring(150, 8), nx: new Spring(110, 7), nz: new Spring(110, 7), px: new Spring(95, 7), pz: new Spring(95, 7), dt: new Spring(420, 13) };   // i: torso, n: neck, p: paws, all shoved by blows
     this.look = [0, 0]; this.blinkT = rand(1, 4); this.lid = 1; this.squint = 0; this.winceT = 0; this.vib = 0; this.cross = 0; this.brow = 0; this.scK = 0; this.scS = .1; this.cutI = 0;
     this.vel = V(); this.last = null; this.headScale = 1.12; this.tuck = 0; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
   }
@@ -88,6 +88,7 @@ export class Bear {
   impact(wx, wz, k, twist = 0) {
     const y = this.group.rotation.y, c = Math.cos(y), n = Math.sin(y), lx = wx * c - wz * n, lz = wx * n + wz * c, s = this.spr;
     s.ix.v += lz * 4.6 * k; s.iz.v -= lx * 4.6 * k; s.iy.v += twist * 4.2 * k; s.nx.v -= lz * 5.5 * k; s.nz.v += lx * 5.5 * k; s.px.v -= lx * 1.5 * k; s.pz.v -= lz * 1.5 * k; this.kick(-1.1 * k);
+    const h = this.u.uHit.value, l = Math.hypot(lx, lz) || 1; h.set(-lx / l * .13, .40 + Math.random() * .16, -lz / l * .12, 0); s.dt.v += Math.min(2.2, 1.35 * k);   // the stuffing gives where it landed
   }
   /** Opens a slit in the fabric. x, y: where on the resting bear. ang: slope. len: half length. front: which side of the body. */
   slash(x, y, ang, len, front = true) { const i = this.cutI++ % 3; this.u.uCut.value[i].set(x, y, ang, len * (front ? 1 : -1)); this.u.uCutT.value.setComponent(i, .001); this.u.uCutN.value = 1; }
@@ -111,7 +112,7 @@ export class Bear {
       s.earLx.v += az * 2.6 + ay * 2; s.earRx.v += az * 2.4 + ay * 2.2; s.earLz.v += -ax * 2 - ay * 1.6; s.earRz.v += -ax * 2 + ay * 1.6; s.hx.v += -az * .75; s.hz.v += ax * .75; s.tail.v += ax * 3; s.sq.v += -ay * .16;
       s.lx.t = clamp(lx * .13, -.8, .8); s.lz.t = clamp(lz * .13, -.8, .8); s.ly.t = clamp(v.y * .13, -.8, .8);
       for (const k in s) s[k].step(dt);
-      this.u.uLag.value.set(s.lx.x, s.ly.x, s.lz.x);
+      this.u.uLag.value.set(s.lx.x, s.ly.x, s.lz.x); this.u.uHit.value.w = clamp(s.dt.x, -.05, .075); this.u.uWind.value.set(wind.x * c + wind.z * n, wind.y, -wind.x * n + wind.z * c);
     }
     if (this.u.uCutN.value) { const c = this.u.uCutT.value; c.x += dt; c.y += dt; c.z += dt; }
     this.breath += dt; const br = Math.sin(this.breath * 2.3) * .5 + .5;

@@ -62,3 +62,17 @@ export function fromBase64(parts) {
   for (let i = 0, o = 0; i < n; i += 4) { const v = T[all[i]] << 18 | T[all[i + 1]] << 12 | T[all[i + 2]] << 6 | T[all[i + 3]]; out[o++] = v >> 16; out[o++] = v >> 8; out[o++] = v; }
   return out.buffer;
 }
+/** Undoes tools/squeeze.py: unzip, put the bytes back in order, then add the steps up again. Anything else passes straight through. */
+export async function unpack(buf) {
+  const h = new Uint8Array(buf, 0, 4); if (h[0] !== 66 || h[1] !== 66 || h[2] !== 90 || h[3] !== 49) return buf;
+  const raw = await new Response(new Blob([new Uint8Array(buf, 4)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))), base = 4 + n;
+  const W = { f32: 4, i8n: 1, u8: 1, u8n: 1, u16n: 2, u16: 2, u32: 4, q16: 2 };
+  for (const p of head.parts) for (const k in p.attrs) {
+    const [ty, size, off, count] = p.attrs[k], w = W[ty], s = k === 'index' ? 1 : Math.max(1, size | 0), m = Math.floor(count / s) * s, q = m / s, B = new Uint8Array(raw, base + off, w * count), A = w === 1 ? B.slice() : w === 2 ? new Uint16Array(count) : new Uint32Array(count);
+    if (w === 2) for (let i = 0; i < count; i++) A[i] = B[i] | B[count + i] << 8; else if (w === 4) for (let i = 0; i < count; i++) A[i] = B[i] | B[count + i] << 8 | B[2 * count + i] << 16 | B[3 * count + i] << 24;
+    const O = w === 1 ? B : w === 2 ? new Uint16Array(raw, base + off, count) : new Uint32Array(raw, base + off, count);
+    for (let c = 0; c < s; c++) { let v = 0; for (let i = 0, a = c * q, o = c; i < q; i++, a++, o += s) { const d = A[a]; v += (d >>> 1) ^ -(d & 1); O[o] = v; } }
+    for (let i = m; i < count; i++) { const d = A[i]; O[i] = (i >= s ? O[i - s] : 0) + ((d >>> 1) ^ -(d & 1)); }
+  }
+  return raw;
+}

@@ -46,7 +46,7 @@ export const COVER = [
   // attic: blankets of dust and old wool
   [5.4, 5, -43.8, 1.6, LINT], [6.4, 5, -56.4, 1.6, LINT], [16.0, 5, -49.0, 1.6, WOOL], [22.6, 5, -44.6, 1.6, LINT], [23.4, 5, -56.4, 1.6, WOOL], [29.4, 5, -43.4, 1.5, LINT], [33.6, 5, -45.0, 1.5, WOOL], [28.4, 5, -51.6, 1.5, LINT], [33.2, 5, -52.6, 1.4, WOOL], [39.6, 5, -47.4, 1.6, LINT], [40.4, 5, -54.8, 1.6, WOOL],
   // bathroom: foam in the tub, damp towels everywhere else
-  [-74.6, 3.72, 68.0, 1.6, FOAM], [-69.4, 3.72, 72.4, 1.6, FOAM], [-73.8, 3.72, 77.0, 1.7, FOAM], [-69.2, 3.72, 81.6, 1.6, FOAM], [-74.2, 3.72, 85.4, 1.6, FOAM], [-56.2, .12, 79.4, 1.3, TOWEL], [-48.4, .12, 76.4, 1.4, TOWEL], [-48.2, .12, 82.0, 1.3, TOWEL], [-64.4, 0, 57.4, 1.5, TOWEL], [-62.6, .3, 92.0, 1.3, TOWEL], [-52.6, .3, 92.4, 1.3, TOWEL]
+  [-74.6, 3.72, 68.0, 1.6, FOAM, .01], [-69.4, 3.72, 72.4, 1.6, FOAM, .01], [-73.8, 3.72, 77.0, 1.7, FOAM, .01], [-69.2, 3.72, 81.6, 1.6, FOAM, .01], [-74.2, 3.72, 85.4, 1.6, FOAM, .01], [-56.2, .12, 79.4, 1.3, TOWEL], [-48.4, .12, 76.4, 1.4, TOWEL], [-48.2, .12, 82.0, 1.3, TOWEL], [-64.4, 0, 57.4, 1.5, TOWEL], [-62.6, .3, 92.0, 1.3, TOWEL], [-52.6, .3, 92.4, 1.3, TOWEL]
 ];
 /** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
 export function lay(region, floor, field) {

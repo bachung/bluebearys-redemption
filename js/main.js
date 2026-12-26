@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { parseBin, fromBase64, strandNoise, clamp, damp, dampAng, angDiff, lerp, Spring, rand } from './util.js';
+import { parseBin, fromBase64, unpack, strandNoise, clamp, damp, dampAng, angDiff, lerp, Spring, rand } from './util.js';
 import { furShared } from './fur.js';
 import { Bear, setBearSource } from './bear.js';
 import { REST, poseCopy } from './anim.js';
@@ -21,6 +21,7 @@ import { sash } from './outfit.js';
 import { Gfx } from './gfx.js';
 import { Field } from './field.js';
 import { Open, shared } from './region.js';
+import { Trail } from './air.js';
 import { Photo } from './extras.js';
 import { HouseMap } from './map.js';
 const $ = i => document.getElementById(i), DBG = new URLSearchParams(location.search), body = document.body;
@@ -30,18 +31,18 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPrefer
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .08, 60), input = new Input(canvas), audio = new Audio(), hud = new Hud2(camera);
 // ---------------------------------------------------------------- load with real byte progress
-const FILES = { bear: ['bear.txt', 680540], far: ['bear_far.txt', 12000], room: ['room.txt', 12696608], env: ['env.txt', 786432], glass: ['glass.jpg', 28e4], cookie: ['cookie.jpg', 1e5], wood: ['wood.jpg', 16e4], wood_n: ['wood_n.jpg', 24e4], plaster: ['plaster.jpg', 1e5], plaster_n: ['plaster_n.jpg', 2e5], banner: ['banner.jpg', 7e4], lm_floor: ['lm_floor.webp', 6e5], lm_shell: ['lm_shell.webp', 6e5], lm_furn: ['lm_furn.webp', 4e5] };
+const FILES = { bear: ['bear.txt', 376336], far: ['bear_far.txt', 12000], room: ['room.txt', 3933868], env: ['env.txt', 786432], glass: ['glass.jpg', 28e4], cookie: ['cookie.jpg', 1e5], wood: ['wood.jpg', 16e4], wood_n: ['wood_n.jpg', 24e4], plaster: ['plaster.jpg', 1e5], plaster_n: ['plaster_n.jpg', 2e5], banner: ['banner.jpg', 7e4], lm_floor: ['lm_floor.webp', 6e5], lm_shell: ['lm_shell.webp', 6e5], lm_furn: ['lm_furn.webp', 4e5] };
 async function load() {
   const got = {}, out = {}, sum = Object.values(FILES).reduce((a, f) => a + f[1], 0), bar = $('load').querySelector('i');
   await Promise.all(Object.entries(FILES).map(async ([k, [f, size]]) => {
     const r = await fetch('assets/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const rd = r.body.getReader(), parts = []; let n = 0;
     for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[k] = Math.min(size, n); bar.style.width = Math.min(96, Object.values(got).reduce((a, b) => a + b, 0) / sum * 96) + '%'; }
-    got[k] = size; if (f.endsWith('.txt')) { out[k] = fromBase64(parts); return; }
+    got[k] = size; if (f.endsWith('.txt')) { out[k] = await unpack(fromBase64(parts)); return; }
     const im = new Image(), u = URL.createObjectURL(new Blob(parts, { type: f.endsWith('webp') ? 'image/webp' : 'image/jpeg' })); im.src = u; await im.decode(); const t = new THREE.Texture(im); t.needsUpdate = true; out[k] = t;
   })); return out;
 }
 // ---------------------------------------------------------------- quality
-const coarse = matchMedia('(pointer:coarse)').matches; let post, world, fx, game, cast = [], noise, open, field;
+const coarse = matchMedia('(pointer:coarse)').matches; let trail, post, world, fx, game, cast = [], noise, open, field;
 let V;   // graphics settings in force
 function resize() {
   V = gfx.v; const w = innerWidth, h = innerHeight, d = gfx.scale; renderer.setPixelRatio(d); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); furShared.uHard.value = V.aa ? 0 : 1;
@@ -222,7 +223,7 @@ function tick(rdt, raw) {
   input.poll(rdt); if (input.active) input.nav.length = 0; nav.tick(rdt); if (!input.active && !photo.on) input.lx = input.ly = 0; if (body.classList.contains('title')) input.take();
   if (input.hit.includes('pause')) { input.hit = input.hit.filter(x => x !== 'pause'); if (!paused) pause(); } { const m = input.hit.includes('map'), s = game?.story && input.hit.includes('swap') && !game.foes.some(e => !e.dead && !e.calm); if (m || s) { input.hit = input.hit.filter(x => x !== 'map' && x !== 'swap'); if (game?.story && !paused && game.state === 'play' && !game.duo) openMap(); } } if (paused) { input.take(); if (photo.on) { photo.update(rdt); if (game.story) open.update(.0001, camera, game.player.pos, near()); renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); return; } if (!$('gfx').hidden && !cast.length) { renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); gfx.frame(raw || .016); } return; }
   furShared.uTime.value += rdt; orbMat.uniforms.uT.value += rdt; const f = post.fin.uniforms;
-  if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); open.update(rdt, camera, game.player.pos, near()); } lods(rdt); hud.update(game, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut'; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = 1.0; }
+  if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); { const L = near(); open.update(rdt, camera, game.player.pos, L); trail.tick(rdt, open.zone, L, shared); } } lods(rdt); hud.update(game, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut'; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = 1.0; }
   fade = Math.max(0, fade - rdt * 1.7); f.uFade.value = fade * fade; if (!cast.length) { audio.ear = camera; audio.floor = FLOOR[game.open?.where(game.player.pos.x, game.player.pos.z)] || 'wood'; } audio.update(); renderer.info.reset(); post.render(scene, camera, rdt, bears()); if (raw) gfx.frame(raw);
 } let now2 = 0;
 /** The workshop as solid shapes, with its double door in the south wall. */
@@ -230,7 +231,7 @@ function home(F) { F.box(0, 2, 9.4, 10.3, -1, 0); F.box(-8.2, -4.325, 1.2, 4.675
 (async () => {
   let a; try { a = await load(); } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'A file did not load. Check your connection and reload the page.'; return; }
   $('load').querySelector('p').textContent = 'Fluffing the bears…'; await new Promise(r => setTimeout(r, 30));
-  noise = strandNoise(); furShared.uNoise.value = noise; setBearSource(parseBin(a.bear), a.far); const room = parseBin(a.room); world = new World(scene); world.build(room, a, a.env, renderer); field = home(new Field()); open = new Open(scene, world, field, a); open.room = world.room; fx = new Fx(scene); post = new Post(renderer, world, noise); resize();
+  noise = strandNoise(); furShared.uNoise.value = noise; setBearSource(parseBin(a.bear), a.far); const room = parseBin(a.room); world = new World(scene); world.build(room, a, a.env, renderer); field = home(new Field()); open = new Open(scene, world, field, a); open.room = world.room; fx = new Fx(scene); post = new Post(renderer, world, noise); post.air = open; trail = new Trail(renderer); resize();
   game = new Quest({ scene, world, fx, input, audio, hud, cam, tex: a }); game.diff = diff0; game.onEnd = ended; game.saveA = () => store.set({ wave: game.wave, run: game.run() }); game.onPick = openPick; game.store = q => store.set({ quest: q }); game.F = field; game.O = open; game.lens = camera; game.onSew = openSew; game.player.bear.group.visible = false; buildPoster();
   const sv = store.get(); if (sv.wave > 0 && sv.wave < WAVES.length) { $('cont').hidden = false; $('cont').textContent = `Arena, wave ${sv.wave + 1}`; } if (sv.quest?.flags?.door) { $('tale').textContent = 'Continue story'; $('anew').hidden = false; }
   window.claude?.hot?.snapshot?.(() => { if (game.story) { game.save(); return { wave: null, story: true }; } return { wave: game.state === 'play' ? game.wave : null, run: game.run() }; }); 

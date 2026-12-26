@@ -1,6 +1,8 @@
 // Shell fur for the plush bears. Everything (patches, seams, pile length, dye) is evaluated from the rest-pose position, so no UVs or textures are needed.
 import * as THREE from 'three';
 export const furShared = { uPropS: { value: 1 }, uHard: { value: 0 }, uKey: { value: new THREE.Color(1.05, .98, .92) }, uNoise: { value: null }, uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, .5, -1) } };
+/** Wind over everybody, in the world. The roof turns it up. */
+export const wind = new THREE.Vector3();
 const REST = /* glsl */`
 float ell(vec2 p, vec2 c, vec2 r){ return length((p-c)/r); }
 // x: patch (muzzle, belly, ears, pads)  y: nose  z: pile length  w: seam
@@ -26,7 +28,7 @@ vec4 regions(vec3 p, vec3 n){
 export function furMaterial(look, { shells = true, a2c = true, share = null } = {}) {
   const u = share || {
     ...furShared, uLen: { value: look.len ?? .015 }, uBody: { value: new THREE.Color(look.body) }, uPatch: { value: new THREE.Color(look.patch) }, uNose: { value: new THREE.Color(look.nose) },
-    uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() },
+    uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uHit: { value: new THREE.Vector4(0, 0, 0, 0) },
     uRim: { value: new THREE.Color(0, 0, 0) }, uAO: { value: 1 }, uEnvT: { value: new THREE.Color(1, 1, 1) }, uSunK: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) },
     uFade: { value: 1 }, uCut: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uCutT: { value: new THREE.Vector3() }, uCutN: { value: 0 }, uCutC: { value: new THREE.Color(.4, 1.6, 3) }
   };
@@ -35,11 +37,11 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float aShell; attribute vec4 ao; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo; uniform float uLen; uniform vec3 uLag; uniform float uTime;
+      attribute float aShell; attribute vec4 ao; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo; uniform float uLen; uniform vec3 uLag,uWind; uniform vec4 uHit; uniform float uTime;
       ${REST}`).replace('#include <skinning_vertex>', `#include <skinning_vertex>
       vRest = position; vRestN = normal; vShell = aShell; vAo = ao.x;
       { float L = uLen * regions(position, normal).z; vec3 N = normalize(objectNormal);
-        vec3 droop = vec3(0.,-.30,0.) - uLag; droop -= N*min(0.,dot(droop,N)+.0)*.9;
+        vec3 droop = vec3(0.,-.30,0.) - uLag + uWind*(.55+.45*sin(uTime*13.+position.y*19.+position.x*11.)); { float hd=distance(position,uHit.xyz); float hk=exp(-hd*hd*46.)*uHit.w; transformed -= N*hk; droop += normalize(position-uHit.xyz+vec3(1e-4))*clamp(hk*26.,-1.,1.)*exp(-hd*3.); } droop -= N*min(0.,dot(droop,N)+.0)*.9;
         transformed += (N*aShell + droop*aShell*aShell*.55) * L; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler3D; uniform sampler3D uNoise; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo;

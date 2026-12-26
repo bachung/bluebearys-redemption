@@ -60,13 +60,13 @@ export const BOSSES = {
 };
 /** Knots of red yarn: what they close, and what lets you undo them. */
 export const TANGLES = [
-  { id: 'west', x: -30.6, z: 30, w: 4.4, h: 4.2, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'east', x: 30.6, z: 24.5, w: 5.4, h: 5.6, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'kitchen', x: -64.6, z: 9.8, w: 4, h: 4.2, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'bath', x: -59.5, z: 49.6, w: 3.6, h: 3.6, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'roof', x: 30, z: -62.6, w: 2.8, h: 2.8, yaw: 0, need: ['field'], why: 'Ground the Paper Airfield first' },
+  { id: 'west', x: -30.6, z: 30, w: 4.4, h: 4.2, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'east', x: 30.6, z: 24.5, w: 5.4, h: 5.6, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'kitchen', x: -64.6, z: 9.8, w: 4, h: 4.2, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'bath', x: -59.5, z: 49.6, w: 3.6, h: 3.6, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'roof', x: 30, y: 5, z: -62.6, w: 2.8, h: 2.8, yaw: 0, need: ['field'], why: 'Ground the Paper Airfield first' },
   { id: 'gate', x: 72, z: -12.6, w: 5.2, h: 5.2, yaw: 0, need: ['wringer', 'snow'], knots: 2, why: 'Two knots. Each needs its own spool' }
 ];
 /** Golden buttons: [x, y, z]. */
 export const GOLD = [[13.6, 2.2, 34.2], [26, 3.7, 44.7], [6.5, 3, 53.5], [25.6, 5, 48.4], [-12.6, 7, 37.0], [-17, 8.6, 55], [-27.3, 8.4, 46.2], [-24.8, 0, 28.0], [-71.6, 2.8, 28.6], [-56.8, 2.3, 43.5], [-38.4, 1, 26.0], [-42.4, -.4, 47.0], [58.4, 3.3, 57.8], [66, -.26, 61], [103.0, 0, 27.0], [94.4, 2.8, 7.4], [106.3, 2.1, 60], [38.6, 0, 58.4], [84.2, 2.4, -28.6], [59.8, 2.4, -18.6], [90.4, 0, -29.4], [54.5, 0, -14.4], [72, 1, -56.4], [103, 0, -6], [-22, 7.6, -16.2], [-17.6, 4.8, 8.2], [26.8, -1.1, -28.6], [30.6, 5, -28.4],
   [-55.6, 10.2, -43.4], [-79.0, 6.0, -11.5], [-60.0, 5.3, -21.2], [-14.4, 0, -60.4], [-23.4, 7.1, -61.2], [-43.3, 1.3, -52.4], [4.5, 9.0, -60.0], [26, 11.5, -44], [43.6, 5.1, -57.6],
-  [-37.6, 6.4, 68.0], [-35.0, 9.1, 80.4], [-75.6, 3.8, 73.4], [-76.4, .4, 92.4],
+  [-37.6, 6.4, 68.0], [-35.0, 9.1, 78.0], [-75.6, 3.8, 73.4], [-76.4, .4, 92.4],
   [15.6, 6.1, -69.6], [41.8, 11.5, -81.4], [2, 10.2, -67.0], [10.2, 9.1, -111.2], [44.4, 5.1, -64.8]];
 /** Ribbon stands: [x, y, z, yaw]. */
 export const STANDS = [[18.5, 0, 22.5, .4], [-16, 0, 33.5, 1.2], [-64.5, -.4, 40.5, 1.9], [50, 0, 23, 1.0], [93.5, .2, 36, -.5], [54.5, 0, -20, 1.3]];
