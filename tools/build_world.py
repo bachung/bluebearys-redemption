@@ -1,5 +1,5 @@
 """Mesh, light and pack the open world.
-usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic bath roof | kit"""
+usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic bath roof lounge | kit"""
 import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -73,7 +73,7 @@ if RN=='kit':
         if nt>600:   # and a plainer one for far away
             o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(160/nt,.24);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
-import regions,regions2,regions3,dress;r=regions.RG[RN];dress.run(r)
+import regions,regions2,regions3,regions4,dress;r=regions.RG[RN];dress.run(r)
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
 G=obj(Gm);St=obj(Tm);Eo=obj(Em) if Em else None
 if Eo:
@@ -95,7 +95,7 @@ for a in r.areas:
 w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(*r.sky,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
 SC.render.engine='CYCLES';C=SC.cycles;C.use_denoising=False;C.max_bounces=6;C.diffuse_bounces=5;C.sample_clamp_indirect=6;SC.render.threads_mode='AUTO'
 if RN in('shop','laundry') or hasattr(r,'slabs'):   # closed boxes: keep the sun and sky out except through the windows
-    if RN=='shop':slabs=[((0,-34,16),(64,48,.4)),((0,-11.3,7.5),(64,.3,17)),((-31.2,-34,7.5),(.3,48,17)),((31.2,-34,7.5),(.3,48,17)),((-24.2,-56.9,7.5),(16,.3,17)),((24.2,-56.9,7.5),(16,.3,17)),((0,-56.9,14.4),(34,.3,3.9)),((0,-56.9,1.2),(34,.3,3.8))]
+    if RN=='shop':slabs=[((0,-34,16),(64,48,.4)),((0,-11.3,7.5),(64,.3,17)),((-31.2,-34,7.5),(.3,48,17)),((31.2,-34,7.5),(.3,48,17)),((-24.2,-56.9,7.5),(16,.3,17)),((20,-56.9,7.5),(7.8,.3,17)),((30.2,-56.9,7.5),(4,.3,17)),((26,-56.9,10.3),(4.6,.3,11.6)),((0,-56.9,14.4),(34,.3,3.9)),((0,-56.9,1.2),(34,.3,3.8))]
     elif hasattr(r,'slabs'):slabs=r.slabs
     else:slabs=[((-56,-30,16),(48,44,.4)),((-56,-50.9,7.5),(48,.3,17)),((-79,-30,7.5),(.3,44,17)),((-33.0,-30,7.5),(.3,44,17)),((-70.6,-9.2,7.5),(17,.3,17)),((-40.6,-9.2,7.5),(14.6,.3,17)),((-55,-9.2,14.4),(15,.3,3.4)),((-55,-9.2,2.2),(15,.3,6.4))]
     sg=wkit.S(CLOTH)

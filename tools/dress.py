@@ -58,7 +58,7 @@ def shop(r):
     a=At(r,24,20,1.6,-.4,0,True);a('cardhouse')('card',1.1,.7,yaw=.8)('card',-.9,.9,yaw=2.2)('card',.2,1.2,yaw=-.5)
     a=At(r,-27,33,1.5,1.2,0);a('drawing',0,0)('crayon',.95,.5,yaw=.6,tint=BLUE)('crayon',1.2,.1,yaw=1.9,tint=CRIM)('crayon',-.8,.9,yaw=2.7,tint=GREEN)('crumple',-1.2,-.4)('crumple',-1.0,-.9,yaw=2,k=.8)
     a=At(r,-4,46.5,1.4,0,0);a('jig',0,0,tint=SKY)('jig',.66,0,tint=SKY)('jig',0,.66,tint=GREEN)('jig',1.2,.7,yaw=.7,tint=CRIM)('jig',-.8,.4,yaw=2,tint=GOLD)('jig',.7,1.2,yaw=1.2,tint=BLUE)
-    a=At(r,25,51,2.2,2.4,0,True)   # a tea party that somebody did not come to
+    a=At(r,20.2,51.4,2.2,2.4,0,True)   # a tea party that somebody did not come to
     if a.ok:a('roundtable')('chair',0,2.0,yaw=PI,tint=BLUE)('chair',0,-2.0,tint=CRIM)('cake',-.7,.3,1.64)('note',-.6,-.8,1.65,yaw=PI,k=.6)
     litter(r,['marble','marble','die','sweet','jig','curl'],34,(-29,29,13,55),0,edge=1.1);litter(r,['crumple','ticket','thimble'],10,(-29,29,13,55),0,edge=1.)
     wallpaper(r,[('poster',-29.62,34.4,2.3,PI/2,0),('poster',-29.62,36.1,2.2,PI/2,.07),('drawing',29.62,41.5,2.2,-PI/2,-.05),('poster',12.5,12.38,2.3,0,-.05),('poster',-16.5,12.38,2.4,0,.06)])

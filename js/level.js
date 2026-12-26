@@ -24,7 +24,7 @@ function pieces(P) {
   // ---- the vent in the laundry, and what lies about inside the walls
   P.at('walls'); put('crate', -39.4, 0, -2.6, .2); put('sockball', -42.0, 0, 1.4, .4, 1, [.5, .46, .42]); put('soap', -43.4, 0, 3.4, 1.2, .9, [.5, .44, .36]); put('crate', -35.0, 0, -3.6, -.2);
 }
-const FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
+const FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], TISSUE = ['#7d6b48', '#6f2229', '#9c8f72'], REDWOOL = ['#7a1a20', '#93242a', '#561014'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
 /** Hiding places. y is the floor they grow on; null asks the ground. */
 export const COVER = [
   // shop and Till
@@ -46,7 +46,9 @@ export const COVER = [
   // attic: blankets of dust and old wool
   [5.4, 5, -43.8, 1.6, LINT], [6.4, 5, -56.4, 1.6, LINT], [16.0, 5, -49.0, 1.6, WOOL], [22.6, 5, -44.6, 1.6, LINT], [23.4, 5, -56.4, 1.6, WOOL], [29.4, 5, -43.4, 1.5, LINT], [33.6, 5, -45.0, 1.5, WOOL], [28.4, 5, -51.6, 1.5, LINT], [33.2, 5, -52.6, 1.4, WOOL], [39.6, 5, -47.4, 1.6, LINT], [40.4, 5, -54.8, 1.6, WOOL],
   // bathroom: foam in the tub, damp towels everywhere else
-  [-74.6, 3.72, 68.0, 1.6, FOAM, .01], [-69.4, 3.72, 72.4, 1.6, FOAM, .01], [-73.8, 3.72, 77.0, 1.7, FOAM, .01], [-69.2, 3.72, 81.6, 1.6, FOAM, .01], [-74.2, 3.72, 85.4, 1.6, FOAM, .01], [-56.2, .12, 79.4, 1.3, TOWEL], [-48.4, .12, 76.4, 1.4, TOWEL], [-48.2, .12, 82.0, 1.3, TOWEL], [-64.4, 0, 57.4, 1.5, TOWEL], [-62.6, .3, 92.0, 1.3, TOWEL], [-52.6, .3, 92.4, 1.3, TOWEL]
+  [-74.6, 3.72, 68.0, 1.6, FOAM, .01], [-69.4, 3.72, 72.4, 1.6, FOAM, .01], [-73.8, 3.72, 77.0, 1.7, FOAM, .01], [-69.2, 3.72, 81.6, 1.6, FOAM, .01], [-74.2, 3.72, 85.4, 1.6, FOAM, .01], [-56.2, .12, 79.4, 1.3, TOWEL], [-48.4, .12, 76.4, 1.4, TOWEL], [-48.2, .12, 82.0, 1.3, TOWEL], [-64.4, 0, 57.4, 1.5, TOWEL], [-62.6, .3, 92.0, 1.3, TOWEL], [-52.6, .3, 92.4, 1.3, TOWEL],
+  // living room: crumpled tissue paper, and wool that got away
+  [22.6, 0, 79.4, 1.6, TISSUE], [17.0, 0, 79.6, 1.4, TISSUE], [6.6, 0, 82.4, 1.6, TISSUE], [1.4, 0, 85.6, 1.6, TISSUE], [-3.4, 0, 95.0, 1.6, TISSUE], [2.8, 0, 94.6, 1.5, TISSUE], [18.0, 0, 86.4, 1.5, TISSUE], [18.8, 0, 98.2, 1.6, TISSUE], [5.4, 0, 96.2, 1.4, TISSUE], [12.0, 0, 98.8, 1.5, TISSUE], [23.4, 0, 92.4, 1.5, TISSUE], [-20.6, 0, 84.4, 1.4, REDWOOL], [-12.6, 0, 80.0, 1.5, REDWOOL], [-24.6, 0, 91.6, 1.4, REDWOOL], [-20.0, 0, 98.6, 1.4, REDWOOL]
 ];
 /** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
 export function lay(region, floor, field) {

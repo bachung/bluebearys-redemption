@@ -9,6 +9,8 @@ const BLOW = {
   thimble: [['knock', .80, 1.0, 0], ['thwack', 1.0, .88, .001], ['whump', .72, .90, .002]],
   snip: [['chop', .95, .95, 0], ['thwack', .95, .88, .012], ['whump', .62, .92, .014], ['tear', .60, .84, .030]],
 };
+/** A tune the carolers know, one entry a beat: [eighths late, steps from the first note]. */
+const CAROL = [[[0, 7]], [[1, 5]], [[0, 4]], [[0, 2]], [[0, 0]], [[0, 2]], [[0, 4]], [[0, 0]], [[0, 2], [1, 4]], [[0, 5], [1, 2]], [[0, 4]], [[1, 2]], [[0, 0]], [[0, -1]], [[0, 0]], [], [[0, 2]], [[1, 4]], [[0, 5]], [[0, 2]], [[0, 4]], [[1, 5]], [[0, 7]], [[0, 2]], [[0, 4], [1, 6]], [[0, 7]], [[0, 9], [1, 11]], [[0, 12]], [[0, 11]], [[0, 9]], [[0, 7]], []];
 export class Audio {
   constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; }
   start() {
@@ -118,6 +120,12 @@ export class Audio {
       case 'sling': this.tn(t, { f: 210 * v, f2: 120, ty: 'triangle', a: .001, d: .16, g: .34 }); this.nz(t, { f: 2200, f2: 700, q: 1.4, a: .001, d: .08, g: .4 }); break;
       case 'bell': for (const [f, g, d] of [[1180, .16, 1.5], [1772, .09, 1.1], [2950, .06, .7], [590, .08, 1.8]]) this.tn(t, { f: f * v, a: .002, d, g, rev: .8 }); this.nz(t, { f: 5200, q: 2, a: .001, d: .03, g: .4 }); break;
       case 'toot': for (const f of [622, 784, 932]) this.tn(t, { f, a: .03, d: .32, g: .055, ty: 'triangle', rev: .4 }); break;
+      case 'carol': { const i = Math.floor(k / 10), g = (k % 10) * .075; for (const [o, s] of CAROL[i % 32]) for (const [oct, gg, d] of [[523.25, 1, 5], [523.25, .7, -7], [261.63, .8, 0], [1046.5, .10, 3]]) this.tn(t + o * .25, { f: oct * 2 ** (s / 12), ty: oct > 1000 ? 'sine' : 'triangle', a: .05, d: CAROL[i % 32].length > 1 ? .26 : .50, g: g * gg, rev: .7, det: d }); break; }
+      case 'key': { const f = 261.63 * 2 ** (k / 12); for (const [m, g, d] of [[1, .30, 1.5], [2.002, .12, 1.0], [3.01, .06, .6], [5.02, .025, .25]]) this.tn(t, { f: f * m, ty: m === 1 ? 'triangle' : 'sine', a: .002, d, g, rev: .5 }); this.nz(t, { f: 1800, q: 1, a: .001, d: .02, g: .12 }); break; }
+      case 'smashglass': this.smp(t, 'knock', { g: .5, r: 1.2 }); this.nz(t, { f: 6200, f2: 3000, q: .7, a: .001, d: .30, g: .8 * k, rev: .4 }); for (let i = 0; i < 12; i++) this.tn(t + .02 + R() * .42, { f: 2300 + R() * 3600, a: .001, d: .10 + R() * .22, g: .07 * k, rev: .6 }); break;
+      case 'drum': this.nz(t, { f: 1900 * v, f2: 1100, q: .7, a: .001, d: .10, g: .42 * k, rev: .15 }); this.tn(t, { f: 196 * v, f2: 120, ty: 'triangle', a: .001, d: .10, g: .30 * k, rev: .1 }); this.nz(t + .055, { f: 2300, q: .8, a: .001, d: .05, g: .16 * k }); break;
+      case 'windup': for (let i = 0; i < 9; i++) { this.nz(t + i * .075, { f: 2600 + i * 90, q: 4, a: .001, d: .022, g: .42 * k }); this.tn(t + i * .075, { f: 420 + i * 34, ty: 'triangle', a: .001, d: .035, g: .13 * k }); } break;
+      case 'winddown': for (let i = 0; i < 8; i++) { const q = t + .05 * i + .024 * i * i; this.nz(q, { f: 2600 - i * 190, q: 4, a: .001, d: .026, g: .42 * k }); this.tn(q, { f: 660 * .86 ** i, f2: 560 * .86 ** i, ty: 'triangle', a: .002, d: .09, g: .15 * k, rev: .3 }); } break;
       case 'chuff': this.nz(t, { f: 900, f2: 380, q: .8, a: .01, d: .10, g: .10 * k }); break;
       case 'buzz': this.tn(t, { f: 196, f2: 224, ty: 'sawtooth', a: .08, d: .5, g: .05 * k, rev: .2 }); this.tn(t, { f: 207, f2: 188, ty: 'sawtooth', a: .08, d: .5, g: .04 * k, rev: .2 }); break;
       case 'clink': this.tn(t, { f: 2093 * v, a: .001, d: .22, g: .10, rev: .6 }); this.tn(t + .09, { f: 2637 * v, a: .001, d: .16, g: .06, rev: .6 }); this.nz(t, { f: 4200, q: 3, a: .001, d: .03, g: .3 }); break;

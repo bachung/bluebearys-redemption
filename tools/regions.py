@@ -19,7 +19,7 @@ class Region:
         if 'glow' in me:X,y,Z,*cl,p=me['glow'];s.lights.append((x+(X*c+Z*si)*sc_,z,h+y*sc_,cl,p*sc_**2))
         return s
     def cbox(s,x,z,hx,hz,h0,h1,yaw=0):s.col.append([0,x,z,hx,hz,yaw,h0,h1])
-    def ccyl(s,x,z,r,h0,h1):s.col.append([2,x,z,r,h0,h1])
+    def ccyl(s,x,z,r,h0,h1,bare=0):s.col.append([2,x,z,r,h0,h1]+([1] if bare else []))
     def box(s,x,z,w,d,h0,h1,col,yaw=0,k=WOOD,solid=True,bev=.04,us=.35,g=None):
         (g or s.T).of(k).box((0,0,(h0+h1)/2),(w,d,h1-h0),col,s.P(x,z,0,yaw),bev=bev,us=us)
         if solid:s.cbox(x,z,w/2,d/2,h0,h1,yaw)
@@ -99,7 +99,7 @@ def shop():
     r.sun=dict(dir=(.20,-.50,-.84),e=7.,col=(1,.62,.34));r.sky=(.16,.20,.34)
     tiles(r.G,-30,30,12,56,2.,srgb('#e6d6b6'),srgb('#7fa58f'));r.cbox(0,34,31,23,-1,0)
     tri=[srgb('#d9c49c'),srgb('#86a79a')]
-    wall(r,30,12,-30,12,0,H,[(30-2.16,30+1.36,0,4.2)],stripe=1.5,upper=tri);wall(r,-30,12,-30,56,0,H,[(16,20,0,4.6)],stripe=1.5,upper=tri);wall(r,-30,56,30,56,0,H,[(14,46,3.3,12.4)],stripe=1.5,upper=tri);wall(r,30,56,30,12,0,H,[(56-27,56-22,0,6.)],stripe=1.5,upper=tri)
+    wall(r,30,12,-30,12,0,H,[(30-2.16,30+1.36,0,4.2)],stripe=1.5,upper=tri);wall(r,-30,12,-30,56,0,H,[(16,20,0,4.6)],stripe=1.5,upper=tri);wall(r,-30,56,30,56,0,H,[(14,46,3.3,12.4),(54.1,57.9,0,4.3)],stripe=1.5,upper=tri);wall(r,30,56,30,12,0,H,[(56-27,56-22,0,6.)],stripe=1.5,upper=tri)
     passage(r,'z',.4,3.5,4.2,8.25,12);passage(r,'x',30,4,4.6,-34,-30);passage(r,'x',24.5,5,6,30,34)
     T.of(WOOD).grid(lambda a,b:((-30+60*a,-12-44*b,H),(60*a,44*b)),16,12,DARK*.8,us=.25)
     for x in range(-24,30,8):r.box(x,34,.8,44,H-.9,H,DARK*.75,solid=False,bev=.06)
@@ -112,12 +112,14 @@ def shop():
     def sky(a,b):return ((-30+60*a,-66,-6+30*b),(a,b))
     E=r.E;n=24
     for j in range(n):
-        t=j/n;c=(A2((1.5,.50,.16))*(1-min(1,t*2.2))+A2((.62,.30,.42))*min(1,t*2.2)) if t<.45 else A2((.62,.30,.42))*(1-(t-.45)/.55)+A2((.07,.10,.26))*((t-.45)/.55);y0=-2+26*t;y1=y0+26/n;E.add([(-40,-70,y0),(40,-70,y0),(40,-70,y1),(-40,-70,y1)],[[0,1,2,3]],[[(0,0)]*4],c*.62)
+        t=j/n;c=(A2((1.5,.50,.16))*(1-min(1,t*2.2))+A2((.62,.30,.42))*min(1,t*2.2)) if t<.45 else A2((.62,.30,.42))*(1-(t-.45)/.55)+A2((.07,.10,.26))*((t-.45)/.55);y0=-2+26*t;y1=y0+26/n;[E.add([(a_,-70,y0),(b_,-70,y0),(b_,-70,y1),(a_,-70,y1)],[[0,1,2,3]],[[(0,0)]*4],c*.62) for a_,b_ in(((-40,40),) if y0>4.6 else ((-40,23.7),(28.3,40)))]   # the hall to the living room goes through here
     for k,(x,w,h) in enumerate(((-30,11,9),(-19,9,12),(-9,8,8.5),(3,12,10.5),(15,8,13),(25,12,9.5))):   # the street
-        E.add([(x-w/2,-69,-2),(x+w/2,-69,-2),(x+w/2,-69,h),(x,-69,h+w*.42),(x-w/2,-69,h)],[[0,1,2,3,4]],[[(0,0)]*5],A2((.045,.035,.075)))
+        lo=-2 if x<20 else 4.7;E.add([(x-w/2,-69,lo),(x+w/2,-69,lo),(x+w/2,-69,h),(x,-69,h+w*.42),(x-w/2,-69,h)],[[0,1,2,3,4]],[[(0,0)]*5],A2((.045,.035,.075)))
+        if lo>0:
+            for a_,b_ in((x-w/2,23.7),(28.3,x+w/2)):E.add([(a_,-69,-2),(b_,-69,-2),(b_,-69,lo),(a_,-69,lo)],[[0,1,2,3]],[[(0,0)]*4],A2((.045,.035,.075)))
         for i in range(2):
             for j in range(3):
-                if (k*5+i*3+j*7)%3:X=x-w*.22+i*w*.44;Y=h*.35+j*2.2;E.add([(X-.5,-68.9,Y),(X+.5,-68.9,Y),(X+.5,-68.9,Y+1.2),(X-.5,-68.9,Y+1.2)],[[0,1,2,3]],[[(0,0)]*4],A2((1.6,.85,.32))*.8)
+                if (k*5+i*3+j*7)%3:X=x-w*.22+i*w*.44;Y=h*.35+j*2.2;(23.3<X<28.7 and Y<4.8) or E.add([(X-.5,-68.9,Y),(X+.5,-68.9,Y),(X+.5,-68.9,Y+1.2),(X-.5,-68.9,Y+1.2)],[[0,1,2,3]],[[(0,0)]*4],A2((1.6,.85,.32))*.8)
     r.areas.append(dict(p=(0,57.2,7.8),d=(0,-.15,-1),size=(32,9),e=950,col=(1,.56,.34)))
     # window display: a little town of blocks to climb
     for x,z,h,n in((-13,54,3,'bigblock'),(-10.4,54.4,3,'block'),(8,54,3,'bigblock'),(10.3,53.6,3,'block2'),(12.4,54.3,3,'bigblock')):r.put(n,x,z,h,q.uniform(-.25,.25),tint=TOY[int(abs(x)*3)%10])

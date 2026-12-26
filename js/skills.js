@@ -26,5 +26,6 @@ export const BRANCH = ['Quiet', 'Blade', 'Stuffing'];
 export const PATCHES = {
   quiet: { n: 'Quiet paws', s: 'Everything you do makes a third less noise.', c: '#5b6f9a' }, thorny: { n: 'Thorny', s: 'Bears that hit you get pricked.', c: '#4d7f4f' }, lucky: { n: 'Lucky button', s: 'Every second bear drops an extra button.', c: '#d9a83a' },
   steady: { n: 'Steady paws', s: 'Time slows while you aim the slingshot.', c: '#8a5831' }, magpie: { n: 'Magpie', s: 'Carry three more slingshot buttons.', c: '#2f2f3a' }, loose: { n: 'Loose seams', s: 'Deal a fifth more damage. Take a fifth more too.', c: '#a01019' },
-  warm: { n: 'Warm heart', s: 'Every hug mends you.', c: '#d8607a' }, night: { n: 'Nightcap', s: 'Bears notice you a fifth more slowly.', c: '#3a2f6a' }, lantern: { n: 'Lantern heart', s: 'Below a third of your health, you hit a quarter harder.', c: '#d98a2a' }
+  warm: { n: 'Warm heart', s: 'Every hug mends you.', c: '#d8607a' }, night: { n: 'Nightcap', s: 'Bears notice you a fifth more slowly.', c: '#3a2f6a' }, lantern: { n: 'Lantern heart', s: 'Below a third of your health, you hit a quarter harder.', c: '#d98a2a' },
+  walnut: { n: 'Walnut shell', s: 'The first blow to land in every fight does half the harm.', c: '#8a5a30' }
 };

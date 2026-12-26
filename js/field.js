@@ -17,7 +17,8 @@ export class Field {
   }
   box(x, z, hx, hz, y0, y1, yaw = 0) { return this.put({ k: 0, x, z, hx, hz, si: Math.sin(yaw), co: Math.cos(yaw), y0, y1 }); }
   ramp(x, z, hx, hz, yaw, y0, ya, yb) { return this.put({ k: 1, x, z, hx, hz, si: Math.sin(yaw), co: Math.cos(yaw), y0, ya, yb, y1: Math.max(ya, yb) }); }
-  cyl(x, z, r, y0, y1) { return this.put({ k: 2, x, z, r, y0, y1 }); }
+  /** bare: a wall all round, but nothing to stand on (the inside of a tree). */
+  cyl(x, z, r, y0, y1, bare = 0) { return this.put({ k: 2, x, z, r, y0, y1, bare }); }
   /** Takes the packed list written by tools/build_world.py. */
   load(list) { for (const a of list) a[0] === 0 ? this.box(a[1], a[2], a[3], a[4], a[6], a[7], a[5]) : a[0] === 1 ? this.ramp(...a.slice(1)) : this.cyl(...a.slice(1)); }
   near(x, z) { return this.g.get(key(Math.floor(x / CELL) + 2048, Math.floor(z / CELL) + 2048)) || NONE; }
@@ -32,7 +33,7 @@ export class Field {
     return o.k ? o.ya + (o.yb - o.ya) * clamp((lz + o.hz) / (2 * o.hz)) : o.y1;
   }
   /** Highest surface under (x, z) that is no higher than y. */
-  ground(x, z, y, grow = 0) { let b = this.hill(x, z); if (b > y + 1.2) b = -Infinity; for (const o of this.near(x, z)) { if (o.off || o.y0 > y) continue; const t = this.top(o, x, z, grow); if (t !== null && t <= y && t > b) b = t; } return b; }
+  ground(x, z, y, grow = 0) { let b = this.hill(x, z); if (b > y + 1.2) b = -Infinity; for (const o of this.near(x, z)) { if (o.off || o.bare || o.y0 > y) continue; const t = this.top(o, x, z, grow); if (t !== null && t <= y && t > b) b = t; } return b; }
   /** Underside of whatever hangs over a point. */
   roof(x, z, y) { let b = Infinity; for (const o of this.near(x, z)) if (!o.off && o.y0 >= y && o.y0 < b && this.top(o, x, z) !== null) b = o.y0; return b; }
   /** Pushes a circle out of everything between feet and head. Returns the last thing it touched. */

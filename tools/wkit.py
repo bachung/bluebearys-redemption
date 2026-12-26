@@ -554,3 +554,58 @@ def ghostpaw(g):   # floury footprints, one stride of them
     for s in(-1,1):
         x,y=s*.24,s*.34;g.of(CLOTH);dot(g,x,y,.008,.15,W(.80),.9,1.1,12)
         for k in(-1,0,1):dot(g,x+k*.11,y+.21-.03*abs(k),.008,.05,W(.76),n=7)
+
+# ---- the living room at Christmas
+FIR=srgb('#1f5a3c')
+def spray(g,p,d,l,w,c,seg=5):   # one soft finger of needles
+    p=np.array(p,float);d=np.array(d,float);d/=np.linalg.norm(d);P=[p,p+d*l*.35+(0,0,-.02*l),p+d*l*.72+(0,0,-.09*l),p+d*l+(0,0,-.20*l)];g.tube(P,[w*.55,w,w*.72,w*.08],c,seg)
+@part([])
+def bough(g):   # five long, pointing the way it faces
+    n=9;f=lambda t:np.array([0,-5*t,-.95*t**1.7]);g.of(LEAF);q=np.random.default_rng(8)
+    g.tube([f(t) for t in np.linspace(0,1,7)],[.16,.2,.22,.2,.17,.12,.02],FIR*.9,5)
+    for i in range(n):
+        t=.10+.84*i/(n-1);l=1.55*(1-.62*t)+.1
+        for s in(-1,1):spray(g,f(t),(s*.86,-.62,-.10+.14*(i%2)),l*q.uniform(.9,1.1),.20*(1-.35*t),FIR*q.uniform(.85,1.35))
+        if i%2==0:spray(g,f(t)+(0,0,.05),(0,-.8,.42),l*.55,.17*(1-.3*t),FIR*q.uniform(1.1,1.5))
+@part([])
+def bauble(g):   # hangs from its origin
+    g.of(METAL).tube([(0,0,0),(.04,0,-.10),(0,0,-.2),(-.04,0,-.10),(0,0,0)],.018,GOLD,5);g.lathe([(0,-.36),(.12,-.36),(.12,-.2),(.09,-.18),(0,-.18)],GOLD,None,12);g.of(GLOSS+T_);blob(g,(0,0,-.86),.52,ONE,1,0,18,12)
+    g.of(GLOSS).lathe([(.520,-.94),(.535,-.93),(.535,-.79),(.520,-.78)],GOLD*1.1,None,22)
+@part([('c',0,0,.24,0,4.2)])
+def cane(g):   # sugar stick, planted
+    L=3.2+.62*(pi+.25);q=.62;g.of(GLOSS)   # two colours wound round it
+    def at(t):
+        t=min(max(t,0),L)
+        if t<3.2:return (0,0,t),(1,0)
+        a=(t-3.2)/.62;return (.62-.62*cos(a),0,3.2+.62*sin(a)),(cos(a),-sin(a))
+    def ring(u,t):
+        p,n=at(t);A=2*pi*u;R=.19 if 0<t<L else .19 if t<=0 else .10;return (p[0]+R*cos(A)*n[0],R*sin(A),p[2]+R*cos(A)*n[1]),(u,t)
+    k=-2
+    while k*q<L:g.grid(lambda u,v,k=k:ring(u,(k+v+u*2)*q),14,3,CREAM if k%2 else CRIM*1.1);k+=1
+    e,n=at(L);blob(g,e,.13,CREAM,2,.0,8,6)
+@part([])
+def stocking(g):   # hangs from its origin, toe to the right
+    g.of(CLOTH+T_);g.tube(curve([(0,0,-.15),(0,0,-.9),(.02,0,-1.7),(.18,0,-2.15),(.62,-.02,-2.32),(1.0,-.03,-2.30)],16),[.40]*2+[.41]*3+[.40]*4+[.42]*3+[.40,.36,.30,.16],ONE,12);g.of(CLOTH).tube([(0,0,-.34),(0,0,-.24),(0,0,.02),(0,0,.10)],[.42,.50,.50,.42],CREAM,12)
+    g.of(CLOTH);blob(g,(.92,-.03,-2.3),.36,CREAM*.95,2,.02,10,7);blob(g,(.0,.0,-2.2),.36,CREAM*.95,3,.02,10,7);g.tube([(-.2,.0,.08),(-.24,0,.32),(-.12,0,.32),(-.14,0,.08)],.03,CREAM*.8,5)
+@part([('b',0,0,1.1,.9,0,2.2)])
+def ginger(g):   # a gingerbread house with somebody's teeth in it
+    B=srgb('#a5622f');g.of(CLOTH);g.box((0,0,.8),(2.0,1.6,1.6),B,bev=.05);g.prism([(-1.0,1.55),(1.0,1.55),(0,2.5)],1.6,B,rot('x',pi/2)@mv(0,0,-.8),bev=.03)
+    for s in(-1,1):g.box((0,0,0),(1.52,1.95,.12),B*1.15,mv(s*.60,0,2.06)@rot('y',s*.76),bev=.04);g.of(GLOSS);[g.lathe([(0,0),(.11,.01),(.09,.08),(0,.10)],[CRIM,GREEN*1.6,GOLD,CREAM,PINK][k%5],mv(s*(.25+.32*(k//4)),-.66+.44*(k%4),2.40-.31*(k//4))@rot('y',s*.76),9) for k in range(12)];g.of(CLOTH)
+    g.of(SNOW)
+    for s in(-1,1):g.tube([(s*(1.22-1.22*t),-.86,1.42+1.14*t) for t in np.linspace(0,1,6)],.07,W(.9),6)
+    g.box((0,-.82,.45),(.5,.06,.9),CREAM*.9,bev=.02);g.of(CLOTH).box((0,-.86,.43),(.38,.05,.78),B*.55,bev=.02);g.of(EMIT)
+    for x in(-.62,.62):g.box((x,-.82,.85),(.34,.04,.38),np.array([1.,.62,.25])*1.4,bev=.01)
+    g.of(SNOW)
+    for x in(-.62,.62):g.box((x,-.84,.85),(.36,.05,.05),W(.9),bev=.01);g.box((x,-.84,.85),(.05,.05,.40),W(.9),bev=.01)
+@part([('c',0,0,1.05,0,2.7)])
+def globe(g):   # a snow globe with a very small shop in it
+    g.of(WOOD).lathe([(0,0),(1.1,0),(1.12,.12),(.95,.3),(.98,.55),(.8,.62),(0,.62)],DARK,None,30);g.of(METAL).lathe([(.985,.36),(1.0,.38),(1.0,.46),(.985,.48)],GOLD,None,30);g.of(SNOW);blob(g,(0,0,.75),.86,W(.85),4,.06,18,8,(1,1,.34))
+    for x,y,s in((-.35,.15,1.),(.3,.3,.8),(.05,-.35,.6)):g.of(LEAF);[g.lathe([(.26*s*(1-k*.25),.9+k*.18*s),(0,.9+(k+1.5)*.2*s)],FIR,mv(x,y,0),8) for k in range(3)]
+    g.of(CLOTH).box((.12,-.02,1.1),(.42,.34,.40),CRIM,bev=.02);g.prism([(-.27,0),(.27,0),(0,.26)],.4,DARK,mv(.12,.18,1.3)@rot('x',pi/2),bev=.01);g.of(EMIT).box((.12,-.20,1.08),(.12,.02,.14),np.array([1.,.65,.3])*1.6,bev=.004)
+    g.of(GLASS);blob(g,(0,0,1.62),1.02,np.array((.75,.85,.95)),1,0,26,16)
+@part([('c',0,0,.5,0,2.6)])
+def nutman(g):   # a small one, for the shelf
+    g.of(GLOSS)
+    for s in(-1,1):g.cyl(.15,.9,W(.9),mv(s*.18,0,.12),10);g.cyl(.18,.34,INK*1.5,mv(s*.18,0,.12),10);g.cyl(.09,.62,CRIM,mv(s*.44,0,1.05),8);blob(g,(s*.44,0,1.03),.11,CREAM,1,0,8,6)
+    g.box((0,0,.06),(.9,.7,.12),GREEN,bev=.03);g.cyl(.36,.78,CRIM,mv(0,0,.98),16);g.cyl(.37,.10,INK*2,mv(0,0,1.06),16);g.cyl(.30,.50,srgb('#e8b48a'),mv(0,0,1.74),16);g.box((0,-.27,1.80),(.26,.10,.16),CREAM,bev=.01);g.cyl(.34,.42,INK*2,mv(0,0,2.18),16);g.cyl(.36,.07,GOLD,mv(0,0,2.2),16);g.box((0,-.24,1.62),(.46,.16,.26),W(.9),bev=.06)
+    for s in(-1,1):g.box((0,-.36,1.22+.18*s),(.36,.04,.05),GOLD,bev=.01);blob(g,(s*.12,-.28,2.0),.045,INK,1,0,8,5)

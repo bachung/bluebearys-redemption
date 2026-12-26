@@ -17,14 +17,15 @@ export const PLACE = {
   rail: { lift: .75, fog: [.11, .075, .13], fd: .013, tint: [1.04, .99, .98], key: [.76, .68, .72], amp: 1.6, env: .55, fs: .5, rim: [1.0, .74, .70] },
   attic: { air: 1.8, lift: 1.1, fog: [.055, .065, .105], fd: .016, tint: [.98, 1.0, 1.05], key: [.58, .63, .78], amp: 1.8, env: .5, fs: .4, ps: .32, rim: [.70, .85, 1.2] },
   bath: { air: 0.5, fog: [.085, .080, .100], fd: .019, tint: [1.03, .99, 1.0], key: [.80, .73, .78], amp: 2.15, env: .6, fs: .46, rim: [1.0, .74, .72], deep: [.035, .16, .18, .62] },
-  roof: { air: 0.7, fog: [.052, .072, .135], fd: .0125, tint: [.84, .93, 1.12], key: [.50, .58, .84], amp: .92, env: .42, fs: .5, ps: .32, rim: [.75, .92, 1.35], snow: 1 }
+  roof: { air: 0.7, fog: [.052, .072, .135], fd: .0125, tint: [.84, .93, 1.12], key: [.50, .58, .84], amp: .92, env: .42, fs: .5, ps: .32, rim: [.75, .92, 1.35], snow: 1 },
+  lounge: { air: 0.35, fog: [.120, .070, .060], fd: .0075, tint: [1.05, .99, .94], key: [.84, .70, .60], amp: 1.6, env: .6, fs: .6, ps: .3, rim: [1.0, .66, .44] }
 };
 /** Order in which the rooms come in. */
-export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls', 'kitchen', 'rail', 'attic', 'bath', 'roof'];
+export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls', 'kitchen', 'rail', 'attic', 'bath', 'roof', 'lounge'];
 /** Where the passage inside the walls meets the rooms: x, z, room (null is the workshop). */
 export const GAPS = [[-41.1, 9.8, 'laundry'], [-9.5, 1.15, null], [50.4, -21.5, 'fort']];
 /** Doorways of the outer loop: x, z, the two rooms, and how far off each can be seen through it. */
-export const LINKS = [[-64.6, 6.5, 'laundry', 'kitchen', 34], [-46, -25.4, 'kitchen', 'rail', 30], [-22.4, -18, 'rail', 'walls', 24], [-7.5, -42, 'rail', 'attic', 26], [30.6, -31.4, 'attic', 'walls', 22], [-59.5, 50.6, 'laundry', 'bath', 30], [30, -63.2, 'attic', 'roof', 22]];
+export const LINKS = [[-64.6, 6.5, 'laundry', 'kitchen', 34], [-46, -25.4, 'kitchen', 'rail', 30], [-22.4, -18, 'rail', 'walls', 24], [-7.5, -42, 'rail', 'attic', 26], [30.6, -31.4, 'attic', 'walls', 22], [-59.5, 50.6, 'laundry', 'bath', 30], [30, -63.2, 'attic', 'roof', 22], [26, 56.8, 'shop', 'lounge', 26], [-33.6, 92.0, 'bath', 'lounge', 26]];
 const S0 = { r: 0, g: 0, b: 0, s: 0 };
 const COMMON = /* glsl */`
 precision highp sampler3D; precision highp sampler2DShadow;
@@ -168,7 +169,7 @@ export class Open {
     for (const n of ROOMS) { if (!this.r[n]) add(await again(() => one(n))); this.ready = true; } this.all = true;
   }
   /** Name of the place a point is in. Null is the workshop. */
-  where(x, z) { if (z > 50.6 && x < -33) return 'bath'; if (z < -63.2 && x > -9 && x < 50) return 'roof'; if (z < 9.7 && x < -46) return 'kitchen'; if (z < -18 && x < -7.5) return 'rail'; if (z < -31.4 && x >= -7.5 && x < 47.5) return 'attic'; if (z < 9.7 && x > -46 && x < 50.3 && (x < -9.45 || z < -9.4) && !(x > 32 && z > -12.8)) return 'walls'; if (z > 9.4 && x > -32 && x < 32 && z < 58) return 'shop'; if (x <= -32) return 'laundry'; if (x >= 32) return z < -12.6 && x > 50 && x < 94 ? 'fort' : 'garden'; return null; }
+  where(x, z) { if (z > 50.6 && x < -33.6) return 'bath'; if ((z > 70 && x < 32) || (z > 56.8 && x > 23 && x < 29)) return 'lounge'; if (z < -63.2 && x > -9 && x < 50) return 'roof'; if (z < 9.7 && x < -46) return 'kitchen'; if (z < -18 && x < -7.5) return 'rail'; if (z < -31.4 && x >= -7.5 && x < 47.5) return 'attic'; if (z < 9.7 && x > -46 && x < 50.3 && (x < -9.45 || z < -9.4) && !(x > 32 && z > -12.8)) return 'walls'; if (z > 9.4 && x > -32 && x < 32 && z < 58) return 'shop'; if (x <= -32) return 'laundry'; if (x >= 32) return z < -12.6 && x > 50 && x < 94 ? 'fort' : 'garden'; return null; }
   sample(p, y = .6) { const n = this.where(p.x, p.z), r = this.r[n]; if (!r) return null; const L = r.sample(p.x, p.y + y, p.z, this.sm); if (n === 'attic' && this.beam && L) { const m = this.beam(p); L.r += .20 * m; L.g += .30 * m; L.b += .52 * m; } this.lampAt(p, y, L); return L; }
   /** A light that is there for as long as somebody keeps saying so. */
   glow(id, p, r, c) { const o = (this.lampL ??= new Map()).get(id) || this.lampL.set(id, { p: V3(), c: [0, 0, 0] }).get(id); o.p.copy(p); o.r = r; o.c[0] = c[0]; o.c[1] = c[1]; o.c[2] = c[2]; o.life = .12; o.max = 0; }

@@ -15,6 +15,9 @@ export const CAMPS = {
     { t: 'blade', p: [94.6, 13.0], yaw: 1.7, turn: 1.1 }, { t: 'blade', p: [97.0, 21.2], way: [[95.0, 21.5], [97.0, 21.2, 0], [100.4, 15.8]] }, { t: 'gun', p: [93.0, 9.6], yaw: PI, turn: .7 }, { t: 'jest', p: [98.6, 12.0], box: true, yaw: -1.6 }, { t: 'cub', p: [97.2, 14.6], way: [[97.2, 14.6], [92.6, 11.6]] }, { t: 'cub', p: [94.6, 18.4], way: [[94.6, 18.4], [96.8, 16.4]] }, { t: 'cub', p: [97.2, 18.6], doze: true } ] },
   yard: { name: 'The Courtyard', at: [72, 0, -24], r: 13, rest: [72, 0, -15.4, PI], gain: { buttons: 14 }, say: 'Take the Courtyard', back: 'The gate stays open.', tell: ['Sentry', 'It is only him in there. That is the whole fort. One bear on his own.'], squad: [
     { t: 'brawler', p: [67.6, -23.4], way: [[67.4, -23.2], [76.6, -23.4], [76.8, -28.8, PI]] }, { t: 'gun', p: [59.8, -28.6], y: 2.4, yaw: 2.5, turn: .5 }, { t: 'gun', p: [84.2, -18.2], y: 2.4, yaw: -.7, turn: .5 }, { t: 'shield', p: [72, -32.4], way: [[72, -32.4, 0], [67.7, -32.6, .3], [72, -32.4, 0], [76.4, -32.6, -.3]] }, { t: 'blade', p: [62.0, -24.4], way: [[61.6, -24.0], [66.0, -29.0], [70.6, -28.6, 0]] }, { t: 'hammer', p: [79.0, -28.9], yaw: 2.4, turn: .9 } ], next: ['jest', 'brawler', 'thrower'] },
+  tree: { name: 'Under the Tree', side: true, at: [10.5, 0, 90], r: 12, rest: [22.4, 0, 76.6, 2.4], gain: { buttons: 14 }, say: 'Clear Under the Tree', back: 'Everybody knows the second verse now.', tell: ['Caroler', 'We only meant to do one song. Then nobody told us to stop.'], squad: [
+    { t: 'carol', p: [15.2, 82.8], yaw: 2.4, turn: .5 }, { t: 'carol', p: [9.6, 104.2], yaw: 1.9, turn: .5 }, { t: 'shield', p: [-1.6, 92.0], way: [[-1.6, 92.0, -1.5], [2.4, 88.6, 2.4]] }, { t: 'hammer', p: [21.6, 83.8], way: [[21.6, 83.8, 2.8], [19.6, 90.0, .4]] },
+    { t: 'jest', p: [15.2, 103.4], box: true, yaw: -2.4 }, { t: 'cub', p: [7.0, 93.8], doze: true, yaw: 2 }, { t: 'gun', p: [15.6, 86.0], y: 6.7, yaw: 2.2, turn: .7 }, { t: 'blade', p: [12.4, 88.2], y: 12.8, yaw: .8, turn: 1 } ] },
   // further out, and not asked for: the story goes on without these three
   counter: { name: 'The Worktop', side: true, at: [-64, 7, -39.5], r: 11, rest: [-50.0, 7, -37.0, -1.6], gain: { buttons: 12 }, say: 'Clear the Worktop', back: 'Somebody has put the kettle on. Properly, this time.', tell: ['Kitchen bear', 'It whistles and we all look. Every time. We are not proud of it.'], squad: [
     { t: 'shield', p: [-63.6, -37.6], y: 7, way: [[-63.6, -37.6, 0], [-60.4, -39.6], [-60.8, -43.6, PI]] }, { t: 'hammer', p: [-71.6, -38.6], y: 7, yaw: 1.5, turn: .8 }, { t: 'thrower', p: [-77.4, -32.8], y: 7, yaw: .6, turn: .8 }, { t: 'cub', p: [-73.6, -43.4], y: 7, way: [[-73.6, -43.4], [-73.4, -38.4]] }, { t: 'cub', p: [-60.4, -41.6], y: 7, doze: true, yaw: -2 }, { t: 'brawler', p: [-54.0, -37.0], y: 7, doze: true, yaw: -1.2 } ] },
@@ -50,24 +53,28 @@ export const STRAYS = {
   tub: { at: [-71.6, 3.72, 76], squad: [{ t: 'cub', p: [-71.0, 69.6], y: 3.72, way: [[-71.0, 69.6], [-74.6, 74.0], [-71.0, 79.0]] }, { t: 'cub', p: [-73.4, 80.4], y: 3.72, doze: true }, { t: 'thrower', p: [-71.4, 84.2], y: 3.72, yaw: PI, turn: .9 }] },
   ridge: { at: [2, 10, -80], squad: [{ t: 'sledger', p: [2, -72.4], y: 10.1, way: [[2, -72.6], [2, -78.8]] }, { t: 'thrower', p: [2, -87.4], y: 10.1, yaw: 0, turn: .8 }] },
   step: { at: [36, 5, -67], squad: [{ t: 'cub', p: [35.6, -67.4], y: 5, yaw: 3 }, { t: 'cub', p: [33.6, -67.0], y: 5, yaw: 1.4 }] },
-  shore: { at: [-60, .3, 92.4], squad: [{ t: 'brawler', p: [-58.4, 92.2], y: .3, way: [[-58.4, 92.2], [-49.6, 91.8, PI], [-54, 92.0]] }, { t: 'gun', p: [-66.0, 92.0], y: .3, yaw: 2.4, turn: .8 }] }
+  shore: { at: [-60, .3, 92.4], squad: [{ t: 'brawler', p: [-58.4, 92.2], y: .3, way: [[-58.4, 92.2], [-49.6, 91.8, PI], [-54, 92.0]] }, { t: 'gun', p: [-66.0, 92.0], y: .3, yaw: 2.4, turn: .8 }] },
+  sofa: { at: [-5, 0, 81.4], squad: [{ t: 'brawler', p: [-10.4, 81.4], way: [[-10.4, 81.4, 1.2], [1.6, 82.6, -1.5]] }, { t: 'thrower', p: [-9.0, 76.4], y: 3.4, yaw: .2, turn: .8 }, { t: 'cub', p: [-.6, 80.6], doze: true }] },
+  shelf: { at: [-25, 0, 94], squad: [{ t: 'carol', p: [-22.4, 95.4], yaw: 2.4, turn: .6 }, { t: 'blade', p: [-25.6, 94.4], way: [[-25.6, 94.4, -1.5], [-24.0, 89.4]] }] }
 };
 export const BOSSES = {
   wringer: { t: 'wringer', name: 'Old Wringer', at: [-60, -.4, 19.5], r: 9, need: 'soap', gain: { arms: 'snip', spool: 'teal', buttons: 12 }, say: 'Find Old Wringer in the deep end', intro: ['Old Wringer', 'He has been scrubbing the same red sock for a week.'] },
   lamp: { t: 'lamp', name: 'The Lamplighter', side: true, at: [2, 9, -103], r: 8.4, need: 'pots', gain: { patch: 'lantern', buttons: 16 }, say: 'Climb to the Lamplighter', intro: ['The Lamplighter', 'Every light in this town is mine to look after. All of them. Mine.'] },
+  nut: { t: 'nut', name: 'The Nutcracker', side: true, at: [-13, 0, 89.8], r: 8.4, need: 'tree', gain: { patch: 'walnut', buttons: 16 }, say: 'Relieve the Nutcracker', intro: ['The Nutcracker', 'On guard since the first of December. Nobody told him when to stop.'] },
   snow: { t: 'snow', name: 'Snowdrop', at: [97, 2.3, 56], r: 8.4, need: 'ring', gain: { spool: 'white', buttons: 12 }, say: 'Meet Snowdrop at the sundial', intro: ['Snowdrop', 'Swords first. Hugs later, maybe.'] },
   red: { t: 'boss', name: 'Big Red', at: [72, 0, -47], r: 11, need: 'yard', gain: { buttons: 20 }, say: 'Go in to Big Red', intro: ['Big Red', 'The first toy'] }
 };
 /** Knots of red yarn: what they close, and what lets you undo them. */
 export const TANGLES = [
-  { id: 'west', x: -30.6, z: 30, w: 4.4, h: 4.2, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'east', x: 30.6, z: 24.5, w: 5.4, h: 5.6, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'kitchen', x: -64.6, z: 9.8, w: 4, h: 4.2, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'bath', x: -59.5, z: 49.6, w: 3.6, h: 3.6, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'roof', x: 30, y: 5, z: -62.6, w: 2.8, h: 2.8, yaw: 0, need: ['field'], why: 'Ground the Paper Airfield first' },
+  { id: 'west', x: -30.6, z: 30, w: 4.4, h: 4.2, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'east', x: 30.6, z: 24.5, w: 5.4, h: 5.6, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'kitchen', x: -64.6, z: 9.8, w: 4, h: 4.2, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'bath', x: -59.5, z: 49.6, w: 3.6, h: 3.6, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'roof', x: 30, y: 5, z: -62.6, w: 2.8, h: 2.8, yaw: 0, need: ['field'], why: 'Ground the Paper Airfield first' }, { id: 'lounge', x: 26, z: 55.9, w: 3.9, h: 4.2, yaw: 0, need: ['loft'], why: 'Free the High Shelf first' },
   { id: 'gate', x: 72, z: -12.6, w: 5.2, h: 5.2, yaw: 0, need: ['wringer', 'snow'], knots: 2, why: 'Two knots. Each needs its own spool' }
 ];
 /** Golden buttons: [x, y, z]. */
 export const GOLD = [[13.6, 2.2, 34.2], [26, 3.7, 44.7], [6.5, 3, 53.5], [25.6, 5, 48.4], [-12.6, 7, 37.0], [-17, 8.6, 55], [-27.3, 8.4, 46.2], [-24.8, 0, 28.0], [-71.6, 2.8, 28.6], [-56.8, 2.3, 43.5], [-38.4, 1, 26.0], [-42.4, -.4, 47.0], [58.4, 3.3, 57.8], [66, -.26, 61], [103.0, 0, 27.0], [94.4, 2.8, 7.4], [106.3, 2.1, 60], [38.6, 0, 58.4], [84.2, 2.4, -28.6], [59.8, 2.4, -18.6], [90.4, 0, -29.4], [54.5, 0, -14.4], [72, 1, -56.4], [103, 0, -6], [-22, 7.6, -16.2], [-17.6, 4.8, 8.2], [26.8, -1.1, -28.6], [30.6, 5, -28.4],
   [-55.6, 10.2, -43.4], [-79.0, 6.0, -11.5], [-60.0, 5.3, -21.2], [-14.4, 0, -60.4], [-23.4, 7.1, -61.2], [-43.3, 1.3, -52.4], [4.5, 9.0, -60.0], [26, 11.5, -44], [43.6, 5.1, -57.6],
   [-37.6, 6.4, 68.0], [-35.0, 9.1, 78.0], [-75.6, 3.8, 73.4], [-76.4, .4, 92.4],
-  [15.6, 6.1, -69.6], [41.8, 11.5, -81.4], [2, 10.2, -67.0], [10.2, 9.1, -111.2], [44.4, 5.1, -64.8]];
+  [15.6, 6.1, -69.6], [41.8, 11.5, -81.4], [2, 10.2, -67.0], [10.2, 9.1, -111.2], [44.4, 5.1, -64.8],
+  [8.2, 12.85, 91.8], [-8.4, 8.4, 104.2], [-26.6, 3.5, 86.0], [17.4, 3.35, 75.5], [10.5, 0, 94.6]];
 /** Ribbon stands: [x, y, z, yaw]. */
 export const STANDS = [[18.5, 0, 22.5, .4], [-16, 0, 33.5, 1.2], [-64.5, -.4, 40.5, 1.9], [50, 0, 23, 1.0], [93.5, .2, 36, -.5], [54.5, 0, -20, 1.3]];
 /** Patches and keepsakes lying about. */
@@ -77,6 +84,6 @@ export const FINDS = [
 ];
 /** Friends. */
 export const PALS = {
-  patches: { name: 'Patches', p: [3.6, 0, 4.7], yaw: -2.6 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }, bosun: { name: 'Bosun', p: [-52.6, 0, 57.6], yaw: 0 }, wick: { name: 'Wick', p: [28.2, 5, -67.6], yaw: .4 }
+  patches: { name: 'Patches', p: [3.6, 0, 4.7], yaw: -2.6 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }, bosun: { name: 'Bosun', p: [-52.6, 0, 57.6], yaw: 0 }, wick: { name: 'Wick', p: [28.2, 5, -67.6], yaw: .4 }, nana: { name: 'Nana', p: [-24.2, 3.8, 77.4], yaw: .72 }
 };
 export const HOME = { gate: [72, 0, -9.6, PI], rest: [3.5, 0, 1.4, -1.9], door: [.4, 0, 6.0], box: [-20.2, 0, 18.6] };

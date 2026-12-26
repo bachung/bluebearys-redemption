@@ -13,6 +13,7 @@ class Pool {   // instanced camera-facing quads, simulated on the CPU
         else if(vK<2.5){ vec2 o=vec2(fract(vC.b*37.),fract(vC.r*53.))*9.; float n1=vn(vU*1.7+o),n2=vn(vU*4.3+o*1.7),n3=vn(vU*11.+o); float e=d+(n1-.5)*.75+(n2-.5)*.38+(n3-.5)*.22; a=smoothstep(.92,.42,e)*smoothstep(1.,.86,d); float sh=.70+.30*vU.y+.42*n2+.22*n3-.18*d; c*=sh; }
         else if(vK<4.5&&vK>3.5){ vec2 p=abs(vU); a=pow(max(0.,1.-p.x),2.2)*exp(-p.y*30.)+pow(max(0.,1.-p.y),2.2)*exp(-p.x*30.)+exp(-d*d*26.)*.9; c=mix(c,vec3(dot(c,vec3(.34))*1.6),exp(-d*14.)*.8); }
         else if(vK>4.5&&vK<5.5){ float w=.42*sin(vU.x*3.1+vC.r*7.)*(1.-vU.x*vU.x*.4); a=smoothstep(.11,.03,abs(vU.y-w))*smoothstep(1.,.85,abs(vU.x)); c*=.8+.35*sin(vU.x*34.); }
+        else if(vK>6.5){ vec2 q=vU+vec2(.18,.52); a=max(smoothstep(.36,.28,length(vec2(q.x*.92+q.y*.25,q.y*1.35-q.x*.15))),max(step(abs(vU.x-.11),.045)*step(-.5,vU.y)*step(vU.y,.82),step(.08,vU.x)*step(vU.x,.52)*smoothstep(.13,.07,abs(vU.y-(.74-(vU.x-.1)*1.05))))); }
         else if(vK>5.5){ a=step(abs(vU.x)*.9+abs(vU.y)*1.6,.8); c*=.7+.7*step(0.,vU.x+vU.y); }
         else { vec2 q=vU*1.25; q.y=q.y-.15; float k=pow(q.x*q.x+q.y*q.y-.42,3.)-q.x*q.x*q.y*q.y*q.y*1.4; a=smoothstep(.01,-.02,k); c*=1.+.5*vU.y; }
         gl_FragColor=vec4(c${add ? '*a*vC.a,1.' : ',a*vC.a'}); }` });
@@ -90,6 +91,8 @@ export class Fx {
     const o = new THREE.Mesh(this.ringGeo, m); o.position.set(pos.x, y + this.at(pos), pos.z); o.scale.setScalar(r); o.renderOrder = 3; this.scene.add(o); this.rings.push({ o, m, t: 0, life });
   }
   /** Attack tell: a blue four-point star (parry) or a red diagonal one (dodge), so shape and colour both say it. */
+  /** One quaver, floating up. */
+  note(pos, k = 1) { const g = Math.random() < .5; tp.copy(pos); tp.x += rand(-.12, .12); tp.z += rand(-.12, .12); tv.set(rand(-.35, .35), rand(.5, .8), rand(-.35, .35)); const p = this.fl.emit(tp, tv, { life: rand(1.3, 1.9), s0: .20 + .08 * k, s1: .13, c: g ? [1.7, 1.25, .45] : [.75, 1.45, .6], a: .55 + .4 * Math.min(1, k), drag: .7, grav: -.12, kind: 7 }); p.rot = .012; return p; }
   glint(pos, size, c, diag) { tv.set(0, 0, 0); const p = this.top.emit(pos, tv, { life: .42, s0: size * 1.5, s1: size * .7, c, kind: 4 }); p.rot = diag ? .125 : 0; const q = this.top.emit(pos, tv, { life: .30, s0: size * .3, s1: size * 1.5, c: c.map(x => x * .22), kind: 0 }); q.rot = 0; return [p, q]; }
   shards(pos, dir, n = 14) { this.burst(pos, n, dir, .9, 5.2, { pool: 'fl', life: .9, s0: .07, s1: .03, c: [1.5, .95, .42], drag: 1.6, grav: 9, kind: 6, spin: 2.4, floor: true }); this.burst(pos, 7, dir, 1.2, 2.2, { pool: 'fl', life: 1.4, s0: .13, s1: .13, c: [.9, .16, .12], drag: 2.6, grav: 2, kind: 5, spin: .5, floor: true }); }
   cut(pos, yaw, len, ring) { if (!this.soft) this.cuts.add(pos.x, pos.z, yaw, len, ring ? 1 : 0, this.at(pos)); }
