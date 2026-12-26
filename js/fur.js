@@ -27,7 +27,7 @@ vec4 regions(vec3 p, vec3 n){
 }`;
 export function furMaterial(look, { shells = true, a2c = true, share = null } = {}) {
   const u = share || {
-    ...furShared, uLen: { value: look.len ?? .015 }, uBody: { value: new THREE.Color(look.body) }, uPatch: { value: new THREE.Color(look.patch) }, uNose: { value: new THREE.Color(look.nose) },
+    ...furShared, uLen: { value: look.len ?? .020 }, uBody: { value: new THREE.Color(look.body) }, uPatch: { value: new THREE.Color(look.patch) }, uNose: { value: new THREE.Color(look.nose) },
     uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uHit: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoak: { value: new THREE.Vector4(0, 0, 0, 0) },
     uRim: { value: new THREE.Color(0, 0, 0) }, uAO: { value: 1 }, uEnvT: { value: new THREE.Color(1, 1, 1) }, uSunK: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) },
     uFade: { value: 1 }, uCut: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uCutT: { value: new THREE.Vector3() }, uCutN: { value: 0 }, uCutC: { value: new THREE.Color(.4, 1.6, 3) }
@@ -62,25 +62,25 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
       drain = uDye>.999 ? 1. : uDye<.001 ? 0. : drain;
       body = mix(uTan, body, drain); pat = mix(mix(uTan*1.25+.05, uTanPad, clamp(isPad,0.,1.)), pat, drain);
       vec3 col = mix(body, pat, gReg.x); col = mix(col, uNose, gReg.y);
-      col *= mix(.93,1.08,st.g) * mix(.84,1.13,mid.b) * mix(.92,1.07,lo.b);
+      col *= mix(.80,1.17,st.g) * mix(.94,1.06,mid.b) * mix(.95,1.05,lo.b);
       col *= mix(1.,.45,gReg.w*(1.-vShell*.4));
       gWet = uSoak.y <= 0. ? 0. : uSoak.y*(1.-smoothstep(uSoak.x-.05,uSoak.x+.04, vRest.y+(mid.b-.5)*.14+(lo.r-.5)*.10)); col *= mix(vec3(1.), vec3(.50,.55,.62), gWet);
       gSnow = 0.; if (uSoak.z > 0.) { float up = dot(normalize(vNormal), viewMatrix[1].xyz); gSnow = smoothstep(.98-uSoak.z*.72, 1.24-uSoak.z*.72, up+(mid.b-.5)*.55+(st.g-.5)*.22)*smoothstep(0.,.12,uSoak.z); col = mix(col, vec3(.84,.89,.97), gSnow); }
       col += edgeWet(uDye, drain, uTanPad);
-      float depthAO = mix(.48,1.16, pow(vShell,.8)); if (vShell<.001) depthAO=.44;
+      float depthAO = mix(.40,1.20, pow(vShell,.75)); if (vShell<.001) depthAO=.44;
       ${shells ? '' : 'depthAO = .98;'}
       gSlit = 0.; gHot = 0.; if (uCutN > .5) { vec2 k = cuts(vRest, mid.b); gSlit = k.x; gHot = k.y; if (gSlit > .5 && vShell > .62) discard; col = mix(col, vec3(.90,.86,.78)*mix(.62,1.12,st.g), gSlit*.94); }   // stuffing shows through
       if (uFade < 1.) { if (uHard > .5) { ivec2 bp = ivec2(gl_FragCoord.xy) & 3; int bi = (bp.x ^ bp.y) * 4 + bp.y * 2; float bt = (float((bi & 15)) + .5) / 16.; if (uFade < bt) discard; } else { a *= uFade; if (a < .04) discard; } }
       diffuseColor = vec4(col*mix(1.,depthAO,mix(1.,.6,gReg.y)*(1.-gSlit*.5)), a);`).replace('void main() {', `vec3 edgeWet(float d,float k,vec3 c){ return c*(k*(1.-k))*1.6*step(d,.999); }
       void main() {`).replace('#include <normal_fragment_maps>', `
       { vec3 g = vec3(texture(uNoise,vRest*3.1+vec3(.02,0.,0.)+.3).b, texture(uNoise,vRest*3.1+vec3(0.,.02,0.)+.3).b, texture(uNoise,vRest*3.1+vec3(0.,0.,.02)+.3).b)-mid.b;
-        vec3 h = vec3(st.r-gN2.r, st.g-.5, gN2.r-st.r); normal = normalize(normal - g*1.7 + h*.10); }`).replace('#include <aomap_fragment>', `
+        vec3 h = vec3(st.r-gN2.r, st.g-.5, gN2.r-st.r); normal = normalize(normal - g*.75 + h*.24); }`).replace('#include <aomap_fragment>', `
       { float o = mix(1., vAo, .9)*uAO; reflectedLight.indirectDiffuse *= uEnvT; reflectedLight.indirectSpecular *= uEnvT; reflectedLight.directDiffuse *= uSunK; reflectedLight.directSpecular *= uSunK; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11)))*(col/max(.02,dot(col,vec3(.3,.59,.11)))), .55); reflectedLight.indirectDiffuse *= o*o; reflectedLight.directDiffuse *= mix(1.,o,.5); reflectedLight.indirectSpecular *= .15*o; reflectedLight.directSpecular *= .12; }`).replace('#include <opaque_fragment>', `
       { vec3 V = normalize(vViewPosition); float ndv = saturate(dot(normalize(vNormal), V)); float f = pow(1.-ndv, 2.6);
         { vec3 nv = normalize(normal), K = normalize(vec3(.42,.62,.70)); float w = saturate(dot(nv,K)*.62+.38); w *= w;   // soft key that follows the camera, so faces always read
           outgoingLight += diffuseColor.rgb*uKey*w*mix(.35,1.,vAo); }
         if (gWet > .01) { vec3 H = normalize(normalize(vec3(.42,.62,.70))+V); float sp = pow(saturate(dot(normalize(mix(normalize(vNormal),normalize(normal),.6)),H)),26.); outgoingLight += uKey*sp*gWet*(.10+.35*st.g)*(.3+.7*vAo); }
-        vec3 fuzz = reflectedLight.indirectDiffuse*f*1.9*(1.-.5*gWet) + diffuseColor.rgb*uKey*pow(1.-ndv,1.8)*(.10+.45*vShell); vec3 Lv = normalize((viewMatrix*vec4(uSunDir,0.)).xyz);
+        vec3 fuzz = reflectedLight.indirectDiffuse*f*1.9*(1.-.5*gWet) + diffuseColor.rgb*uKey*pow(1.-ndv,1.6)*(.12+.80*vShell)*(.6+.8*st.g); vec3 Lv = normalize((viewMatrix*vec4(uSunDir,0.)).xyz);
         float back = pow(saturate(dot(-V,Lv)*.6+.4),2.); float lit = saturate(dot(normalize(vNormal),Lv)*.8+.45);
         fuzz += uRim*back*lit*pow(1.-ndv,1.7)*(.30+.95*vShell)*mix(vec3(1.),col*2.2,.65)*smoothstep(-.01,.14,vRest.y);
         outgoingLight += fuzz*(vAo) + uFlash*(.35+f*1.6) + uGlow*f + uCutC*gHot*1.4; }

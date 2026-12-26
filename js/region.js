@@ -7,20 +7,22 @@ import { uDoor } from './world.js';
 import { furnish, resettle } from './level.js';
 import { skyDome, panes } from './sky.js';
 import { behind } from './glass.js';
-export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, tTr: { value: null }, uTr: { value: new THREE.Vector4() } };
+import { DETAIL, uDet } from './detail.js';
+import { round } from './round.js';
+export const shared = { uDoor, uDet, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, tTr: { value: null }, uTr: { value: new THREE.Vector4() } };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
-  shop: { air: 1.3, lift: 2.1, ps: .22, fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, fs: .8, rim: [1.0, .62, .42] },
+  shop: { up: 2.1, air: 1.3, lift: 2.7, ps: .22, fog: [.20, .105, .10], fd: .013, tint: [1.06, .99, .93], key: [.80, .70, .66], amp: 1.5, env: .62, fs: .8, rim: [1.0, .62, .42] },
   laundry: { air: 0.8, fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, fs: .32, rim: [.45, .85, 1.0] },
-  garden: { air: 0.32, fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .42, ps: .29, rim: [.62, .85, 1.25] },
+  garden: { lift: .8, air: 0.32, fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .42, ps: .29, rim: [.62, .85, 1.25] },
   fort: { air: 0.6, fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, fs: .42, ps: .36, sk: .72, rim: [.95, .62, .72] },
-  walls: { lift: .8, fog: [.085, .055, .045], fd: .020, tint: [1.05, .99, .92], key: [.80, .69, .60], amp: 1.9, env: .5, fs: .55, ps: .4, rim: [1.0, .70, .46] },
-  kitchen: { lift: .8, fog: [.075, .085, .115], fd: .013, tint: [1.02, 1.0, .98], key: [.70, .70, .74], amp: 1.6, env: .55, fs: .42, rim: [.80, .80, 1.0] },
-  rail: { lift: .75, fog: [.11, .075, .13], fd: .013, tint: [1.04, .99, .98], key: [.76, .68, .72], amp: 1.6, env: .55, fs: .5, rim: [1.0, .74, .70] },
+  walls: { up: 1.6, lift: 1.2, fog: [.085, .055, .045], fd: .020, tint: [1.05, .99, .92], key: [.80, .69, .60], amp: 1.9, env: .5, fs: .55, ps: .4, rim: [1.0, .70, .46] },
+  kitchen: { up: 2.6, lift: 1.9, fog: [.075, .085, .115], fd: .013, tint: [1.02, 1.0, .98], key: [.70, .70, .74], amp: 1.6, env: .55, fs: .42, rim: [.80, .80, 1.0] },
+  rail: { lift: 1.25, fog: [.11, .075, .13], fd: .013, tint: [1.04, .99, .98], key: [.76, .68, .72], amp: 1.6, env: .55, fs: .5, rim: [1.0, .74, .70] },
   attic: { air: 1.8, lift: 1.1, fog: [.055, .065, .105], fd: .016, tint: [.98, 1.0, 1.05], key: [.58, .63, .78], amp: 1.8, env: .5, fs: .4, ps: .32, rim: [.70, .85, 1.2] },
   bath: { air: 0.5, fog: [.085, .080, .100], fd: .019, tint: [1.03, .99, 1.0], key: [.80, .73, .78], amp: 2.15, env: .6, fs: .46, rim: [1.0, .74, .72], deep: [.035, .16, .18, .62] },
   roof: { air: 0.7, fog: [.052, .072, .135], fd: .0125, tint: [.84, .93, 1.12], key: [.50, .58, .84], amp: .92, env: .42, fs: .5, ps: .32, rim: [.75, .92, 1.35], snow: 1 },
-  lounge: { air: 0.35, fog: [.120, .070, .060], fd: .0075, tint: [1.05, .99, .94], key: [.84, .70, .60], amp: 1.6, env: .6, fs: .6, ps: .3, rim: [1.0, .66, .44] },
+  lounge: { up: 1.35, lift: 1.3, air: 0.35, fog: [.120, .070, .060], fd: .0075, tint: [1.05, .99, .94], key: [.84, .70, .60], amp: 1.6, env: .6, fs: .6, ps: .3, rim: [1.0, .66, .44] },
   meadow: { blue: .65, air: 0.16, lift: .5, fog: [.50, .27, .17], fd: .0065, tint: [1.06, 1.0, .92], key: [.90, .76, .62], amp: 1.5, env: .62, fs: .7, ps: .5, rim: [1.5, .92, .46], grass: [[.150, .105, .030], [.300, .200, .062], [1.25, 1.12, .86], [.62, .46, .34], [.86, .70, .46]], sward: 1.4 }
 };
 /** Order in which the rooms come in. */
@@ -44,12 +46,12 @@ float dyn(vec4 s){ if(uShK<.01) return 1.; vec3 q=s.xyz/s.w; if(q.x<.02||q.x>.98
 const HT = /* glsl */`uniform sampler2D tHt; uniform vec4 uHt; float hAt(vec2 p){ return uHt.w>0. ? textureLod(tHt,((p-uHt.xy)*uHt.z+.5)/vec2(textureSize(tHt,0)),0.).r : 0.; }`;
 function uber({ lm = false, inst = false } = {}) {
   return {
-    vertexShader: `attribute vec4 color; ${lm ? 'attribute vec2 uv1; varying vec2 vLm;' : ''} ${inst ? 'attribute vec3 iTint;' : ''} varying vec3 vN,vP,vT; varying vec2 vU; varying float vVy; flat varying int vK; varying vec4 vS; uniform mat4 uShM; uniform float uTime; ${HT}
+    vertexShader: `attribute vec4 color; ${lm ? 'attribute vec2 uv1; varying vec2 vLm;' : ''} ${inst ? 'attribute vec3 iTint;' : ''} varying vec3 vN,vP,vT,vO; varying vec2 vU; varying float vVy; flat varying int vK; varying vec4 vS; uniform mat4 uShM; uniform float uTime; ${HT}
     void main(){ vU=uv; int k=int(color.a*255.+.5); vT=color.rgb*color.rgb; vec3 p=position,n=normal; ${lm ? 'vLm=uv1;' : ''}
-      ${inst ? 'vec4 w=instanceMatrix*vec4(p,1.); n=normalize(mat3(instanceMatrix)*n); vec3 org=instanceMatrix[3].xyz; if(k>=32) vT*=iTint*iTint*2.;' : 'vec4 w=vec4(p,1.); vec3 org=p;'}
+      ${inst ? 'vec4 w=instanceMatrix*vec4(p,1.); n=normalize(mat3(instanceMatrix)*n); vec3 org=instanceMatrix[3].xyz; vO=p*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz))+fract(dot(iTint,vec3(91.7,37.3,53.9)))*7.; if(k>=32) vT*=iTint*iTint*2.;' : 'vec4 w=vec4(p,1.); vec3 org=p; vO=p;'}
       k=k%32; if(k==6){ float h=max(0.,w.y-org.y); float t=uTime*1.1+org.x*.35+org.z*.27; w.xz+=(vec2(sin(t)+.5*sin(t*2.3+1.),cos(t*.83)*.6)*.030*h + vec2(sin(uTime*2.7+p.x*5.+p.z*4.),cos(uTime*3.1+p.y*5.))*.010*min(1.,h)); }
       vK=k; vN=n; vP=w.xyz; vVy=w.y-(uHt.w>0.?hAt(${inst ? 'org.xz' : 'w.xz'}):0.); vS=uShM*w; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `${COMMON} varying vec3 vN,vP,vT; varying vec2 vU; varying float vVy; flat varying int vK; varying vec4 vS; ${lm ? 'varying vec2 vLm; uniform sampler2D tLm,tLs;' : ''}
+    fragmentShader: `${COMMON}${DETAIL} varying vec3 vN,vP,vT,vO; varying vec2 vU; varying float vVy; flat varying int vK; varying vec4 vS; ${lm ? 'varying vec2 vLm; uniform sampler2D tLm,tLs;' : ''}
     uniform sampler2D tWd,tWn,tPl,tPn,tTi,tTn,tSo,tSn; uniform float uWet,uSnow; uniform vec3 uAmb; uniform vec4 uSee,uDeep,uTr; uniform sampler2D tTr;
     void main(){ ${inst ? 'if(vK==6&&uSee.w>0.){ vec3 a=uSee.xyz-cameraPosition, b=vP-cameraPosition; float L=length(a); a/=L; float t=dot(b,a), e=length(b-a*t); float f=max(smoothstep(1.3,.5,length(b)),smoothstep(L*.92,L*.75,t)*step(0.,t)*smoothstep(.85,.35,e))*uSee.w; if(f>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<f*.92) discard; }' : ''}
       vec3 N=vN/max(length(vN),1e-3), V=normalize(cameraPosition-vP); if(vK==6&&dot(N,V)<0.) N=-N; vec3 Ng=N; vec2 dx=dFdx(vU),dy=dFdy(vU); vec3 a=vT, nm=vec3(0.,0.,1.); float rough=.85,spec=.04,sheen=0.,ns=.8;
@@ -61,6 +63,8 @@ function uber({ lm = false, inst = false } = {}) {
       else if(vK==3){ rough=.26; spec=.055; } else if(vK==4){ rough=.32; spec=.6; } else if(vK==6){ sheen=.25; spec=.035; rough=.46; if(vU.x>=0.&&vU.x<=1.&&vU.y>=0.&&vU.y<=1.){ float u=abs(vU.x-.5)*2., far=max(abs(dx.y),abs(dy.y))*11., q=abs(fract((vU.y-u*.20)*11.)-.5)*2., rib=smoothstep(.14,.03,u), vein=smoothstep(.70,1.,q)*smoothstep(.55,.15,far)*(1.-rib); vec3 g=texture(uNoise,vP*1.9).rgb; a*=.88+.20*g.b+.08*g.r; a*=1.-.22*vein*(a.g>max(a.r,a.b)?1.:.4); a=mix(a,a*vec3(1.45,1.32,1.1)+.012,rib*.55); a*=mix(vec3(.72,.80,.78),vec3(1.12,1.06,.92),smoothstep(0.,.9,vU.y)); float pt=a.g>max(a.r,a.b)?1.:.3, hh=(-vein*.0030-rib*.0045)*pt*smoothstep(.30,.08,far); vec3 q0=dFdx(vP),q1=dFdy(vP),r1=cross(q1,N),r2=cross(N,q0); float dt=dot(q0,r1); if(abs(dt)>1e-9) N=normalize(N-clamp((dFdx(hh)*r1+dFdy(hh)*r2)/dt,-.35,.35)); } } else if(vK==9){ rough=.06; spec=.10; }
       if(vK==5){ gl_FragColor=vec4(vT*8.,1.); return; }
       if(vK==0||vK==1||vK>=7&&vK<9){ vec3 q0=dFdx(vP),q1=dFdy(vP); vec3 r1=cross(q1,N),r2=cross(N,q0); float det=dot(q0,r1); vec3 T=(r1*dx.x+r2*dy.x)*sign(det), B=(r1*dx.y+r2*dy.y)*sign(det); float m=max(dot(T,T),dot(B,B)); if(m>0.){ float iv=inversesqrt(m); N=normalize(N+(T*iv*nm.x+B*iv*nm.y)*ns); } }
+      if(uDet>.5&&vK==0){ vec3 lo=textureLod(tWd,vU,6.).rgb*vT; a=mix(lo,a,.70); }   // calmer grain
+      detail(vK,vO,Ng,vVy,a,N,rough,spec);
       float sn=0.; if(uSnow>0.||vK==10){ vec3 q=texture(uNoise,vP*vec3(.17,.17,.17)).rgb; sn=vK==10?1.:vK==6?0.:smoothstep(.50,.72,Ng.y+(q.b-.5)*.7)*uSnow; if(sn>0.){ a=mix(a,vec3(.76,.83,.95)*(.90+.16*q.g),sn); rough=mix(rough,.92,sn); spec=mix(spec,.02,sn); sheen=mix(sheen,.35,sn); float e=.012; vec3 k=vP*.42; float m0=texture(uNoise,k).b; vec3 g=vec3(texture(uNoise,k+vec3(e,0.,0.)).b-m0,0.,texture(uNoise,k+vec3(0.,0.,e)).b-m0); N=normalize(mix(N,normalize(Ng-g*3.2),sn)); if(uTr.w>0.&&Ng.y>.45){ vec2 q2=(vP.xz-uTr.xy)*uTr.z; if(q2.x>0.&&q2.x<1.&&q2.y>0.&&q2.y<1.){ float s1=uTr.z*.055, t0=texture2D(tTr,q2).r; vec2 tg=vec2(texture2D(tTr,q2+vec2(s1,0.)).r-texture2D(tTr,q2-vec2(s1,0.)).r,texture2D(tTr,q2+vec2(0.,s1)).r-texture2D(tTr,q2-vec2(0.,s1)).r); N=normalize(N+vec3(tg.x,0.,tg.y)*.85*sn); a*=mix(vec3(1.),vec3(.60,.69,.86),t0*sn*.85); } } } }
       vec3 uvw=vuv(vP+Ng*.35,vVy+Ng.y*.35); vec4 A=texture(tVa,uvw); vec3 D=texture(tVb,uvw).xyz*2.-1.; float sh=dyn(vS); vec3 E; float sv;
       ${lm ? `vec3 L=texture2D(tLm,vLm).rgb; E=L*L*${LM.toFixed(1)}; float ms=texture2D(tLs,vLm).r; float nl=max(.05,dot(Ng,-uSunD)); sv=ms*sh; E*=clamp(1.+dot(N-Ng,D*1.4+vec3(0.,.35,0.)),.35,1.8); E+=uSunC*sv*clamp(dot(N,-uSunD)/nl,.0,1.8);`
@@ -70,7 +74,7 @@ function uber({ lm = false, inst = false } = {}) {
       col+=a*sheen*E*pow(1.-nv,2.4)*.32;
       if(sn>.2){ float ds=length(cameraPosition-vP); if(ds<16.){ vec3 g=floor(vP*42.); float h=fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453); float w=fract(h*13.+dot(V,vec3(2.1,3.3,1.7))*1.7); col+=E*smoothstep(.985,1.,h)*smoothstep(.72,.95,w)*sn*2.2*smoothstep(16.,5.,ds); } }
       if(uWet>-90.){ float w=smoothstep(uWet+.02,uWet-.05,vP.y); if(w>0.){ vec2 c=vP.xz*.9; float t=uTime*.45; float k=texture(uNoise,vec3(c*.30+t*.03,t*.05)).b+texture(uNoise,vec3(c.yx*.33-t*.02,t*.04+.5)).b; float cs=pow(1.-abs(k-1.),9.); col*=mix(vec3(1.),vec3(.50,.80,.82),w); col+=a*E*cs*w*.35; if(uDeep.w>0.){ float d=uWet-vP.y; col=mix(uDeep.rgb*(E*.5+.06),col,exp(-d*uDeep.w)); } } }
-      gl_FragColor=vec4(col*uShade,1.); }`.replace('void main(){', 'uniform float uHasH; void main(){')
+      float gl=spec>0.&&vK!=6?clamp((1.-rough*1.12)*1.35,0.,1.)*(vK==4?1.:.62+spec*6.):0.; if(uWet>-90.&&vP.y<uWet) gl=0.; gl_FragColor=vec4(col*uShade,-min(gl,1.)); }`.replace('void main(){', 'uniform float uHasH; void main(){')
   };
 }
 const WATER = {
@@ -165,7 +169,7 @@ export class Open {
   async load(onStep) {
     const { fromBase64, unpack } = await import('./util.js'), get = async f => { const r = await fetch('assets/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return unpack(fromBase64([new Uint8Array(await r.arrayBuffer())])); }, tl = async (f, c) => { const t = await rgbTex('assets/' + f); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const again = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 3) throw e; await new Promise(q => setTimeout(q, 700 * 2 ** i)); } };
-    if (!this.kit) { const [k, ti, tn, so, sn] = await again(() => Promise.all([get('w_kit.txt'), tl('tile.jpg', 1), tl('tile_n.jpg'), tl('soil.jpg', 1), tl('soil_n.jpg')])); this.kit = parseBin(k); shared.tWd.value = this.tex.wood; shared.tWn.value = this.tex.wood_n; shared.tPl.value = this.tex.plaster; shared.tPn.value = this.tex.plaster_n; shared.tTi.value = ti; shared.tTn.value = tn; shared.tSo.value = so; shared.tSn.value = sn; }
+    if (!this.kit) { const [k, ti, tn, so, sn] = await again(() => Promise.all([get('w_kit.txt'), tl('tile.jpg', 1), tl('tile_n.jpg'), tl('soil.jpg', 1), tl('soil_n.jpg')])); this.kit = parseBin(k); if (!this.plain) round(this.kit); shared.tWd.value = this.tex.wood; shared.tWn.value = this.tex.wood_n; shared.tPl.value = this.tex.plaster; shared.tPn.value = this.tex.plaster_n; shared.tTi.value = ti; shared.tTn.value = tn; shared.tSo.value = so; shared.tSn.value = sn; }
     const one = async n => { const [b, g, gs, t, ts] = await Promise.all([get(`w_${n}.txt`), ...['g', 'gs', 't', 'ts'].map(s => rgbTex(`assets/w_${n}_${s}.webp`))]); return [n, parseBin(b), { g, gs, t, ts }]; }, add = ([n, b, l]) => { if (b.head.terrain) this.field.hills.push({ ...b.head.terrain, h: b.geo.terrain.attributes.h.array }); resettle(b, (x, z) => this.field.ground(x, z, 30)); this.field.load(b.head.col); furnish(b, this.field); if (b.head.water) this.field.water.push(b.head.water); this.r[n] = new Region(this, b, l); onStep?.(n); };
     for (const n of ROOMS) { if (!this.r[n]) add(await again(() => one(n))); this.ready = true; } this.all = true;
   }

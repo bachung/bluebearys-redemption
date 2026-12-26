@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { parseBin, fromBase64, unpack, strandNoise, clamp, damp, dampAng, angDiff, lerp, Spring, rand } from './util.js';
+import { uDet } from './detail.js';
 import { furShared } from './fur.js';
 import { Bear, setBearSource } from './bear.js';
 import { REST, poseCopy } from './anim.js';
@@ -25,7 +26,7 @@ import { katana, scabbard, mallet, orb, orbMat } from './weapons.js';
 import { sash } from './outfit.js';
 import { Gfx } from './gfx.js';
 import { Field, CLIMB } from './field.js';
-import { Open, shared } from './region.js';
+import { Open, shared, PLACE } from './region.js';
 import { Trail } from './air.js';
 import { sense } from './music.js';
 import { again } from './again.js';
@@ -36,6 +37,8 @@ const $ = i => document.getElementById(i), DBG = new URLSearchParams(location.se
 const store = { get() { try { return JSON.parse(localStorage.getItem('bluebeary.v1')) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem('bluebeary.v1', JSON.stringify({ ...store.get(), ...o })); } catch { } } };
 const canvas = $('c'); let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch { $('load').innerHTML = '<p>This game needs WebGL 2. Try another browser, or turn on hardware acceleration.</p>'; throw new Error('no webgl'); }
+// The scene keeps how shiny each spot is in the alpha channel, below nought. Glows and glass drawn over it must leave that alone.
+{ const gl = renderer.getContext(), f = gl.blendFuncSeparate.bind(gl); gl.blendFuncSeparate = (a, b, c, d) => f(a, b, gl.ZERO, b === gl.ONE ? gl.ONE : d); }
 { const p = renderer.getContext().getExtension('WEBGL_provoking_vertex'); p?.provokingVertexWEBGL(p.FIRST_VERTEX_CONVENTION_WEBGL); }   // flat values come cheaper that way on Windows
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .08, 60), input = new Input(canvas), audio = new Audio(), hud = new Hud2(camera);
@@ -55,7 +58,7 @@ const coarse = matchMedia('(pointer:coarse)').matches; let trail, post, world, f
 let V;   // graphics settings in force
 function resize() {
   V = gfx.v; const w = innerWidth, h = innerHeight, d = gfx.scale; renderer.setPixelRatio(d); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); furShared.uHard.value = V.aa ? 0 : 1;
-  if (post) { const pw = Math.max(2, Math.floor(w * d)), ph = Math.max(2, Math.floor(h * d)); Object.assign(post.q, { samples: V.aa, shafts: V.shafts, bloom: V.bloom, ao: V.ao, blur: V.mblur, sharp: V.sharp, grain: V.grain, bright: V.bright }); setLook(post.fin.uniforms, V.look); post.setSize(pw, ph); world.mirror.size(pw, ph, [0, 2.6, 1.7][V.refl]); }
+  if (post) { const pw = Math.max(2, Math.floor(w * d)), ph = Math.max(2, Math.floor(h * d)); Object.assign(post.q, { samples: V.aa, shafts: V.shafts, bloom: V.bloom, ao: V.ao, gi: V.gi, ssr: V.ssr, blur: V.mblur, sharp: V.sharp, grain: V.grain, bright: V.bright }); uDet.value = V.det ? 1 : 0; document.body.classList.toggle('full', V.hud === 'full'); setLook(post.fin.uniforms, V.look); post.setSize(pw, ph); world.mirror.size(pw, ph, [0, 2.6, 1.7][V.refl]); }
   if (open) open.q = V.fx >= 1 ? 1 : V.fx >= .5 ? .7 : .45; if (world) { world.dustU.uPx.value = h * d; world.shadowSize(V.shadow); } if (fx) fx.q = V.fx; gfx.sync();
 }
 const bears = () => cast.length ? cast.flatMap(c => c.b || []) : [game.player, ...game.foes, ...game.pals.filter(p => !game.foes.includes(p))].map(e => e.bear), fv = new THREE.Vector3();
@@ -245,7 +248,7 @@ function tick(rdt, raw) {
   input.poll(rdt); if (input.active) input.nav.length = 0; nav.tick(rdt); if (!input.active && !photo.on) input.lx = input.ly = 0; if (body.classList.contains('title')) input.take();
   if (input.hit.includes('pause')) { input.hit = input.hit.filter(x => x !== 'pause'); if (!paused) pause(); } { const m = input.hit.includes('map'), s = game?.story && input.hit.includes('swap') && !game.foes.some(e => !e.dead && !e.calm); if (m || s) { input.hit = input.hit.filter(x => x !== 'map' && x !== 'swap'); if (game?.story && !paused && game.state === 'play' && !game.duo) openMap(); } } if (paused) { input.take(); if (!$('sew').hidden) { sense(game, audio.band.s, true); audio.update(); } if (photo.on) { photo.update(rdt); if (game.story) { open.update(.0001, camera, game.player.pos, near()); game.covering(); } renderer.info.reset(); lods(1); post.render(scene, camera, rdt, bears()); photo.shot(canvas); return; } if (!$('gfx').hidden && !cast.length) { renderer.info.reset(); lods(1); post.render(scene, camera, .016, bears()); gfx.frame(raw || .016); } return; }
   furShared.uTime.value += rdt; orbMat.uniforms.uT.value += rdt; const f = post.fin.uniforms;
-  if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); { const L = near(); open.update(rdt, camera, game.player.pos, L); trail.tick(rdt, open.zone, L, shared); game.covering(); } } lods(rdt); hud.update(game, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut' || game.still > 0; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = game.story && open.ready ? open.eyes(rdt, camera, game.player.pos) : 1; }
+  if (cast.length) { poster(rdt); f.uE.value = 1.0; f.uB.value = .16; f.uDof.value = 0; } else { game.update(rdt); cam.update(rdt * lerp(1, game.scale, .5)); if (game.story) { camera.updateMatrixWorld(); { const L = near(); open.update(rdt, camera, game.player.pos, L); trail.tick(rdt, open.zone, L, shared); game.covering(); } } lods(rdt); hud.update(game, rdt); f.uLift.value = damp(f.uLift.value, (game.story && PLACE[open.zone]?.up) || 1, 2, rdt); f.uDof.value = V.dof ? cam.dof : 0; post.dof.uniforms.uFoc.value = cam.foc; f.uFlash.value = game.flash; fx.ambient(rdt * Math.max(.15, game.scale), camera.position, game.player.gy); audio.hush = !!game.sf && game.sf.ph !== 'drop' && game.sf.ph !== 'cut' || game.still > 0; f.uHurt.value = Math.max(hud.hurtV * .55, game.player.hp < 30 && game.state === 'play' ? .16 + .08 * Math.sin(now2 += rdt * 5) : 0); f.uSlow.value = damp(f.uSlow.value, game.slowT > 0 && game.slowK < .5 && game.state === 'play' ? .8 : 0, 10, rdt); f.uCA.value = game.shakeV * .035 * Math.min(1, V.shake) + f.uSlow.value * .012; f.uB.value = .125; f.uE.value = game.story && open.ready ? open.eyes(rdt, camera, game.player.pos) : 1; }
   fade = Math.max(0, fade - rdt * 1.7); f.uFade.value = fade * fade; if (!cast.length) { audio.ear = camera; audio.floor = FLOOR[game.open?.where(game.player.pos.x, game.player.pos.z)] || 'wood'; } if (!cast.length) { sense(game, audio.band.s); audio.low(!!audio.band.s.low); } audio.update(); renderer.info.reset(); post.render(scene, camera, rdt, bears()); if (raw) gfx.frame(raw);
 } let now2 = 0;
 /** The workshop as solid shapes, with its double door in the south wall. */

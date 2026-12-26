@@ -122,6 +122,8 @@ Then open http://localhost:8000.
 
 - `index.html`, `css/`, `js/`: the game
 - `assets/`: models, textures and baked light
+- `js/cortao.js`: soft shadows in corners, bounced colour and reflections, worked out on screen. The shadows are a WebGL 2 port of [CORTAO](https://github.com/theagentd/CORTAO) by Daniel Isheden, MIT licensed (the licence is at the top of the file)
+- `js/detail.js`: weave, scratches, worn edges and dust on every surface; `js/round.js` rounds off the coarse shapes when the game loads
 - `vendor/`: [three.js](https://threejs.org), MIT licensed
 - `tools/`: the Python and Blender scripts that made the assets (the source `.blend` is not included)
 - To add a part of the house: build it as a function in `tools/regions.py`, list it in `ROOMS` and `PLACE` in `js/region.js`, then give it props in `js/level.js` and bears in `js/camps.js`

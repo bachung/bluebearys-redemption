@@ -3,25 +3,26 @@ import { clamp } from './util.js';
 const $ = i => document.getElementById(i);
 /** px: pixel budget. refl: 0 off, 1 half detail, 2 full. aa: samples. */
 const PRE = {
-  low: { px: .62e6, fur: 5, shadow: 1024, refl: 0, shafts: 9, ao: false, aa: 2, fx: .6, dof: false, mblur: 0, bloom: true, grain: true, sharp: .5 },
-  medium: { px: 1.25e6, fur: 10, shadow: 2048, refl: 0, shafts: 16, ao: true, aa: 4, fx: 1, dof: true, mblur: .3, bloom: true, grain: true, sharp: .4 },
-  high: { px: 2.3e6, fur: 18, shadow: 2048, refl: 1, shafts: 24, ao: true, aa: 4, fx: 1, dof: true, mblur: .5, bloom: true, grain: true, sharp: .35 },
-  ultra: { px: 5e6, fur: 26, shadow: 4096, refl: 2, shafts: 32, ao: true, aa: 4, fx: 1.5, dof: true, mblur: .5, bloom: true, grain: true, sharp: .3 }
+  low: { px: .62e6, fur: 5, shadow: 1024, refl: 0, shafts: 9, ao: 0, gi: false, ssr: 0, det: false, aa: 2, fx: .6, dof: false, mblur: 0, bloom: true, grain: true, sharp: .5 },
+  medium: { px: 1.25e6, fur: 10, shadow: 2048, refl: 0, shafts: 16, ao: 6, gi: false, ssr: 0, det: true, aa: 4, fx: 1, dof: true, mblur: .3, bloom: true, grain: true, sharp: .4 },
+  high: { px: 2.3e6, fur: 18, shadow: 2048, refl: 1, shafts: 24, ao: 8, gi: true, ssr: 20, det: true, aa: 4, fx: 1, dof: true, mblur: .5, bloom: true, grain: true, sharp: .35 },
+  ultra: { px: 5e6, fur: 26, shadow: 4096, refl: 2, shafts: 32, ao: 14, gi: true, ssr: 32, det: true, aa: 4, fx: 1.5, dof: true, mblur: .5, bloom: true, grain: true, sharp: .3 }
 };
-const BASE = { q: 'auto', cap: 0, fps: false, dyn: false, bright: 1, fov: 48, shake: 1, look: 'none' };
+const BASE = { q: 'auto', cap: 0, fps: false, dyn: false, bright: 1, fov: 48, shake: 1, look: 'none', hud: 'auto' };
 const pct = v => Math.round(v * 100) + '%', on = v => v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
 const ROWS = [
   ['Display'],
   ['q', 'Preset', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra'], ['custom', 'Custom']]],
-  ['res', 'Resolution', { min: .4, max: 1, step: .05 }], ['dyn', 'Lower resolution when slow'], ['cap', 'Frame rate limit', [[0, 'None'], [30, '30'], [60, '60'], [120, '120']]], ['fps', 'Show frame rate'], ['look', 'Look', [['none', 'As it is'], ['film', 'Samurai film, black and white'], ['red', 'Only the red'], ['gold', 'Golden hour'], ['moon', 'Moonlit'], ['faded', 'Old postcard']]], ['bright', 'Brightness', { min: .7, max: 1.4, step: .05, f: pct }],
+  ['res', 'Resolution', { min: .4, max: 1, step: .05 }], ['dyn', 'Lower resolution when slow'], ['cap', 'Frame rate limit', [[0, 'None'], [30, '30'], [60, '60'], [120, '120']]], ['fps', 'Show frame rate'], ['hud', 'Health and skills', [['auto', 'When they matter'], ['full', 'Always shown']]], ['look', 'Look', [['none', 'As it is'], ['film', 'Samurai film, black and white'], ['red', 'Only the red'], ['gold', 'Golden hour'], ['moon', 'Moonlit'], ['faded', 'Old postcard']]], ['bright', 'Brightness', { min: .7, max: 1.4, step: .05, f: pct }],
   ['Detail'],
-  ['fur', 'Fur', [[5, 'Low'], [10, 'Medium'], [18, 'High'], [26, 'Ultra']]], ['shadow', 'Shadows', [[1024, 'Low'], [2048, 'High'], [4096, 'Ultra']]], ['refl', 'Floor reflections', [[0, 'Off'], [1, 'High'], [2, 'Ultra']]], ['shafts', 'Light shafts', [[0, 'Off'], [9, 'Low'], [16, 'Medium'], [24, 'High'], [32, 'Ultra']]], ['aa', 'Edge smoothing', [[0, 'Off'], [2, '2x'], [4, '4x'], [8, '8x']]], ['ao', 'Contact shading'], ['fx', 'Stuffing and sparks', [[.6, 'Fewer'], [1, 'Normal'], [1.5, 'More']]],
+  ['fur', 'Fur', [[5, 'Low'], [10, 'Medium'], [18, 'High'], [26, 'Ultra']]], ['shadow', 'Shadows', [[1024, 'Low'], [2048, 'High'], [4096, 'Ultra']]], ['refl', 'Floor reflections', [[0, 'Off'], [1, 'High'], [2, 'Ultra']]], ['shafts', 'Light shafts', [[0, 'Off'], [9, 'Low'], [16, 'Medium'], [24, 'High'], [32, 'Ultra']]], ['aa', 'Edge smoothing', [[0, 'Off'], [2, '2x'], [4, '4x'], [8, '8x']]], ['ao', 'Contact shading', [[0, 'Off'], [6, 'Medium'], [8, 'High'], [14, 'Ultra']]], ['gi', 'Bounced light'], ['ssr', 'Reflections on shiny things', [[0, 'Off'], [20, 'High'], [32, 'Ultra']]], ['det', 'Fine surface detail'], ['fx', 'Stuffing and sparks', [[.6, 'Fewer'], [1, 'Normal'], [1.5, 'More']]],
   ['Camera'],
   ['fov', 'Field of view', { min: 40, max: 64, step: 1, f: v => v + '°' }], ['shake', 'Camera shake', { min: 0, max: 1.5, step: .1, f: pct }], ['mblur', 'Motion blur', { min: 0, max: 1, step: .1, f: pct }], ['sharp', 'Sharpening', { min: 0, max: 1, step: .05, f: pct }], ['dof', 'Depth of field'], ['bloom', 'Bloom'], ['grain', 'Film grain']
 ];
 export class Gfx {
   /** apply(settings) is called whenever anything changes. */
   constructor(saved, { coarse, force, save, apply }) {
+    if (typeof saved?.own?.ao === 'boolean') saved = { ...saved, own: { ...saved.own, ao: saved.own.ao ? 8 : 0 } };   // it used to be on or off
     this.start = coarse ? 'medium' : 'high'; this.forced = !!PRE[force]; this.save = save; this.apply = apply; this.k = 1; this.set = { ...BASE, ...(saved && typeof saved === 'object' ? saved : {}) }; if (this.forced) this.set = { ...this.set, q: force }; if (!PRE[this.set.q] && this.set.q !== 'custom') this.set.q = 'auto'; this.tier = PRE[this.set.q] ? this.set.q : this.start; this.reset(); this.nextT = 0; this.fN = 0; this.fT = 0; this.build();
   }
   reset() { this.k = 1; this.t = 0; this.acc = 0; this.n = 0; this.good = 0; this.rise = -99; this.hold = 0; }

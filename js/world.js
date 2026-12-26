@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp } from './util.js';
 import { furShared } from './fur.js';
+import { DETAIL, uDet } from './detail.js';
 export const BOUNDS = { x: 7.0, z0: -6.1, z1: 6.0 };            // walkable floor
 export const ROCKS = [[-7.4, 2.6, .8], [-6.75, 3.75, .6], [7.0, 3.6, .7], [7.1, -5.9, .7], [-7.2, -6.9, .7], [-6.0, 5.4, 1.25], [6.3, -6.8, .8], [-7.9, -.1, .7]];
 export function collide(p, r) {
@@ -9,15 +10,16 @@ export function collide(p, r) {
   for (const [x, z, R] of ROCKS) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = R + r; if (d < m && d > 1e-4) { p.x = x + dx / d * m; p.z = z + dz / d * m; } }
   p.x = clamp(p.x, -BOUNDS.x + r, BOUNDS.x - r); p.z = clamp(p.z, BOUNDS.z0 + r, BOUNDS.z1 - r);
 }
-function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null, hole = false } = {}) {
+function baked(opt, { lm, lmax, env = 1, sat = 1, lift = 0, mirror = null, hole = false, kind = 0 } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, ...opt });
-  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V') + (mirror ? 'M' : '') + (hole ? 'H' : '');
+  m.customProgramCacheKey = () => 'baked' + (lm ? 'L' : 'V') + (mirror ? 'M' : '') + (hole ? 'H' : '') + kind;
   m.onBeforeCompile = s => {
-    s.uniforms.tLM = { value: lm }; s.uniforms.uLmax = { value: lmax }; s.uniforms.uEnvK = { value: env }; s.uniforms.uSat = { value: sat }; s.uniforms.uLift = { value: lift }; s.uniforms.uAmb = uAmb;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; varying vec3 vTint; ${lm ? 'attribute vec2 uv1; varying vec2 vLM;' : 'attribute vec4 light; varying vec3 vL;'}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvTint = color.rgb*color.rgb; ${lm ? 'vLM = uv1;' : 'vL = light.rgb;'}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uLmax,uEnvK,uSat,uLift; uniform vec3 uAmb; varying vec3 vTint; ${lm ? 'uniform sampler2D tLM; varying vec2 vLM;' : 'varying vec3 vL;'}`)
-      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vTint; diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))), diffuseColor.rgb, uSat) + uLift;')
+    s.uniforms.tLM = { value: lm }; s.uniforms.uLmax = { value: lmax }; s.uniforms.uEnvK = { value: env }; s.uniforms.uSat = { value: sat }; s.uniforms.uLift = { value: lift }; s.uniforms.uAmb = uAmb; s.uniforms.uDet = uDet; s.uniforms.uNoise = furShared.uNoise;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 color; varying vec3 vTint, vO, vON; ${lm ? 'attribute vec2 uv1; varying vec2 vLM;' : 'attribute vec4 light; varying vec3 vL;'}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvO = position; vON = normal; vTint = color.rgb*color.rgb; ${lm ? 'vLM = uv1;' : 'vL = light.rgb;'}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler3D; uniform sampler3D uNoise; ${DETAIL} uniform float uLmax,uEnvK,uSat,uLift; uniform vec3 uAmb; varying vec3 vTint, vO, vON; ${lm ? 'uniform sampler2D tLM; varying vec2 vLM;' : 'varying vec3 vL;'}`)
+      .replace('#include <color_fragment>', (kind === 0 ? '#ifdef USE_MAP\nif(uDet>.5) diffuseColor.rgb = mix(textureLod(map,vMapUv,6.).rgb, diffuseColor.rgb, .74);\n#endif\n' : '') + 'diffuseColor.rgb *= vTint; diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))), diffuseColor.rgb, uSat) + uLift;')
+      .replace('#include <lights_physical_fragment>', `{ vec3 wN = normalize(vON), n2 = wN, al = diffuseColor.rgb; float sp = .04; detail(${kind}, vO, wN, vO.y, al, n2, roughnessFactor, sp); diffuseColor.rgb = al; normal = normalize(normal + (viewMatrix*vec4(n2-wN,0.)).xyz); }\n#include <lights_physical_fragment>`)
       .replace('#include <lights_fragment_maps>', `
         vec3 bl = ${lm ? 'texture2D(tLM, vLM).rgb' : 'vL'}; bl = bl*bl*uLmax*1.45*uAmb;
         { vec3 gN = normalize(vNormal); float up = dot(geometryNormal-gN, normalize(viewMatrix[1].xyz*.6+vec3(0.,0.,.4))); bl *= clamp(1.+up*.9,.35,1.7); }   // keep the normal map alive under baked light
@@ -86,10 +88,10 @@ export class World {
     const nm = (k, s) => ({ map: tex[k], normalMap: tex[k + '_n'], normalScale: new THREE.Vector2(s, s) });
     const mats = {
       floor: baked({ ...nm('wood', .6), roughness: .58 }, { lm: tex.lm_floor, lmax: L.floor, env: 1.1, sat: .74, lift: .012, mirror: this.mirror }),
-      shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7, hole: true }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4, hole: true }),
+      shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7, hole: true }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4, hole: true, kind: 1 }),
       furn: baked({ ...nm('wood', .8), roughness: .62 }, { lm: tex.lm_furn, lmax: L.furn, env: .9, hole: true }),
-      wood: baked({ ...nm('wood', .8), roughness: .62 }, { lmax: L.small, env: .9 }), cloth: baked({ roughness: .95 }, { lmax: L.small, env: .3 }), gloss: baked({ roughness: .28 }, { lmax: L.small, env: 1 }), metal: baked({ roughness: .36, metalness: .75 }, { lmax: L.small, env: 1.6 }),
-      banner: baked({ map: tex.banner, roughness: .95, side: THREE.DoubleSide }, { lmax: L.small, env: .3 }), under: new THREE.MeshBasicMaterial({ color: '#050302' }),
+      wood: baked({ ...nm('wood', .8), roughness: .62 }, { lmax: L.small, env: .9 }), cloth: baked({ roughness: .95 }, { lmax: L.small, env: .3, kind: 2 }), gloss: baked({ roughness: .28 }, { lmax: L.small, env: 1, kind: 3 }), metal: baked({ roughness: .36, metalness: .75 }, { lmax: L.small, env: 1.6, kind: 4 }),
+      banner: baked({ map: tex.banner, roughness: .95, side: THREE.DoubleSide }, { lmax: L.small, env: .3, kind: 2 }), under: new THREE.MeshBasicMaterial({ color: '#050302' }),
       emit: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.4, 1.5) })
     };
     const pickMat = p => p.name === 'floor' ? mats.floor : p.lm === 'shell' ? (p.mat === 'wood' ? mats.shellW : mats.shellP) : p.lm === 'furn' ? mats.furn : mats[p.mat];
