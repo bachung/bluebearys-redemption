@@ -50,7 +50,7 @@ export class Audio {
     this.sfx = keep; this.duck(down ? .30 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1);
   }
   /** Bluebeary's own swing. Quiet on purpose: it plays on every press, and the blow is what should be heard. big: a heavy or a finisher. */
-  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.3, thimble: .74, snip: .68 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .13 : .17, r: r * (.9 + R() * .2), rev: .04 }); }
+  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.22, thimble: .84, snip: .80 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .13 : .17, r: r * (.9 + R() * .2), rev: .04 }); }
   /** The air going out of a stuffed bear: a small squeak, lower for a bigger bear. */
   oof(t, big = 1, g = 1) { const f = (430 + R() * 130) / big; this.tn(t, { f: f * 1.25, f2: f * .72, ty: 'triangle', a: .008, d: .13, g: .20 * g, rev: .2 }); this.tn(t, { f: f * 2.5, f2: f * 1.5, a: .008, d: .10, g: .07 * g, rev: .2 }); this.nz(t, { f: 1100 / big, f2: 600 / big, q: 1.4, a: .012, d: .12, g: .20 * g }); }
   env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }

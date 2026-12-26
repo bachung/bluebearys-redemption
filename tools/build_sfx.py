@@ -64,7 +64,7 @@ def air(s, lo, hi, top, peak=.45):
     n = int(s * FS); x = lp(np.cumsum(rng.standard_normal(n)) * .02 + rng.standard_normal(n) * .35, top, 4); u = np.linspace(0, 1, n); w = np.where(u < peak, u / peak, (1 - u) / (1 - peak)); e = np.sin(w * np.pi / 2) ** 2
     low, high = bp(x, lo * .6, lo * 1.5), bp(x, lo, hi); y = nrm(low) * e * .75 + nrm(high) * e ** 2.2 * .7; return lp(y, top, 2)
 for i in range(5):
-    put('whoosh', air(.24, 260, 800, 1500)); put('gale', air(.40, 150, 480, 950, .5))
+    put('whoosh', air(.22, 420, 1350, 2600)); put('gale', air(.38, 250, 850, 1700, .5))
 for i in range(3):
     put('smash', mix(.62, (sat(nrm(plateH[i]), 1.8), .7, 0), (sat(nrm(punchH[i + 1]), 3), .9, 0), (nrm(plank[i]), .6, .012), (nrm(dec(bp(plank[i + 1], 400, 5000), .05)), .5, .05), (crackle(.5, 110, 900, 6000, .12), .6, .01), (nrm(hp(woodL[i], 800)), .4, .11), (nrm(hp(woodL[i + 1], 800)), .3, .19)))
 for g, n in (('grass', 'footstep_grass'), ('wood', 'footstep_wood'), ('stone', 'footstep_concrete'), ('rug', 'footstep_carpet')):
