@@ -60,7 +60,7 @@ class Nav {
   /** Places from a to b. Ledges too high for Bluebeary as they are now are only used when there is nothing else. */
   way(a, b, any) {
     const top = any ? 9 : this.top ? this.top() + .07 : 9, s = this.near(a), g = this.near(b), D = this.d.fill(1e9), F = this.from.fill(-1), P = this.p, H = [[0, s]]; D[s] = 0; const push = x => { let i = H.length; H.push(x); while (i) { const j = (i - 1) >> 1; if (H[j][0] <= x[0]) break; H[i] = H[j]; i = j; } H[i] = x; }, pop = () => { const r = H[0], x = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= x[0]) break; H[i] = H[c]; i = c; } H[i] = x; } return r; };
-    for (const [x, z] of this.shut || []) for (let i = 0; i < P.length; i++) if (Math.abs(P[i][0] - x) < 1.3 && Math.abs(P[i][2] - z) < 1.3) D[i] = -1;   // nobody gets through a shut hatch
+    for (const [x, z] of this.shut || []) for (let i = 0; i < P.length; i++) if (i !== g && Math.abs(P[i][0] - x) < 1.3 && Math.abs(P[i][2] - z) < 1.3) D[i] = -1;   // nobody gets through a shut hatch, but anybody can go and look at it
     while (H.length) { const [d, i] = pop(); if (d > D[i] && i !== s) continue; if (i === g) break; const L = this.l[i]; for (let k = 0; k < L.length; k += 2) { const j = L[k]; if (L[k + 1] > 5 && P[j][1] - P[i][1] > top) continue; const n = d + Math.hypot(P[j][0] - P[i][0], P[j][2] - P[i][2]) + L[k + 1]; if (n < D[j]) { D[j] = n; F[j] = i; push([n, j]); } } }
     if (g !== s && F[g] < 0) return any || top > 8 ? null : this.way(a, b, true); const o = []; for (let i = g; i >= 0; i = F[i]) o.push(P[i]); return o.reverse();
   }
