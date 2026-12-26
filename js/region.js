@@ -12,12 +12,17 @@ export const PLACE = {
   laundry: { fog: [.045, .13, .145], fd: .022, tint: [.95, 1.02, 1.03], key: [.58, .74, .78], amp: 1.6, env: .55, fs: .32, rim: [.45, .85, 1.0] },
   garden: { fog: [.050, .085, .155], fd: .014, tint: [.96, 1.0, 1.06], key: [.50, .60, .78], amp: 1.7, env: .5, fs: .42, ps: .29, rim: [.62, .85, 1.25] },
   fort: { fog: [.15, .055, .075], fd: .014, tint: [1.05, .97, .97], key: [.66, .60, .68], amp: 1.6, env: .55, fs: .42, ps: .36, sk: .72, rim: [.95, .62, .72] },
-  walls: { fog: [.085, .055, .045], fd: .020, tint: [1.05, .99, .92], key: [.80, .69, .60], amp: 1.9, env: .5, fs: .55, ps: .4, rim: [1.0, .70, .46] }
+  walls: { fog: [.085, .055, .045], fd: .020, tint: [1.05, .99, .92], key: [.80, .69, .60], amp: 1.9, env: .5, fs: .55, ps: .4, rim: [1.0, .70, .46] },
+  kitchen: { fog: [.075, .085, .115], fd: .013, tint: [1.02, 1.0, .98], key: [.70, .70, .74], amp: 1.6, env: .55, fs: .42, rim: [.80, .80, 1.0] },
+  rail: { fog: [.11, .075, .13], fd: .013, tint: [1.04, .99, .98], key: [.76, .68, .72], amp: 1.6, env: .55, fs: .5, rim: [1.0, .74, .70] },
+  attic: { fog: [.055, .065, .105], fd: .016, tint: [.98, 1.0, 1.05], key: [.58, .63, .78], amp: 1.8, env: .5, fs: .4, ps: .32, rim: [.70, .85, 1.2] }
 };
 /** Order in which the rooms come in. */
-export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls'];
+export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls', 'kitchen', 'rail', 'attic'];
 /** Where the passage inside the walls meets the rooms: x, z, room (null is the workshop). */
 export const GAPS = [[-41.1, 9.8, 'laundry'], [-9.5, 1.15, null], [50.4, -21.5, 'fort']];
+/** Doorways of the outer loop: x, z, the two rooms, and how far off each can be seen through it. */
+export const LINKS = [[-64.6, 6.5, 'laundry', 'kitchen', 34], [-46, -25.4, 'kitchen', 'rail', 30], [-22.4, -18, 'rail', 'walls', 24], [-7.5, -42, 'rail', 'attic', 26], [30.6, -31.4, 'attic', 'walls', 22]];
 const S0 = { r: 0, g: 0, b: 0, s: 0 };
 const COMMON = /* glsl */`
 precision highp sampler3D; precision highp sampler2DShadow;
@@ -151,20 +156,20 @@ export class Open {
     for (const n of ROOMS) { if (!this.r[n]) add(await again(() => one(n))); this.ready = true; } this.all = true;
   }
   /** Name of the place a point is in. Null is the workshop. */
-  where(x, z) { if (z < 9.7 && z > -31 && x > -46 && x < 50.3 && (x < -9.45 || z < -9.4) && !(x > 32 && z > -12.8)) return 'walls'; if (z > 9.4 && x > -32 && x < 32 && z < 58) return 'shop'; if (x <= -32) return 'laundry'; if (x >= 32) return z < -12.6 && x > 50 && x < 94 ? 'fort' : 'garden'; return null; }
-  sample(p, y = .6) { const n = this.where(p.x, p.z), r = this.r[n]; if (!r) return null; return r.sample(p.x, p.y + y, p.z, this.sm); }
+  where(x, z) { if (z < 9.7 && x < -46) return 'kitchen'; if (z < -18 && x < -7.5) return 'rail'; if (z < -31.4 && x >= -7.5 && x < 47.5) return 'attic'; if (z < 9.7 && x > -46 && x < 50.3 && (x < -9.45 || z < -9.4) && !(x > 32 && z > -12.8)) return 'walls'; if (z > 9.4 && x > -32 && x < 32 && z < 58) return 'shop'; if (x <= -32) return 'laundry'; if (x >= 32) return z < -12.6 && x > 50 && x < 94 ? 'fort' : 'garden'; return null; }
+  sample(p, y = .6) { const n = this.where(p.x, p.z), r = this.r[n]; if (!r) return null; const L = r.sample(p.x, p.y + y, p.z, this.sm); if (n === 'attic' && this.beam && L) { const m = this.beam(p); L.r += .20 * m; L.g += .30 * m; L.b += .52 * m; } return L; }
   ripple(x, z, k = 1) { this.rip.value[this.ri = (this.ri + 1) % 8].set(x, z, shared.uTime.value, k); }
   hall(x, z) { return z < -36.4 && x > 55 && x < 89; }
   /** Moves the one shadow-casting light, picks the haze and decides which rooms are drawn. */
   update(dt, cam, P, bears) {
-    const w = this.world, sun = w.sun, n = this.where(P.x, P.z), gap = Math.min(...GAPS.map(g => n === 'walls' || n === g[2] ? Math.hypot(P.x - g[0], P.z - g[1]) : 9)), dz = n === 'shop' && P.z < 12 ? clamp((P.z - 9.4) / 2) : !n && P.z > 6.4 ? clamp((9.4 - P.z) / 2) : gap < 2.4 ? clamp((gap - .15) / 1.8) : n !== 'walls' && Math.abs(Math.abs(P.x) - 32) < 2.4 ? clamp((Math.abs(Math.abs(P.x) - 32) - .1) / 1.6) : 1; this.k = dz;
+    const w = this.world, sun = w.sun, n = this.where(P.x, P.z), gap = Math.min(...GAPS.map(g => n === 'walls' || n === g[2] ? Math.hypot(P.x - g[0], P.z - g[1]) : 9), ...LINKS.map(g => n === g[2] || n === g[3] ? Math.hypot(P.x - g[0], P.z - g[1]) : 9)), dz = n === 'shop' && P.z < 12 ? clamp((P.z - 9.4) / 2) : !n && P.z > 6.4 ? clamp((9.4 - P.z) / 2) : gap < 2.4 ? clamp((gap - .15) / 1.8) : n !== 'walls' && Math.abs(Math.abs(P.x) - 32) < 2.4 ? clamp((Math.abs(Math.abs(P.x) - 32) - .1) / 1.6) : 1; this.k = dz;
     if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; furShared.uPropS.value = n ? Math.min(1, PLACE[n].fs * 1.15) : 1; }
     const R = this.r[n]; if (R) {
       const D = R.sunD, L = 40; if (!this.lp || Math.abs(P.x - this.lp.x) + Math.abs(P.z - this.lp.z) + Math.abs(P.y - this.lp.y) > .01) this.lp = V3(P.x, P.y, P.z); const s = 2 * 15 / 2048 * 8, rx = Math.round(P.x / s) * s, rz = Math.round(P.z / s) * s, ry = Math.round(P.y / s) * s; sun.position.set(rx - D.x * L, ry - D.y * L, rz - D.z * L); sun.target.position.set(rx, ry, rz); sun.angle = Math.atan(13.5 / L); sun.shadow.camera.near = L - 18; sun.shadow.camera.far = L + 18; sun.map = w.white; this.sunS += (clamp(R.sample(P.x, P.y + .6, P.z, S0).s) - this.sunS) * (1 - Math.exp(-7 * dt)); sun.color.copy(R.sunC).multiplyScalar(R.place.amp * (R.place.ps || .46) * this.k * (.05 + .95 * this.sunS)); shared.uShK.value = this.k * (n === 'garden' || n === 'fort' ? .9 : 1); w.sunDir.copy(D).negate(); furShared.uSunDir.value.copy(w.sunDir);
     } else { w.homeSun(); sun.color.multiplyScalar(this.k); shared.uShK.value = 0; }
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); shared.uShM.value.copy(sun.shadow.matrix); shared.tSh.value = sun.shadow.map?.depthTexture || null; if (!shared.tSh.value) shared.uShK.value = 0;
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const c = cam.position, near = (x, z, d) => Math.hypot(c.x - x, c.z - z) < d;
-    const way = (i, d) => this.wide[i] && near(GAPS[i][0], GAPS[i][1], d), vis = { shop: n === 'shop' || (!n && c.z > -9) || (n === 'garden' && near(33, 24.5, 26)) || (n === 'laundry' && near(-33, 30, 24)), laundry: n === 'laundry' || (n === 'shop' && near(-31, 30, 46)), garden: n === 'garden' || (n === 'fort' && !this.hall(P.x, P.z)) || (n === 'fort' && c.z > -52) || (n === 'shop' && near(31, 24.5, 48)), fort: n === 'fort' || (n === 'garden' && c.z < 60) || (n === 'walls' && way(2, 20)), walls: n === 'walls' || (n === 'laundry' && way(0, 30)) || (!n && way(1, 14)) || (n === 'fort' && way(2, 26)) }; if (n === 'walls') { vis.laundry = way(0, 24); vis.garden = way(2, 10); }
+    const way = (i, d) => this.wide[i] && near(GAPS[i][0], GAPS[i][1], d), vis = { shop: n === 'shop' || (!n && c.z > -9) || (n === 'garden' && near(33, 24.5, 26)) || (n === 'laundry' && near(-33, 30, 24)), laundry: n === 'laundry' || (n === 'shop' && near(-31, 30, 46)), garden: n === 'garden' || (n === 'fort' && !this.hall(P.x, P.z)) || (n === 'fort' && c.z > -52) || (n === 'shop' && near(31, 24.5, 48)), fort: n === 'fort' || (n === 'garden' && c.z < 60) || (n === 'walls' && way(2, 20)), walls: n === 'walls' || (n === 'laundry' && way(0, 30)) || (!n && way(1, 14)) || (n === 'fort' && way(2, 26)) }; if (n === 'walls') { vis.laundry = way(0, 24); vis.garden = way(2, 10); } for (const [x, z, a, b, d] of LINKS) if ((n === a || n === b) && near(x, z, d)) vis[n === a ? b : a] = true; if (n === 'kitchen' || n === 'rail' || n === 'attic') vis[n] = true;
     for (const k in this.r) { const g = this.r[k]; g.group.visible = !!vis[k]; if (vis[k]) g.cull(cam, this.q); } this.sky.visible = !!(vis.garden && this.r.garden); const home = !n || (n === 'shop' && near(.4, 10, 30)) || (n === 'walls' && way(1, 16)); for (const o of this.room) o.visible = home;
     const wa = n === 'laundry' && R ? R : n === 'garden' && R && near(77, 46, 34) ? R : null, Mi = w.mirror; Mi.use = !n || (n === 'shop' && c.z < 9 && home) || !!wa; Mi.h = wa ? wa.head.water.y : 0; const live = Mi.on && !!Mi.rt; Mi.u.uRk.value = live && !wa ? 1 : 0; for (const k of ['laundry', 'garden']) { const u = this.r[k]?.wu; if (u) { u.tRf.value = Mi.rt?.texture || null; u.uRk.value = live && wa === this.r[k] ? 1 : 0; } }
     const B = this.bend.value; for (let i = 0; i < 10; i++) { const b = bears[i]; if (b) B[i].set(b.pos.x, b.pos.y, b.pos.z, .62 * b.bear.scale); else B[i].w = 0; }

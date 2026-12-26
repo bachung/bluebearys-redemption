@@ -1,5 +1,5 @@
 """Mesh, light and pack the open world.
-usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls | kit"""
+usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic | kit"""
 import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -84,15 +84,16 @@ def light(ty,loc,**k):
     l=bpy.data.lights.new('l',ty);o=bpy.data.objects.new('l',l);o.location=loc;SC.collection.objects.link(o)
     for a,b in k.items():setattr(l,a,b)
     return o
-sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN in('shop','laundry','walls') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
+sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN not in('garden','fort') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
 OTH=[]
 for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN!='garden' else 30),shadow_soft_size=.25,color=tuple(c)))
 for a in r.areas:
     o=light('AREA',(a['p'][0],-a['p'][1],a['p'][2]),shape='RECTANGLE',size=a['size'][0],size_y=a['size'][1],energy=a['e']*(3 if RN!='garden' else 1.5),color=tuple(a['col']));d=a['d'];o.rotation_euler=Vector((d[0],-d[2],d[1])).to_track_quat('-Z','Y').to_euler();OTH.append(o)
 w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(*r.sky,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
 SC.render.engine='CYCLES';C=SC.cycles;C.use_denoising=False;C.max_bounces=6;C.diffuse_bounces=5;C.sample_clamp_indirect=6;SC.render.threads_mode='AUTO'
-if RN in('shop','laundry'):   # closed boxes: keep the sun and sky out except through the windows
+if RN in('shop','laundry') or hasattr(r,'slabs'):   # closed boxes: keep the sun and sky out except through the windows
     if RN=='shop':slabs=[((0,-34,16),(64,48,.4)),((0,-11.3,7.5),(64,.3,17)),((-31.2,-34,7.5),(.3,48,17)),((31.2,-34,7.5),(.3,48,17)),((-24.2,-56.9,7.5),(16,.3,17)),((24.2,-56.9,7.5),(16,.3,17)),((0,-56.9,14.4),(34,.3,3.9)),((0,-56.9,1.2),(34,.3,3.8))]
+    elif hasattr(r,'slabs'):slabs=r.slabs
     else:slabs=[((-56,-30,16),(48,44,.4)),((-56,-50.9,7.5),(48,.3,17)),((-79,-30,7.5),(.3,44,17)),((-33.0,-30,7.5),(.3,44,17)),((-70.6,-9.2,7.5),(17,.3,17)),((-40.6,-9.2,7.5),(14.6,.3,17)),((-55,-9.2,14.4),(15,.3,3.4)),((-55,-9.2,2.2),(15,.3,6.4))]
     sg=wkit.S(CLOTH)
     for c,s in slabs:sg.box(c,s,np.array([.2,.2,.2]),bev=.001)
@@ -103,7 +104,7 @@ def lm_uv():
 def ground_uv(me):
     n=len(me.loops);vi=np.zeros(n,int);me.loops.foreach_get('vertex_index',vi);P=np.zeros(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',P);P=P.reshape(-1,3)[vi];return np.stack([(P[:,0]-GU[0])/(GU[1]-GU[0]),(P[:,1]+GU[3])/(GU[3]-GU[2])],1)
 VS=(1.5,1.5,1.9) if RN in('shop','laundry','fort') else (1.5,1.5,1.9)
-ny=int(math.ceil((14 if RN=='shop' else 11)/VS[2]))+1;nx=int(math.ceil((x1-x0)/VS[0]))+1;nz=int(math.ceil((z1-z0)/VS[1]))+1;Y0=.35 if RN!='laundry' else .1
+ny=int(math.ceil((14 if RN=='shop' else getattr(r,'top',11))/VS[2]))+1;nx=int(math.ceil((x1-x0)/VS[0]))+1;nz=int(math.ceil((z1-z0)/VS[1]))+1;Y0=(.35 if RN!='laundry' else .1)+getattr(r,'base',0)
 hh=lambda x,z:r.h(min(x1,max(x0,x)),min(z1,max(z0,z)))
 if MODE.startswith('bake'):
     _,spp,size=MODE.split(':');spp=int(spp);size=int(size);out={};SC.render.bake.use_clear=True;SC.render.bake.margin=4
@@ -170,6 +171,10 @@ elif MODE=='export':
         v=A_.reshape(-1,7);c=np.sqrt(np.clip(v[:,:3]/LMAX,0,1))*255;parts.append(('vol',dict(a=('u8',np.round(np.c_[c,v[:,6]*255])),b=('u8',np.round(np.c_[np.clip(v[:,3:6]*.5+.5,0,1)*255,np.full(len(v),255)]))),{}));print('volume mean',avg.mean(0),'max',avg.max())
         for k,n in(('g','ground'),('t','struct')):
             L=Z[k];h,w_=L.shape[:2];al=(L[...,3]>.01).astype(np.float32);s=Z[k+'s'];sig=1.0 if k=='g' else .8
+            ix=ndi.distance_transform_edt(al<.5,return_distances=False,return_indices=True);c=L[...,:3][ix[0],ix[1]]   # tame single bright specks: nothing may be much brighter than the middle of its neighbours
+            for n in(5,7,5):
+                lu=c@np.array([.3,.55,.15]);md=ndi.median_filter(lu,n);c=c*np.minimum(1,(md*1.12+.0008)/np.maximum(lu,1e-6))[...,None]
+            L=np.concatenate([np.where(al[...,None]>.5,c,L[...,:3]),L[...,3:]],2)
             nb=ndi.gaussian_filter(L[...,:3]*al[...,None],(sig,sig,0));dd=ndi.gaussian_filter(al,sig)[...,None];rgb=np.where(dd>.02,nb/np.maximum(dd,.02),L[...,:3]);sm=ndi.gaussian_filter(s*al,.6)/np.maximum(ndi.gaussian_filter(al,.6),.02);print(k,'p50',np.percentile(rgb[al>0],50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
             Image.fromarray(np.uint8(np.sqrt(np.clip(rgb/LMAX,0,1))[::-1]*255+.5)).save(f'{A}/w_{RN}_{k}.webp',quality=90,method=6);Image.fromarray(np.uint8(np.clip(sm,0,1)[::-1]*255+.5)).resize((w_,h)).save(f'{A}/w_{RN}_{k}s.webp',quality=82,method=6)
     head=dict(name=RN,b=r.b,lmax=LMAX,sun=r.sun,sky=r.sky,col=[[c[0],*[round(float(v),3) for v in c[1:]]] for c in r.col],marks=r.marks,hide=[[round(float(v),2) for v in h] for h in r.hide],glows=[[round(float(v),2) for v in(x,h,z)]+[round(float(v),2) for v in c]+[round(float(p),2)] for x,z,h,c,p in r.lights],vol=dict(min=[x0,Y0,z0],step=[VS[0],VS[2],VS[1]],dim=[nx,ny,nz] if not ok else [int(v) for v in Z['dim']],baked=bool(ok)),water=getattr(r,'water',None))

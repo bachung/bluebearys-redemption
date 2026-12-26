@@ -58,7 +58,7 @@ export class Dyed extends Foe {
   /** How much of Bluebeary this bear can make out right now, 0 to 1. */
   sight() {
     const G = this.g, P = G.player, p = this.pos, S = this.bear.scale, up = P.pos.y - p.y, d = Math.hypot(P.pos.x - p.x, P.pos.z - p.z); if (P.dead || this.st === 'doze' || this.blindT > 0 || P.st === 'sneak') return 0; const a = Math.abs(angDiff(this.yaw + this.bear.look[0] * .8 + (this.bear.pose?.hd[1] || 0), yawTo(p, P.pos)));
-    let R = (this.T.eye || 10.5) * (this.wary ? 1.2 : 1) * G.D2.eye; R *= lerp(1, .60, P.crK || 0) * lerp(.62, 1, clamp((P.lit ?? 1) * 1.3)); if (up > 1.3) R *= .55; if (P.cover) R = Math.min(R, this.wary ? 2.2 : 1.5); if (a > .95) R *= a < 1.75 ? .34 : d < .9 && !P.cover ? .1 : 0; if (d > R || Math.abs(up) > 7) return 0;
+    let R = (this.T.eye || 10.5) * (this.wary ? 1.2 : 1) * G.D2.eye; R *= lerp(1, .60, P.crK || 0) * lerp(.62, 1, clamp((P.lit ?? 1) * 1.3)) * (1 + .45 * (P.moon || 0)); if (up > 1.3) R *= .55; if (P.cover) R = Math.min(R, this.wary ? 2.2 : 1.5); if (a > .95) R *= a < 1.75 ? .34 : d < .9 && !P.cover ? .1 : 0; if (d > R || Math.abs(up) > 7) return 0;
     const e = p.y + .82 * S, t = P.pos.y + (P.crK > .5 ? .42 : .72); if (!G.field.sees(p, e, P.pos, t)) return 0; return .35 + .65 * (1 - d / R);
   }
   noise(q, k = 1, lure) { if (!this.calm || this.dead || this.st === 'hugged' || this.st === 'box' || this.st === 'spot') return; if (this.st === 'doze' && k < .9) return; this.hear = q.clone(); this.aw = Math.max(this.aw, lure ? .5 : .42); if (this.st !== 'curious' && this.st !== 'search') this.wonder(lure); else { this.spotP.copy(q); this.F = null; if (this.st === 'search') this.mode2('curious'); } }

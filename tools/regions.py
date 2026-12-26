@@ -235,7 +235,7 @@ def laundry():
             if h and h[0][2]<=0:
                 for x in(a-.1,b+.1):T.of(WOOD).box((x,0,(h[0][3])/2),(.4,.5,h[0][3]),DARK,M,bev=.04)
                 T.box(((a+b)/2,0,h[0][3]+.2),(b-a+.8,.5,.4),DARK,M,bev=.04)
-    tw(-34,10,-78,10,[(5.8,8.2,F,2.3),(14,28,5.6,12.6)]);tw(-78,10,-78,50);tw(-78,50,-34,50);tw(-34,50,-34,10,[(18,22,0,4.6)])
+    tw(-34,10,-78,10,[(5.8,8.2,F,2.3),(14,28,5.6,12.6),(28.6,32.6,F,4.2)]);tw(-78,10,-78,50);tw(-78,50,-34,50);tw(-34,50,-34,10,[(18,22,0,4.6)])
     T.of(STONE).grid(lambda a,b:((-78+44*a,-10-40*b,H),(44*a,40*b)),12,10,srgb('#8b8f80'),us=.25)
     for x in range(-74,-34,8):r.box(x,30,.7,40,H-.8,H,DARK*.7,solid=False)
     # cold window
@@ -624,7 +624,7 @@ def walls():
     # ---------------- the hollow: everything that ever rolled under a skirting board ended up here
     X0,X1,Z0,Z1,HH=-32,-12,-17,9,13
     boards(X0,X1,Z0,Z1,0);fl(X0,X1,Z0,Z1,0)
-    side(X0,Z0,X0,Z1,0,HH,[(12,19,0,7)]);side(X0,Z1,X1,Z1,0,HH);side(X1,Z1,X1,Z0,0,HH,[(7.05,8.65,0,2.15),(19.6,26-.01,0,8)]);side(X1,Z0,X0,Z0,0,HH)
+    side(X0,Z0,X0,Z1,0,HH,[(12,19,0,7)]);side(X0,Z1,X1,Z1,0,HH);side(X1,Z1,X1,Z0,0,HH,[(7.05,8.65,0,2.15),(19.6,26-.01,0,8)]);side(X1,Z0,X0,Z0,0,HH,[(9.2,11.6,0,2.8)]);r.box(-22.4,-18.0,2.4,2.2,-.3,0,OAK*.7,bev=.02);[r.box(-22.4+s*1.32,-18.0,.26,2.2,-.4,3.0,STUD*.8,bev=.03) for s in(-1,1)];r.box(-22.4,-18.0,2.9,2.2,2.8,3.05,STUD*.7,solid=False,bev=.03)
     lid(X0,X1,Z0,Z1,HH,[(-28,-23,-9.4,-7.4),(-21,-17,-4.4,-2.4),(-25,-20,1.2,3.2)])
     tunnel(-12,-9.6,.35,1.95,0,2.1);boards(-12,-9.3,.35,1.95,.0);fl(-12,-9.3,.35,1.95,0)
     # timbers to walk on
@@ -638,7 +638,7 @@ def walls():
     # the parlour
     r.put('roundtable',-22.2,-2.6,0,.4,1);r.put('chair',-24.0,-1.6,0,2.2,1);r.put('chair',-20.6,-1.4,0,-2.4,1);r.put('sofa',-22.4,-6.6,0,0,.9)
     r.put('brazier',-24.8,1.6,0);r.put('brazier',-15.2,-8.2,0);r.put('lantern',-22,-2.6,7.6);r.put('lantern',-15,-14.2,5.6,sc_=.8)
-    for n,x,z,a,s,c in(('drum',-28.6,6.6,.3,1.1,CRIM),('book',-30.2,4.2,.3,1,NAVY*1.6),('book',-30.1,4.3,.5,.9,TEAL),('block',-26.6,7.4,.4,1,None),('block2',-25.2,7.9,-.2,1,None),('ball',-20.4,7.2,0,1.1,ORNG),('car',-18.6,3.4,2.3,1.1,RED),('top',-29.8,-3.9,0,1.2,PURP),('gift',-13.6,-3.6,.3,1,GREEN),('crate',-13.4,-6.0,.1,1,None),('spool',-24.6,-13.8,0,1.2,GOLD),('spool',-23.6,-14.6,0,1.,CRIM),('towels',-20.0,-14.4,.2,1,SKY),('basket',-28.4,-15.2,0,1,None),('rings',-19.6,-8.8,0,1.1,None),('acorn',-14.0,-15.6,0,1.3,None),('acorn',-13.2,-14.9,1,1.1,None),('domino',-20.9,3.2,.5,1,None),('domino',-21.5,4.0,.9,1,None),('domino',-22.2,4.6,1.2,1,None)):r.put(n,x,z,.42 if (x,z)==(-30.1,4.3) else 0,a,s,c)
+    for n,x,z,a,s,c in(('drum',-28.6,6.6,.3,1.1,CRIM),('book',-30.2,4.2,.3,1,NAVY*1.6),('book',-30.1,4.3,.5,.9,TEAL),('block',-26.6,7.4,.4,1,None),('block2',-25.2,7.9,-.2,1,None),('ball',-20.4,7.2,0,1.1,ORNG),('car',-18.6,3.4,2.3,1.1,RED),('top',-29.8,-3.9,0,1.2,PURP),('gift',-13.6,-3.6,.3,1,GREEN),('crate',-13.4,-6.0,.1,1,None),('spool',-25.4,-15.4,0,1.2,GOLD),('spool',-26.2,-14.2,0,1.,CRIM),('towels',-20.0,-14.4,.2,1,SKY),('basket',-28.4,-15.2,0,1,None),('rings',-19.6,-8.8,0,1.1,None),('acorn',-14.0,-15.6,0,1.3,None),('acorn',-13.2,-14.9,1,1.1,None),('domino',-20.9,3.2,.5,1,None),('domino',-21.5,4.0,.9,1,None),('domino',-22.2,4.6,1.2,1,None)):r.put(n,x,z,.42 if (x,z)==(-30.1,4.3) else 0,a,s,c)
     for x,z,rr,c in((-16.2,-1.4,.55,CRIM),(-27.8,-6.6,.7,GOLD),(-24.6,4.8,.5,BLUE),(-19.2,-12.0,.6,TEAL),(-30.4,1.4,.45,CREAM)):   # buttons the size of plates
         T.of(GLOSS).lathe([(0,.05),(rr*.72,.05),(rr*.8,.10),(rr*.96,.10),(rr,.05),(rr*.95,0)],c*.8,r.P(x,z,0),26);[T.cyl(rr*.10,.012,INK,r.P(x,z,.05)@rot('z',k*pi/2+.78)@mv(rr*.26,0,0),8,bev=.001) for k in range(4)]
     for x,z,a in((-28.0,2.6,.5),(-18.6,-5.4,1.9),(-15.4,1.0,-.4)):T.of(METAL).lathe([(0,.0),(.58,.0),(.62,.03),(.62,.09),(.58,.12),(0,.12)],GOLD*.55,r.P(x,z,.0,a),30)   # lost pennies
@@ -654,7 +654,7 @@ def walls():
     boards(14,18,FZ0,FZ1,0,al='z');fl(14,18,FZ0,FZ1,0);boards(28,32,FZ0,FZ1,0,al='z');fl(28,32,FZ0,FZ1,0)
     tiles(r.G,18,28,-30,-10,2.,BRICK*.9,BRICK*.7,h=PIT,k=STONE);r.cbox(23,-20.3,5,9.7,PIT-1,PIT)
     side(FX0,FZ0,FX0,FZ1,0,FH,[(13,19.39,0,8)]);side(FX1,FZ1,FX1,FZ0,0,FH,[(7.7,14.1,0,4.4)],mat='brick',st=6)
-    side(FX0,FZ1,18,FZ1,0,FH,mat='brick',st=99);side(18,FZ1,28,FZ1,PIT,FH,mat='brick',st=5);side(28,FZ1,FX1,FZ1,0,FH,mat='brick',st=99);side(FX1,FZ0,28,FZ0,0,FH,mat='brick',st=99);side(28,FZ0,18,FZ0,PIT,FH,mat='brick',st=5);side(18,FZ0,FX0,FZ0,0,FH,mat='brick',st=99)
+    side(FX0,FZ1,18,FZ1,0,FH,mat='brick',st=99);side(18,FZ1,28,FZ1,PIT,FH,mat='brick',st=5);side(28,FZ1,FX1,FZ1,0,FH,mat='brick',st=99);side(FX1,FZ0,28,FZ0,0,FH,[(.2,2.6,5.0,7.55)],mat='brick',st=99);side(28,FZ0,18,FZ0,PIT,FH,mat='brick',st=5);side(18,FZ0,FX0,FZ0,0,FH,mat='brick',st=99)
     for x,s in((18,1),(28,-1)):   # the two brinks
         T.of(STONE).grid(lambda a,b,x=x,s=s:((x,-(FZ1+(FZ0-FZ1)*(a if s>0 else 1-a)),PIT+(0-PIT)*b),(a*19,b*2.6)),8,1,BRICK*.6,us=.3);r.box(x-s*.12,(FZ0+FZ1)/2,.5,FZ1-FZ0,-.22,.05,STUD*.9,bev=.04)
     lid(FX0,FX1,FZ0,FZ1,FH,[(19.6,26.4,-23,-19)])
@@ -675,6 +675,7 @@ def walls():
     r.light(-22,-2.6,7.2,(1.,.66,.34),26);r.light(-15,-14.2,5.2,(1.,.62,.30),11)
     r.mark('gate',-41.1,9.9,F1,id='vent');r.mark('gate',-9.5,1.15,0,id='hole');r.mark('gate',50.6,-21.5,0,id='block')
 for f in(shop,laundry,garden,fort,walls):f()
+if __name__!='__main__':import regions2
 if __name__=='__main__':
     for n,r in RG.items():
         t=sum(len(f)-2 for g in(r.G,r.T,r.E) for f in g.f);it=sum(sum(len(f)-2 for f in PARTS[i[0]][0].f) for i in r.inst);print(n,'static tris',t,'inst',len(r.inst),'inst tris',it,'colliders',len(r.col),'lights',len(r.lights),'hide',len(r.hide))

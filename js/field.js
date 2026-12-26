@@ -9,6 +9,12 @@ export class Field {
     o.id = this.c.length; o.s = 0; o.off = false; this.c.push(o); const r = o.k === 2 ? o.r : Math.hypot(o.hx, o.hz), ex = o.k === 2 ? r : Math.abs(o.co * o.hx) + Math.abs(o.si * o.hz), ez = o.k === 2 ? r : Math.abs(o.si * o.hx) + Math.abs(o.co * o.hz);
     for (let i = Math.floor((o.x - ex - .6) / CELL); i <= Math.floor((o.x + ex + .6) / CELL); i++) for (let j = Math.floor((o.z - ez - .6) / CELL); j <= Math.floor((o.z + ez + .6) / CELL); j++) { const k = key(i + 2048, j + 2048); let a = this.g.get(k); if (!a) this.g.set(k, a = []); a.push(o); } return o;
   }
+  /** Moves something that has already been put down. Only things that move often are worth this. */
+  shift(o, x, z, yaw) {
+    o.x = x; o.z = z; o.si = Math.sin(yaw); o.co = Math.cos(yaw); const ex = Math.abs(o.co * o.hx) + Math.abs(o.si * o.hz) + .6, ez = Math.abs(o.si * o.hx) + Math.abs(o.co * o.hz) + .6, a = Math.floor((x - ex) / CELL), b = Math.floor((x + ex) / CELL), c = Math.floor((z - ez) / CELL), d = Math.floor((z + ez) / CELL); if (o.cl && o.cl[0] === a && o.cl[1] === b && o.cl[2] === c && o.cl[3] === d) return;
+    if (o.cl) { const [p, q, r, s] = o.cl; for (let i = p; i <= q; i++) for (let j = r; j <= s; j++) { const L = this.g.get(key(i + 2048, j + 2048)), k = L ? L.indexOf(o) : -1; if (k >= 0) L.splice(k, 1); } } else for (const L of this.g.values()) { const k = L.indexOf(o); if (k >= 0) L.splice(k, 1); }
+    o.cl = [a, b, c, d]; for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const k = key(i + 2048, j + 2048); let L = this.g.get(k); if (!L) this.g.set(k, L = []); L.push(o); }
+  }
   box(x, z, hx, hz, y0, y1, yaw = 0) { return this.put({ k: 0, x, z, hx, hz, si: Math.sin(yaw), co: Math.cos(yaw), y0, y1 }); }
   ramp(x, z, hx, hz, yaw, y0, ya, yb) { return this.put({ k: 1, x, z, hx, hz, si: Math.sin(yaw), co: Math.cos(yaw), y0, ya, yb, y1: Math.max(ya, yb) }); }
   cyl(x, z, r, y0, y1) { return this.put({ k: 2, x, z, r, y0, y1 }); }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { CAMPS, BOSSES } from './camps.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Seconds that earn the quick ribbon. */
-export const PAR = { till: 40, loft: 50, soap: 45, bench: 50, ring: 45, yard: 60, wringer: 50, snow: 50, red: 80 };
+export const PAR = { till: 40, loft: 50, soap: 45, bench: 50, ring: 45, yard: 60, counter: 60, express: 75, field: 65, wringer: 50, snow: 50, red: 80 };
 export const RIBBON = [['Unseen', 1], ['Untouched', 2], ['Quick', 4]];
 export const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 export const spotOf = id => CAMPS[id] || BOSSES[id];

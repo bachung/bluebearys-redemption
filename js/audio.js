@@ -59,6 +59,9 @@ export class Audio {
       case 'huh': this.tn(t, { f: 290 * k * v, f2: 470 * k, ty: 'triangle', a: .03, d: .22, g: .20, rev: .4 }); this.tn(t, { f: 580 * k * v, f2: 930 * k, a: .03, d: .18, g: .05, rev: .5 }); break;
       case 'alert': for (const [f, d] of [[740, 0], [784, 9]]) this.tn(t, { f, f2: f * 1.5, ty: 'sawtooth', a: .008, d: .26, g: .09, rev: .6, det: d }); this.taiko(t, .9); break;
       case 'call': for (const d of [0, 13]) this.tn(t, { f: 210 * k, f2: 330 * k, ty: 'sawtooth', a: .04, d: .34, g: .11, rev: .5, det: d }); this.nz(t, { f: 700 * k, f2: 1100 * k, q: 1.5, a: .04, d: .28, g: .22, rev: .4 }); break;
+      case 'whistle': for (const [f, g] of [[1960, .10], [2076, .07], [2940, .03]]) this.tn(t, { f: f * .985, f2: f * 1.03, a: .06, d: .44, g: g * k, rev: .5 }); this.nz(t, { f: 5200, q: 1.2, a: .05, d: .42, g: .10 * k, rev: .3 }); break;
+      case 'simmer': this.nz(t, { f: 1500 * v, q: 5, a: .002, d: .05, g: .22 * k }); this.tn(t, { f: 1240 * v, ty: 'triangle', a: .001, d: .05, g: .035 * k, rev: .3 }); this.nz(t, { f: 420, f2: 760, q: .9, a: .06, d: .16, g: .12 * k }); break;
+      case 'steam': this.nz(t, { f: 3800, f2: 1500, q: .7, a: .03, d: .9, g: .34 * k, rev: .4 }); break;
       case 'boing': this.tn(t, { f: 130, f2: 720, ty: 'triangle', a: .01, d: .42, g: .26, rev: .4 }); this.tn(t + .06, { f: 260, f2: 940, ty: 'sine', a: .01, d: .36, g: .12, rev: .4 }); break;
       case 'pop': this.tn(t, { f: 720, f2: 160, a: .001, d: .09, g: .6 }); this.nz(t, { f: 1500, f2: 500, q: .8, a: .001, d: .08, g: .7, rev: .25 }); break;
       case 'bubble': this.tn(t, { f: 420 * k * v, f2: 1300 * k, a: .004, d: .10, g: .20, rev: .4 }); break;

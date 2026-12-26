@@ -70,6 +70,8 @@ const cam = {
   sideFor(a, b) { const y = Math.atan2(b.x - a.x, b.z - a.z), room = q => { const F = game.field; if (F) { const t = y + q, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2; const sx = -Math.sin(t), sz = -Math.cos(t); let r = F.ray(X, a.y + .6, Z, sx, 0, sz, 5, .15); for (const p of [a, b]) r += F.ray(p.x, a.y + .6, p.z, sx, 0, sz, 4, .1) * .5; for (let i = 1; i < 5; i++) if (game.inCover(pv.set(X + sx * i, a.y, Z + sz * i))) r -= 1.6; return r; } const x = (a.x + b.x) / 2 - Math.sin(y + q) * 4.35, z = (a.z + b.z) / 2 - Math.cos(y + q) * 4.35; return Math.min(7.6 + x, 7.2 - x, 6.7 + z, 7.0 - z, ...ROCKS.map(r => Math.hypot(x - r[0], z - r[1]) - r[2] - .3)); }; return room(1.12) > room(-1.12) ? 1 : -1; },
   /** Which way the picture faces: what "forward" on the stick means. */
   get head() { return this.yaw + this.swing; },
+  /** Whatever Bluebeary is standing on has moved: come along. */
+  carry(x, z, dy) { this.yaw += dy; for (const v of [this.look, this.cp, this.cl_]) { v.x += x; v.z += z; } if (this.lt) { this.lp.x += x; this.lp.z += z; } },
   eye() { return camera.position; }, dir() { return camera.getWorldDirection(cv); },
   snap() { this.cw = 0; this.swing = this.lift = this.sw0 = this.up0 = 0; this.fm = null; this.look.copy(game.player.pos).lift(.8); this.dist = this.dc = 2.5; this.lt = null; this.kick.v = this.kick.x = 0; },
   /** While locked on, a sideways flick of the stick, mouse or finger moves the lock; the camera only leans. */

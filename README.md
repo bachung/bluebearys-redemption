@@ -8,6 +8,12 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 **The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and three small favours, in one connected world. Freed bears move back into the workshop.
 
+Off the beaten track there are three more places, each with a camp you can take on whenever you like:
+
+- **The kitchen at night.** The camp is on the worktop, next to a kettle. When it whistles, every bear looks up. Turn it down, turn it up on purpose, or tip it over and hide in the steam.
+- **The model railway.** The camp rides a moving train. Jump on at the platform, climb on from the grass, or hold the train at the lever.
+- **The attic.** Moonbeams slide across the floor and show you up. Two bears patrol overhead in paper planes, and yarn or a button brings them down.
+
 **The Arena.** Eight waves in the workshop, ending with Big Red. After each one, pick one of three odd upgrades: parries that throw buttons, hugs that burst into stuffing, bears in the stands who pelt the others. No two runs are alike.
 
 Choose Normal or Lethal on the title screen for either one.
@@ -52,7 +58,8 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - **The map** marks camps, friends, sewing kits and how many golden buttons are left in each room.
 - **A ladybird** turns up now and then. Follow it to something hidden.
 - **Ribbon stands** are a quick test of timing. Cut the ribbons in order for buttons and extra slingshot shots.
-- **Quiet spots** are cushions with a view, one in each part of the house. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab.
+- **The bear market** opens in the Hollow, inside the walls. A stall sets up as you free more bears, selling hats, sashes, honey buns and rumours of where golden buttons are hidden.
+- **Quiet spots** are cushions with a view, one in each part of the house. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
 - **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
 - **Photo mode** is in the pause menu, with poses and faces.
 
