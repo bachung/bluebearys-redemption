@@ -8,12 +8,12 @@ const PRE = {
   high: { px: 2.3e6, fur: 18, shadow: 2048, refl: 1, shafts: 24, ao: true, aa: 4, fx: 1, dof: true, mblur: .5, bloom: true, grain: true, sharp: .35 },
   ultra: { px: 5e6, fur: 26, shadow: 4096, refl: 2, shafts: 32, ao: true, aa: 4, fx: 1.5, dof: true, mblur: .5, bloom: true, grain: true, sharp: .3 }
 };
-const BASE = { q: 'auto', cap: 0, fps: false, dyn: false, bright: 1, fov: 48, shake: 1 };
+const BASE = { q: 'auto', cap: 0, fps: false, dyn: false, bright: 1, fov: 48, shake: 1, look: 'none' };
 const pct = v => Math.round(v * 100) + '%', on = v => v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
 const ROWS = [
   ['Display'],
   ['q', 'Preset', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra'], ['custom', 'Custom']]],
-  ['res', 'Resolution', { min: .4, max: 1, step: .05 }], ['dyn', 'Lower resolution when slow'], ['cap', 'Frame rate limit', [[0, 'None'], [30, '30'], [60, '60'], [120, '120']]], ['fps', 'Show frame rate'], ['bright', 'Brightness', { min: .7, max: 1.4, step: .05, f: pct }],
+  ['res', 'Resolution', { min: .4, max: 1, step: .05 }], ['dyn', 'Lower resolution when slow'], ['cap', 'Frame rate limit', [[0, 'None'], [30, '30'], [60, '60'], [120, '120']]], ['fps', 'Show frame rate'], ['look', 'Look', [['none', 'As it is'], ['film', 'Samurai film, black and white'], ['red', 'Only the red'], ['gold', 'Golden hour'], ['moon', 'Moonlit'], ['faded', 'Old postcard']]], ['bright', 'Brightness', { min: .7, max: 1.4, step: .05, f: pct }],
   ['Detail'],
   ['fur', 'Fur', [[5, 'Low'], [10, 'Medium'], [18, 'High'], [26, 'Ultra']]], ['shadow', 'Shadows', [[1024, 'Low'], [2048, 'High'], [4096, 'Ultra']]], ['refl', 'Floor reflections', [[0, 'Off'], [1, 'High'], [2, 'Ultra']]], ['shafts', 'Light shafts', [[0, 'Off'], [9, 'Low'], [16, 'Medium'], [24, 'High'], [32, 'Ultra']]], ['aa', 'Edge smoothing', [[0, 'Off'], [2, '2x'], [4, '4x'], [8, '8x']]], ['ao', 'Contact shading'], ['fx', 'Stuffing and sparks', [[.6, 'Fewer'], [1, 'Normal'], [1.5, 'More']]],
   ['Camera'],
