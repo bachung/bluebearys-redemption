@@ -16,7 +16,7 @@ function pieces(P) {
   // ---- the Soap Works
   P.at('laundry'); put('crate', -57.6, -.4, 43.4, .1); put('crate', -56.2, -.4, 43.6, 0); put('crate', -56.8, .93, 43.5, .2); plank(-56.4, 2.26, 43.9, -50.7, 2.14, 45.8); put('bigspool', -50.2, 0.02, 46.0, 0, 1, BLUE); plank(-49.7, 2.14, 46.0, -45.9, 2.18, 45.4); put('basket', -40.0, -.4, 33.4, 0); put('towels', -38.6, -.4, 26.0, .4);
   // ---- the Potting Bench
-  P.at('garden'); put('crate', 48.6, null, 54.4, .3); put('flowerpot', 50.4, null, 55.8, 0); put('bigspool', 55.2, null, 57.2, 0, 1, GOLD); plank(50.9, 2.24, 55.9, 54.8, 2.12, 57.1); plank(55.7, 2.12, 57.3, 58.4, 3.16, 57.8); put('crate', 60.4, null, 53.2, .4); put('crate', 61.6, null, 52.4, .1); put('crate', 61.0, 1.33, 52.8, .3); put('flowerpot', 47.6, null, 48.6, 0); put('smallpot', 46.0, null, 49.6, 0); put('crate', 53.0, null, 46.0, .2); put('smallpot', 54.4, null, 45.6, 0); put('flowerpot', 56.2, null, 46.0, 0);
+  P.at('garden'); put('crate', 48.6, null, 54.4, .3); put('flowerpot', 50.4, null, 55.8, 0); put('bigspool', 55.2, null, 57.2, 0, 1, GOLD); plank(50.9, 2.24, 55.9, 54.8, 2.12, 57.1); plank(55.7, 2.12, 57.3, 58.4, 3.16, 57.8); put('crate', 60.4, null, 53.2, .4); put('crate', 61.6, null, 52.4, .1); put('crate', 61.0, 1.33, 52.8, .3); put('smallpot', 45.0, null, 47.8, 0); put('crate', 53.0, null, 46.0, .2); put('smallpot', 54.4, null, 45.6, 0); put('flowerpot', 56.2, null, 46.0, 0);
   // ---- Toadstool Ring
   put('flowerpot', 88.6, null, 12.4, 0); put('smallpot', 88.2, null, 14.6, 0); put('flowerpot', 94.6, null, 7.4, 0); plank(89.2, 'top', 12.0, 94.1, 'top', 7.7); put('crate', 101.9, null, 21.6, .3); put('bigspool', 100.2, null, 21.9, 0, 1, RED); put('crate', 96.2, null, 7.0, .4);
   // ---- the Courtyard

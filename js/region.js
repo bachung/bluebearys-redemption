@@ -21,7 +21,7 @@ export const PLACE = {
   bath: { air: 0.5, fog: [.085, .080, .100], fd: .019, tint: [1.03, .99, 1.0], key: [.80, .73, .78], amp: 2.15, env: .6, fs: .46, rim: [1.0, .74, .72], deep: [.035, .16, .18, .62] },
   roof: { air: 0.7, fog: [.052, .072, .135], fd: .0125, tint: [.84, .93, 1.12], key: [.50, .58, .84], amp: .92, env: .42, fs: .5, ps: .32, rim: [.75, .92, 1.35], snow: 1 },
   lounge: { air: 0.35, fog: [.120, .070, .060], fd: .0075, tint: [1.05, .99, .94], key: [.84, .70, .60], amp: 1.6, env: .6, fs: .6, ps: .3, rim: [1.0, .66, .44] },
-  meadow: { air: 0.16, lift: .5, fog: [.50, .27, .17], fd: .0065, tint: [1.06, 1.0, .92], key: [.90, .76, .62], amp: 1.5, env: .62, fs: .7, ps: .5, rim: [1.5, .92, .46], grass: [[.150, .105, .030], [.300, .200, .062], [1.25, 1.12, .86], [.62, .46, .34], [.86, .70, .46]], sward: 1.4 }
+  meadow: { blue: .65, air: 0.16, lift: .5, fog: [.50, .27, .17], fd: .0065, tint: [1.06, 1.0, .92], key: [.90, .76, .62], amp: 1.5, env: .62, fs: .7, ps: .5, rim: [1.5, .92, .46], grass: [[.150, .105, .030], [.300, .200, .062], [1.25, 1.12, .86], [.62, .46, .34], [.86, .70, .46]], sward: 1.4 }
 };
 /** Order in which the rooms come in. */
 export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls', 'kitchen', 'rail', 'attic', 'bath', 'roof', 'lounge', 'meadow'];
@@ -189,7 +189,7 @@ export class Open {
   update(dt, cam, P, bears) {
     this.lampTick(dt, P);
     const w = this.world, sun = w.sun, n = this.where(P.x, P.z), gap = Math.min(...GAPS.map(g => n === 'walls' || n === g[2] ? Math.hypot(P.x - g[0], P.z - g[1]) : 9), ...LINKS.map(g => n === g[2] || n === g[3] ? Math.hypot(P.x - g[0], P.z - g[1]) : 9)), dz = n === 'shop' && P.z < 12 ? clamp((P.z - 9.4) / 2) : !n && P.z > 6.4 ? clamp((9.4 - P.z) / 2) : gap < 2.4 ? clamp((gap - .15) / 1.8) : P.z > 12 && Math.abs(Math.abs(P.x) - 32) < 2.4 ? clamp((Math.abs(Math.abs(P.x) - 32) - .1) / 1.6) : 1; this.k = dz;
-    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; furShared.uPropS.value = n ? Math.min(1, PLACE[n].fs * 1.15) : 1; }
+    if (n !== this.zone) { this.zone = n; w.place(n ? PLACE[n] : null); this.furK = n ? PLACE[n].fs : 1; this.blue = PLACE[n]?.blue || 0; furShared.uPropS.value = n ? Math.min(1, PLACE[n].fs * 1.15) : 1; }
     const R = this.r[n]; if (R) {
       const D = R.sunD, L = 40; if (!this.lp || Math.abs(P.x - this.lp.x) + Math.abs(P.z - this.lp.z) + Math.abs(P.y - this.lp.y) > .01) this.lp = V3(P.x, P.y, P.z); const s = 2 * 15 / 2048 * 8, rx = Math.round(P.x / s) * s, rz = Math.round(P.z / s) * s, ry = Math.round(P.y / s) * s; sun.position.set(rx - D.x * L, ry - D.y * L, rz - D.z * L); sun.target.position.set(rx, ry, rz); sun.angle = Math.atan(13.5 / L); sun.shadow.camera.near = L - 18; sun.shadow.camera.far = L + 18; sun.map = w.white; this.sunS += (clamp(R.sample(P.x, P.y + .6, P.z, S0).s) - this.sunS) * (1 - Math.exp(-7 * dt)); sun.color.copy(R.sunC).multiplyScalar(R.place.amp * (R.place.ps || .46) * this.k * (.05 + .95 * this.sunS)); shared.uShK.value = this.k * (n === 'garden' || n === 'fort' || n === 'roof' || n === 'meadow' ? .9 : 1); w.sunDir.copy(D).negate(); furShared.uSunDir.value.copy(w.sunDir);
     } else { w.homeSun(); sun.color.multiplyScalar(this.k); shared.uShK.value = 0; }
