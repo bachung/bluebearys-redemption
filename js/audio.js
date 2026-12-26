@@ -1,5 +1,6 @@
-// Blows are stacks of recorded pieces (assets/sfx.mp3) over synthesised weight. Everything else, and the adaptive music box + taiko score, is synthesised.
+// Blows are stacks of recorded pieces (assets/sfx.mp3) over synthesised weight. Everything else is synthesised, and so is the music (music.js).
 import { SFX } from './sfxmap.js';
+import { Band } from './music.js';
 const R = Math.random, LEVEL = .85;
 /** What each weapon sounds like when it lands: [piece, loudness, pitch, delay]. */
 const BLOW = {
@@ -13,14 +14,14 @@ const BLOW = {
 /** A tune the carolers know, one entry a beat: [eighths late, steps from the first note]. */
 const CAROL = [[[0, 7]], [[1, 5]], [[0, 4]], [[0, 2]], [[0, 0]], [[0, 2]], [[0, 4]], [[0, 0]], [[0, 2], [1, 4]], [[0, 5], [1, 2]], [[0, 4]], [[1, 2]], [[0, 0]], [[0, -1]], [[0, 0]], [], [[0, 2]], [[1, 4]], [[0, 5]], [[0, 2]], [[0, 4]], [[1, 5]], [[0, 7]], [[0, 2]], [[0, 4], [1, 6]], [[0, 7]], [[0, 9], [1, 11]], [[0, 12]], [[0, 11]], [[0, 9]], [[0, 7]], []];
 export class Audio {
-  constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; }
+  constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; this.band = new Band(this); }
   start() {
     if (this.ctx) { this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; let c; try { c = this.ctx = new C(); } catch { return; } c.resume?.();
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : LEVEL; const lim = this.lim = c.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .11; const cl = c.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1, m = Math.abs(x) * 1.5; cv[i] = Math.sign(x) * (m < .75 ? m : .75 + .22 * Math.tanh((m - .75) / .22)); } cl.curve = cv; const pre = c.createGain(); pre.gain.value = 1 / 1.5; this.master.connect(lim).connect(pre).connect(cl).connect(c.destination);   // a pile-up of blows rounds off instead of crackling
-    this.sfx = c.createGain(); this.sfx.gain.value = this.vol.sfx; this.sfx.connect(this.master); this.mus = c.createGain(); this.mus.gain.value = .38 * this.vol.mus; this.dk = c.createGain(); this.mus.connect(this.dk).connect(this.master); this.fetch();
+    this.sfx = c.createGain(); this.sfx.gain.value = this.vol.sfx; this.sfx.connect(this.master); this.mus = c.createGain(); this.mus.gain.value = .38 * this.vol.mus; this.dk = c.createGain(); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.Q.value = .4; this.mus.connect(this.dk).connect(this.lp).connect(this.master); this.fetch();
     const n = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
     const L = c.sampleRate * 2.2 | 0, ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); let lp = 0; for (let i = 0; i < L; i++) { lp += ((R() * 2 - 1) - lp) * (.55 - .4 * i / L); q[i] = lp * Math.pow(1 - i / L, 2.8) * 1.6; } }
-    this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.master); this.revS = c.createGain(); this.revS.gain.value = this.vol.sfx; this.revS.connect(this.rev); this.revM = c.createGain(); this.revM.gain.value = this.vol.mus; this.revM.connect(this.rev); this.next = c.currentTime + .1; this.step = 0;
+    this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg).connect(this.master); this.revS = c.createGain(); this.revS.gain.value = this.vol.sfx; this.revS.connect(this.rev); this.revM = c.createGain(); this.revM.gain.value = this.vol.mus; this.revM.connect(this.rev); 
   }
   mute(m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : LEVEL, this.ctx.currentTime, .05); }
   /** Lets a setting be heard from the pause menu, where the sound is asleep: wake it, play, and go back to sleep if the menu is still open. */
@@ -33,6 +34,8 @@ export class Audio {
   smp(t, k, { g = 1, r = 1, rev = .06, lp = 0, bus } = {}) {
     const c = this.ctx, L = SFX[k]; if (!this.bank) return; let i = R() * L.length | 0; if (i === this.last[k]) i = (i + 1) % L.length; this.last[k] = i; const [a, d] = L[i], s = c.createBufferSource(), e = c.createGain(); s.buffer = this.bank; s.playbackRate.value = r * (.97 + R() * .06); e.gain.value = g; let o = s; if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); o = f; } o.connect(e).connect(bus || this.sfx); if (rev) { const q = c.createGain(); q.gain.value = rev; e.connect(q).connect(this.revS); } s.start(t, this.t0 + a, d);
   }
+  /** Nearly undone: the music goes behind a wall until things look up. */
+  low(on) { if (!this.ctx || on === this.lowOn) return; this.lowOn = on; this.lp.frequency.setTargetAtTime(on ? 1100 : 20000, this.ctx.currentTime, on ? .25 : .5); }
   /** The music steps back for a moment, so the blow has the room to itself. */
   duck(to, hold, back = .25) { const c = this.ctx, g = this.dk.gain, t = c.currentTime; if (t < (this.dkT || 0) && to > this.dkV) return; this.dkT = t + hold; this.dkV = to; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .008); g.setTargetAtTime(1, t + hold, back / 3); }
   /** Where something is, from where the camera stands: left or right, near or far. */
@@ -121,7 +124,7 @@ export class Audio {
       case 'sling': this.tn(t, { f: 210 * v, f2: 120, ty: 'triangle', a: .001, d: .16, g: .34 }); this.nz(t, { f: 2200, f2: 700, q: 1.4, a: .001, d: .08, g: .4 }); break;
       case 'bell': for (const [f, g, d] of [[1180, .16, 1.5], [1772, .09, 1.1], [2950, .06, .7], [590, .08, 1.8]]) this.tn(t, { f: f * v, a: .002, d, g, rev: .8 }); this.nz(t, { f: 5200, q: 2, a: .001, d: .03, g: .4 }); break;
       case 'toot': for (const f of [622, 784, 932]) this.tn(t, { f, a: .03, d: .32, g: .055, ty: 'triangle', rev: .4 }); break;
-      case 'carol': { const i = Math.floor(k / 10), g = (k % 10) * .075; for (const [o, s] of CAROL[i % 32]) for (const [oct, gg, d] of [[523.25, 1, 5], [523.25, .7, -7], [261.63, .8, 0], [1046.5, .10, 3]]) this.tn(t + o * .25, { f: oct * 2 ** (s / 12), ty: oct > 1000 ? 'sine' : 'triangle', a: .05, d: CAROL[i % 32].length > 1 ? .26 : .50, g: g * gg, rev: .7, det: d }); break; }
+      case 'carol': { this.carT = t; const i = Math.floor(k / 10), g = (k % 10) * .075; for (const [o, s] of CAROL[i % 32]) for (const [oct, gg, d] of [[523.25, 1, 5], [523.25, .7, -7], [261.63, .8, 0], [1046.5, .10, 3]]) this.tn(t + o * .25, { f: oct * 2 ** (s / 12), ty: oct > 1000 ? 'sine' : 'triangle', a: .05, d: CAROL[i % 32].length > 1 ? .26 : .50, g: g * gg, rev: .7, det: d }); break; }
       case 'key': { const f = 261.63 * 2 ** (k / 12); for (const [m, g, d] of [[1, .30, 1.5], [2.002, .12, 1.0], [3.01, .06, .6], [5.02, .025, .25]]) this.tn(t, { f: f * m, ty: m === 1 ? 'triangle' : 'sine', a: .002, d, g, rev: .5 }); this.nz(t, { f: 1800, q: 1, a: .001, d: .02, g: .12 }); break; }
       case 'smashglass': this.smp(t, 'knock', { g: .5, r: 1.2 }); this.nz(t, { f: 6200, f2: 3000, q: .7, a: .001, d: .30, g: .8 * k, rev: .4 }); for (let i = 0; i < 12; i++) this.tn(t + .02 + R() * .42, { f: 2300 + R() * 3600, a: .001, d: .10 + R() * .22, g: .07 * k, rev: .6 }); break;
       case 'drum': this.nz(t, { f: 1900 * v, f2: 1100, q: .7, a: .001, d: .10, g: .42 * k, rev: .15 }); this.tn(t, { f: 196 * v, f2: 120, ty: 'triangle', a: .001, d: .10, g: .30 * k, rev: .1 }); this.nz(t + .055, { f: 2300, q: .8, a: .001, d: .05, g: .16 * k }); break;
@@ -142,20 +145,6 @@ export class Audio {
   taiko(t, g) { this.tn(t, { f: 96, f2: 44, a: .002, d: .42, g: .8 * g, rev: .25, bus: this.mus }); this.nz(t, { f: 500, f2: 160, ty: 'lowpass', a: .001, d: .09, g: .7 * g, rev: .2, bus: this.mus }); }
   box(t, f, g) { this.tn(t, { f, a: .002, d: 1.1, g, rev: .6, bus: this.mus }); this.tn(t, { f: f * 3.01, a: .001, d: .35, g: g * .28, rev: .5, bus: this.mus }); this.tn(t, { f: f * 5.4, a: .001, d: .12, g: g * .12, rev: .4, bus: this.mus }); }
   koto(t, f, g) { this.tn(t, { f: f * 1.02, f2: f, ty: 'triangle', a: .001, d: .55, g, rev: .4, bus: this.mus }); this.tn(t, { f: f * 2, ty: 'sawtooth', a: .001, d: .09, g: g * .25, rev: .3, bus: this.mus }); }
-  update() {   // look-ahead sequencer
-    const c = this.ctx; if (!c || c.state !== 'running' || this.quiet) return; if (this.next < c.currentTime - .5) this.next = c.currentTime + .05; const I = this.intensity, bpm = this.mode === 'boss' ? 148 : this.mode === 'fight' ? 128 : 84, s16 = 60 / bpm / 4;
-    if (this.hush) { this.next = Math.max(this.next, c.currentTime + .05); return; }
-    while (this.next < c.currentTime + .14) {
-      const t = this.next, s = this.step, b = s % 16, bar = (s >> 4) % 8, D = 146.83, N = n => D * 2 ** (n / 12); this.next += s16; this.step++;
-      const roots = [0, 0, -4, -4, 3, 3, -2, -5], r = roots[bar], mel = [[12, , , 15, , , 19, , 17, , 15, , 12, , , ,], [10, , , 12, , , 15, , 12, , , , 7, , , ,], [8, , , 12, , , 15, , 14, , 12, , 8, , , ,], [7, , 8, , 12, , , , 14, , , , , , , ,], [15, , , 19, , , 22, , 20, , 19, , 15, , , ,], [15, , , 14, , , 12, , 10, , , , 12, , , ,], [10, , , 14, , , 17, , 15, , 14, , 10, , , ,], [7, , , 11, , , 14, , 11, , , , , , , ,]][bar][b];
-      if (this.mode === 'title' || this.mode === 'calm' || this.mode === 'win') { if (mel !== undefined) this.box(t, N(mel + 12), .13); if (b % 8 === 0) this.tn(t, { f: N(r - 12), ty: 'triangle', a: .2, d: 1.6, g: .12, rev: .4, bus: this.mus }); if (b % 4 === 2) this.box(t, N(r + [0, 7, 12, 7][b >> 2]), .045); }
-      else {
-        const boss = this.mode === 'boss', pat = boss ? [1, 0, 0, .5, .9, 0, .6, 0, 1, 0, .5, .5, .9, 0, .7, .6] : [1, 0, 0, .5, 0, 0, .7, 0, .9, 0, 0, .4, .7, 0, .4, 0]; if (pat[b] && (I > .1 || b % 8 === 0)) this.taiko(t, pat[b] * (.55 + .4 * I));
-        if (I > .25 && b % 2 === 0) this.nz(t, { f: 7500, ty: 'highpass', a: .001, d: .035, g: .05 + .05 * (b % 4 === 2), rev: .05, bus: this.mus });
-        if (b % 2 === 0) this.tn(t, { f: N(r - 12 + (b % 8 === 6 ? 7 : 0)), ty: 'sawtooth', a: .004, d: .16, g: .085 + .03 * I, rev: .05, bus: this.mus });
-        if (mel !== undefined) { this.koto(t, N(mel + (boss ? 0 : 12)), .12); if (I > .6) this.koto(t, N(mel + 12), .05); } if (I > .4 && b % 4 === 3) this.koto(t, N(r + 12 + [0, 3, 7, 10][(s >> 2) % 4]), .05);
-        if (b === 0 && bar % 2 === 0) for (const k of [0, 7, 12]) this.tn(t, { f: N(r + k), ty: 'sawtooth', a: .25, d: 60 / bpm * 7, g: .022 + .018 * I, rev: .5, bus: this.mus, det: k });
-      }
-    }
-  }
+  /** The music: see music.js. */
+  update() { const c = this.ctx; if (!c || c.state !== 'running' || this.quiet) return; this.band.update(); }
 }
