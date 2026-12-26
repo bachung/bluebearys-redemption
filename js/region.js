@@ -6,6 +6,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LM = 6;
 import { uDoor } from './world.js';
 import { furnish } from './level.js';
 import { skyDome, panes } from './sky.js';
+import { behind } from './glass.js';
 export const shared = { uDoor, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tWd: { value: null }, tWn: { value: null }, tPl: { value: null }, tPn: { value: null }, tTi: { value: null }, tTn: { value: null }, tSo: { value: null }, tSn: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, tTr: { value: null }, uTr: { value: new THREE.Vector4() } };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
@@ -120,7 +121,7 @@ export class Region {
       const base = open.kit.geo[k.slice(2)]; if (!base) continue; if (k === 'i:brazier' && !base.coals) { base.coals = 1; const p = base.attributes.position, c = base.attributes.color; for (let i = 0; i < p.count; i++) if (Math.round(c.getW(i) * 255) % 32 === 5) p.setY(i, 1.74 + (p.getY(i) - 1.86) * .22); } base.boundingSphere || base.computeBoundingSphere(); const M = geo[k].attributes.m.array, T = geo[k].attributes.tint.array, N = M.length / 12, g = new THREE.BufferGeometry(); g.index = base.index; for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); const it = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); it.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iTint', it); const lo = open.kit.geo[k.slice(2) + '~'];
       const o = new THREE.InstancedMesh(g, im, N); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; this.group.add(o); const L = []; for (let i = 0; i < N; i++) { const q = M.subarray(i * 12, i * 12 + 12), m = new THREE.Matrix4().set(...q, 0, 0, 0, 1), s = base.boundingSphere.clone().applyMatrix4(m); L.push({ m, s, t: [T[i * 4] / 255, T[i * 4 + 1] / 255, T[i * 4 + 2] / 255] }); } const K = { name: k.slice(2), o, L, it }; if (lo) { const f = new THREE.BufferGeometry(), t2 = it.clone(); f.index = lo.index; for (const a in lo.attributes) f.setAttribute(a, lo.attributes[a]); t2.setUsage(THREE.DynamicDrawUsage); f.setAttribute('iTint', t2); K.far = new THREE.InstancedMesh(f, im, N); K.far.instanceMatrix.setUsage(THREE.DynamicDrawUsage); K.far.frustumCulled = false; K.it2 = t2; this.group.add(K.far); } this.kit.push(K);
     }
-    for (const o of panes(this.name, shared)) this.group.add(o); this.flames(); if (head.water) this.pool(head.water, U); if (geo.grass) this.lawn(geo, gl); open.scene.add(this.group); this.group.traverse(o => { o.matrixAutoUpdate = false; });
+    for (const o of [...panes(this.name, shared), ...behind(this.name, shared)]) this.group.add(o); this.flames(); if (head.water) this.pool(head.water, U); if (geo.grass) this.lawn(geo, gl); open.scene.add(this.group); this.group.traverse(o => { o.matrixAutoUpdate = false; });
   }
   /** Fire in every brazier: three crossed sheets of licking flame over a bed of coals. */
   flames() {
