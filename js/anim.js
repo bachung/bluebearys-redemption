@@ -3,6 +3,7 @@
 // ld direction of whatever the left paw holds  op how far a pair of scissors is open
 // sd se weapon direction and edge  fl fr feet [x,y,z,pitch,yaw]  sq squash  rt whole-body tumble
 import { clamp, lerp } from './util.js';
+import { flow } from './motion.js';
 export const REST = {
   hp: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.35, .34, .06], lh: [.35, .34, .06], lg: [0],
   sd: [-.25, -.5, .85], se: [0, -.85, -.5], fl: [.01, 0, 0, 0, .15], fr: [-.01, 0, 0, 0, -.15], sq: [0], rt: [0, 0, 0], ld: [.25, -.5, .85], op: [.12]
@@ -515,6 +516,7 @@ export function loco(p, s) {
   }
   // weight: lean into a start, sit back into a stop, bank through a turn with the head arriving first
   if (s.acc) { const [ax, az] = s.acc, t = clamp(s.turn || 0, -6, 6) * mv; p.hr[0] += az * (az > 0 ? .20 : .30); p.ch[0] += az * .10; p.hd[0] -= az * .20; p.hp[2] += az * .035; p.hp[1] -= Math.min(.05, (Math.abs(ax) + Math.abs(az)) * .035); p.hr[2] -= ax * .20 + t * .040 * (.4 + run); p.hd[2] += ax * .12; p.ch[1] += t * .035; p.hd[1] += t * .055; p.sq[0] -= Math.abs(az) * .03; }
+  if (s.mo) flow(p, s.mo, run);
   if (tired > 0) { const b2 = Math.sin(time * 4.4); p.sp[0] += (.10 + b2 * .035) * tired; p.ch[0] += (.06 + b2 * .05) * tired * idle; p.hd[0] += (.05 - b2 * .05) * tired * idle; p.hp[1] -= (.03 - b2 * .008) * tired; p.rh[1] += b2 * .012 * tired * idle; p.lh[1] += (b2 * .012 - .02) * tired * idle; }
   if (s.lean) { p.hr[0] += s.lean[1] * .30; p.hr[2] -= s.lean[0] * .34; p.ch[0] -= s.lean[1] * .10; p.hd[2] += s.lean[0] * .20; p.hd[0] -= s.lean[1] * .16; }
   return p;
