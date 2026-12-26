@@ -25,7 +25,7 @@ class Region:
         if solid:s.cbox(x,z,w/2,d/2,h0,h1,yaw)
     def ramp(s,xa,za,ha,xb,zb,hb,w,col,k=WOOD,th=.14,ticks=True):
         """a plank from a up to b"""
-        L=math.hypot(xb-xa,zb-za);yaw=math.atan2(xb-xa,zb-za);sl=math.atan2(hb-ha,L);LL=math.hypot(L,hb-ha);M=s.P((xa+xb)/2,(za+zb)/2,(ha+hb)/2,yaw)@rot('x',sl);s.T.of(k).box((0,0,-th/2),(w,LL,th),col,M,bev=.03,us=.35)
+        L=math.hypot(xb-xa,zb-za);yaw=math.atan2(xb-xa,zb-za);sl=math.atan2(hb-ha,L);LL=math.hypot(L,hb-ha);M=s.P((xa+xb)/2,(za+zb)/2,(ha+hb)/2,yaw)@rot('x',-sl);s.T.of(k).box((0,0,-th/2),(w,LL,th),col,M,bev=.03,us=.35)
         if ticks:
             s.T.of(GLOSS)
             for i in range(int(LL/.25)):s.T.box((w/2-(.16 if i%4==0 else .09),-LL/2+.1+i*.25,.003),((.30 if i%4==0 else .17),.022,.006),INK,M,bev=.001)
@@ -299,7 +299,7 @@ NZ=[pn((128,128),f,f,s,3) for f,s in((4,71),(7,72),(11,73),(3,74))]
 def nz(k,x,z,sc_=64.):
     a=NZ[k];u_=(x/sc_)%1*128;v=(z/sc_)%1*128;i,j=int(u_),int(v);f,g=u_-i,v-j;i2,j2=(i+1)%128,(j+1)%128;return (a[j%128][i%128]*(1-f)+a[j%128][i2]*f)*(1-g)+(a[j2][i%128]*(1-f)+a[j2][i2]*f)*g
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
-PATHS=[[(33,24.5),(44,25),(55,25.5),(64,28)],[(64,28),(69,18),(72,6),(72,-12)],[(64,28),(60,38),(56,46)],[(64,28),(76,30),(88,36),(93,46),(96,55)],[(70,13),(80,11),(93,13)]]
+PATHS=[[(33,24.5),(44,25),(55,25.5),(64,28)],[(64,28),(69,18),(72,6),(72,-12)],[(64,28),(60,38),(56,46)],[(64,28),(76,30),(88,36),(93,46),(96,55)],[(70,13),(80,11),(93,13)],[(88,36),(97,37.5),(110,36)]]
 def pdist(x,z):
     m=99
     for P in PATHS:
@@ -363,11 +363,12 @@ def garden():
         r.box(34.13,z,.3,6,y+3.4,y+3.6,CREAM*.7,solid=False,bev=.03);r.E.add([(34.06,-(z+2.9),y),(34.06,-(z-2.9),y),(34.06,-(z-2.9),y+7),(34.06,-(z+2.9),y+7)],[[0,1,2,3]],[[(0,0)]*4],A2((1.5,.74,.26))*.6);r.areas.append(dict(p=(34.6,z,y+3.5),d=(1,-.5,0),size=(5.8,7),e=130,col=(1,.62,.3)))
     # fence and hedge
     WH=srgb('#8f9a9a')
-    for z in np.arange(-10,65.5,.78):r.put('picket',109.2,z,-.1,pi/2+k.uniform(-.03,.03),k.uniform(.95,1.05),WH,False)
+    for z in np.arange(-10,65.5,.78):
+        if abs(z-36)>3.1:r.put('picket',109.2,z,-.1,pi/2+k.uniform(-.03,.03),k.uniform(.95,1.05),WH,False)
     for x in np.arange(35,109.2,.78):r.put('picket',x,65.2,-.1,k.uniform(-.03,.03),k.uniform(.95,1.05),WH,False)
     for y in(.9,2.6):r.box(109.35,27.5,.16,76,y,y+.3,WH*.8,solid=False);r.box(72,65.35,75,.16,y,y+.3,WH*.8,solid=False)
-    r.cbox(109.5,27,.5,40,-3,9);r.cbox(72,65.6,40,.5,-3,9)
-    for x in(*np.arange(36.5,68.5,2.7),*np.arange(77.2,110,2.7)):r.put('bush',x+k.uniform(-.3,.3),-11.4+k.uniform(-.4,.4),None,k.uniform(0,6),k.uniform(1.05,1.4))
+    r.cbox(109.5,10.2,.5,23.2,-3,9);r.cbox(109.5,52.8,.5,14.2,-3,9);r.cbox(72,65.6,40,.5,-3,9)
+    for x in(*np.arange(36.5,68.5,2.7),*np.arange(77.2,110,2.7)):r.put('bush',x+k.uniform(-.3,.3),(-9.7 if abs(x-72)<14 else -11.4)+k.uniform(-.4,.4),None,k.uniform(0,6),k.uniform(1.05,1.4))
     r.cbox(51.2,-12.2,17.3,.9,-3,8);r.cbox(93,-12.2,17,.9,-3,8)
     # potting bench: a camp under a giant table
     for x in(44.6,63.4):
@@ -522,7 +523,7 @@ def fort():
     for x in(64,80):r.put('banner',x,-59.7,10.4,0,1.5)
     r.put('lantern',66,-46,9.6,sc_=1.4);r.put('lantern',78,-46,9.6,sc_=1.4)
     # courtyard
-    for n,x,z,a,s,c in(('crate',55,-16,.2,1.3,None),('crate',56.9,-15.4,-.2,1,None),('crate',88.6,-16,.1,1.4,None),('bigblock',60.6,-22,.4,1,CRIM),('block',62.4,-22.8,.1,1,GOLD),('bigblock',84,-24.6,-.3,1,CRIM),('bigspool',57,-30.6,0,1.1,CRIM),('yarn',87.4,-31,0,1.3,CRIM),('drum',66.2,-32.4,0,1.2,CRIM),('drum',77.8,-32.4,0,1.2,CRIM),('basket',63.4,-16.4,0,1,None),('basket',81.2,-16.8,0,1,None),('basket',54.6,-24.6,0,1,None),('basket',89.4,-22,0,1,None),('brazier',67.6,-16.4,0,1,None),('brazier',76.4,-16.4,0,1,None),('brazier',66.4,-34,0,1,None),('brazier',77.6,-34,0,1,None),('towels',58.4,-27,.4,1,CRIM)):r.put(n,x,z,0,a,s,c)
+    for n,x,z,a,s,c in(('crate',55,-16,.2,1.3,None),('crate',56.9,-15.4,-.2,1,None),('crate',88.6,-16,.1,1.4,None),('bigblock',55.2,-20.6,.4,1,CRIM),('block',62.4,-22.8,.1,1,GOLD),('bigblock',89.0,-26.0,-.3,1,CRIM),('bigspool',57,-30.6,0,1.1,CRIM),('yarn',87.4,-31,0,1.3,CRIM),('drum',66.2,-32.4,0,1.2,CRIM),('drum',77.8,-32.4,0,1.2,CRIM),('basket',63.4,-16.4,0,1,None),('basket',81.2,-16.8,0,1,None),('basket',54.6,-24.6,0,1,None),('basket',89.4,-22,0,1,None),('brazier',67.6,-16.4,0,1,None),('brazier',76.4,-16.4,0,1,None),('brazier',66.4,-34,0,1,None),('brazier',77.6,-34,0,1,None),('towels',58.4,-27,.4,1,CRIM)):r.put(n,x,z,0,a,s,c)
     for x in(57,87):r.put('banner',x,-14.4 if False else -13.3,4.4,pi)
     r.areas.append(dict(p=(72,-48,12.2),d=(0,-1,.01),size=(26,18),e=420,col=(1,.45,.34)))
     r.mark('camp',72,-24,0,id='yard',name='The Courtyard',r=11);r.mark('boss',72,-47,0,id='red',name='Big Red',r=10.5);r.mark('gate',72,-12.6,0,id='gate')

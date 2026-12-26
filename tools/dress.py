@@ -23,7 +23,7 @@ def spot(r,x,z,rad,h=None,solid=False,reach=6):
     t=[]
     for d in np.arange(0,reach,.35):
         for a in range(1 if d==0 else max(6,int(d*9))):
-            A=a*2*PI/max(1,max(6,int(d*9)));X,Z=x+d*cos(A),z+d*sin(A);H=r.h(X,Z) if h is None else h
+            A=a*2*PI/max(1,max(6,int(d*9)));X,Z=x+d*cos(A),z+d*sin(A);H=(-2.6 if r.name=='walls' and 17.9<X<28.1 and -30<Z<-10.6 else r.h(X,Z)) if h is None else h
             if not clear(r,X,Z,rad,H):continue
             if any(math.hypot(X-m['p'][0],Z-m['p'][2])<rad+(1.6 if solid else .9) and abs(m['p'][1]-H)<2 for m in r.marks):continue
             if solid and any(math.hypot(X-p[0],Z-p[2])<rad+1.5 and abs(p[1]-H)<2 for p in AV):continue

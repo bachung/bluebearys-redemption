@@ -389,7 +389,7 @@ def brazier(g):
     g.of(METAL)
     for k in range(3):a=k*2*pi/3;g.tube([(.42*cos(a),.42*sin(a),0),(.12*cos(a),.12*sin(a),1.0),(.36*cos(a),.36*sin(a),1.7)],.035,W(.06),5)
     g.lathe([(0,1.45),(.30,1.5),(.44,1.75),(.46,1.8),(.40,1.8),(.26,1.6),(0,1.55)],W(.08),None,18);g.of(EMIT);blob(g,(0,0,1.86),.30,np.array([1.,.34,.10])*.6,3,.25,12,8,(1,1,1.25))
-@part([('b',0,0,.62,.62,0,1.15),('b',0,.52,.6,.1,1.15,2.4)])
+@part([('b',0,0,.62,.62,0,1.15),('b',0,-.52,.6,.1,1.15,2.4)])
 def chair(g):
     g.of(WOOD+T_)
     for x in(-.5,.5):
@@ -405,7 +405,7 @@ def roundtable(g):
     for x,y,a in((.78,-.82,.5),(-.10,1.08,2.4)):
         m=mv(x,y,1.635)@rot('z',a);g.lathe(soft([(0,.012),(.14,.012),(.26,.05),(.275,.058),(.26,.036),(.15,0),(0,0)]),CREAM,m,26);g.lathe(soft([(0,.03),(.08,.03),(.09,.045),(.145,.10),(.17,.20),(.175,.23),(.16,.225),(.14,.18)]),MINT,m,24);g.lathe([(.152,.185),(0,.186)],srgb('#6b3a1c'),m,20)
         with g.push(m):g.tube(curve([(.155,0,.20),(.23,0,.20),(.245,0,.13),(.19,0,.09),(.135,0,.09)],12),.018,CREAM,7)
-@part([('b',0,0,1.9,1.05,0,2.7)])
+@part([('b',0,0,1.9,1.05,0,1.05),('b',0,-.78,1.85,.30,0,2.35),('b',-1.7,0,.25,1.02,0,1.5),('b',1.7,0,.25,1.02,0,1.5)])
 def sofa(g):
     g.of(CLOTH+T_);pillow(g,(0,0,.60),(3.5,1.95,.58),ONE*.92,9.,40,12);pillow(g,(0,.75,1.52),(3.6,.56,1.80),ONE,7.,40,16,0,None,ONE*.74)
     for x in(-1.7,1.7):pillow(g,(x,0,.98),(.50,2.05,1.12),ONE*.9,5.,32,16)
@@ -418,7 +418,7 @@ def sofa(g):
 def candle(g):
     g.of(GLOSS).lathe([(0,0),(.62,0),(.70,.06),(.66,.12),(.44,.10)],GOLD*.7,None,20);q=np.random.default_rng(4);g.of(CLOTH+T_).lathe([(.40,.10),(.40,.98),(.36,1.04),(.20,.98),(0,.96)],ONE,None,20)
     for k in range(6):a=k*1.05;h=q.uniform(.2,.7);g.tube([(.40*cos(a),.40*sin(a),1.0),(.425*cos(a),.425*sin(a),1.0-h*.5),(.415*cos(a),.415*sin(a),1.0-h)],[.05,.045,.065],ONE,6)
-    g.of(WOOD).cyl(.02,.14,W(.05),mv(0,0,.96),5);g.of(EMIT).lathe([(0,1.08),(.07,1.16),(.085,1.24),(.05,1.38),(0,1.54)],np.array([1.,.55,.18])*3.2,None,10)
+    g.of(WOOD).cyl(.02,.14,W(.05),mv(0,0,.96),5);g.of(EMIT).lathe([(0,1.07),(.032,1.11),(.034,1.16),(.014,1.23),(0,1.27)],np.array([1.,.55,.18])*3.0,None,10)
 @part([('c',0,0,.62,0,1.7)])
 def pot(g):   # chimney pot
     g.of(STONE+T_).lathe(soft([(0,0),(.60,0),(.62,.02),(.62,.15),(.60,.17),(.51,.24),(.46,1.05),(.52,1.14),(.60,1.20),(.60,1.42),(.54,1.61),(.44,1.62),(.41,1.55),(.40,1.1),(0,1.0)],1),ONE,None,32)
@@ -545,7 +545,7 @@ def suitcase(g):
     g.of(CLOTH+T_).box((0,0,.55),(1.5,.6,1.05),ONE,bev=.09);g.of(METAL)
     for x in(-.42,.42):g.of(CLOTH).box((x,0,.55),(.12,.64,1.09),DARK*.8,bev=.02);g.of(METAL).box((x,-.325,.86),(.15,.03,.11),GOLD,bev=.01)
     g.of(CLOTH).tube([(-.2,0,1.07),(-.18,0,1.24),(.18,0,1.24),(.2,0,1.07)],.04,DARK*.8,6);g.box((.1,-.302,.5),(.32,.01,.2),CREAM,rot('y',.2),bev=.003);g.box((-.12,-.303,.62),(.24,.01,.24),CRIM,rot('y',-.15),bev=.003)
-@part([])
+@part([('c',0,0,.50,0,.5)])
 def cake(g):
     g.of(GLOSS).lathe([(0,0),(.42,0),(.62,.07),(.60,.09),(0,.06)],CREAM,None,22);g.of(CLOTH).lathe([(.44,.08),(.44,.30)],DARK*1.3,None,22);g.of(GLOSS).lathe([(.45,.28),(.47,.33),(.45,.46),(.38,.50),(0,.50)],PINK*1.1,None,22)
     for k in range(9):a=k*.7;blob(g,(.46*cos(a),.46*sin(a),.27-.05*(k%2)),.06,PINK*1.1,k,0,6,5)
@@ -657,3 +657,24 @@ def nutman(g):   # a small one, for the shelf
     for s in(-1,1):g.cyl(.15,.9,W(.9),mv(s*.18,0,.12),10);g.cyl(.18,.34,INK*1.5,mv(s*.18,0,.12),10);g.cyl(.09,.62,CRIM,mv(s*.44,0,1.05),8);blob(g,(s*.44,0,1.03),.11,CREAM,1,0,8,6)
     g.box((0,0,.06),(.9,.7,.12),GREEN,bev=.03);g.cyl(.36,.78,CRIM,mv(0,0,.98),16);g.cyl(.37,.10,INK*2,mv(0,0,1.06),16);g.cyl(.30,.50,srgb('#e8b48a'),mv(0,0,1.74),16);g.box((0,-.27,1.80),(.26,.10,.16),CREAM,bev=.01);g.cyl(.34,.42,INK*2,mv(0,0,2.18),16);g.cyl(.36,.07,GOLD,mv(0,0,2.2),16);g.box((0,-.24,1.62),(.46,.16,.26),W(.9),bev=.06)
     for s in(-1,1):g.box((0,-.36,1.22+.18*s),(.36,.04,.05),GOLD,bev=.01);blob(g,(s*.12,-.28,2.0),.045,INK,1,0,8,5)
+# ================================================================ the meadow
+@part([])
+def leafy(g):   # a cloud of leaves, for the crown of a tree
+    g.of(LEAF+T_);q=np.random.default_rng(31)
+    for k in range(210):
+        d=q.normal(size=3);d/=np.linalg.norm(d);d[2]=d[2]*.8+.12;p=d*np.array([2.1,2.1,1.35])*q.uniform(.62,1.04);broad(g,p,math.atan2(d[1],d[0])+q.uniform(-.8,.8),q.uniform(.55,.85),q.uniform(.40,.58),q.uniform(-.5,.35),ONE*q.uniform(.62,1.1),3,.25)
+    blob(g,(0,0,0),1.75,ONE*.34,5,.16,12,8,(1,1,.62))
+@part([],hide=.8)
+def plume(g):   # pampas: a sheaf of long leaves with feather heads
+    q=np.random.default_rng(12);g.of(LEAF)
+    for k in range(26):a=k*2.4;r=.05*k**.6;blade(g,(r*cos(a),r*sin(a),-.1),q.uniform(1.3,2.3),.085,a,q.uniform(.5,1.1),srgb('#a98d4c')*q.uniform(.7,1.05),5)
+    for k in range(7):
+        a=k*2.4+.4;h=q.uniform(2.5,3.4);P=curve([(0,0,0),(.10*cos(a),.10*sin(a),h*.5),(.34*cos(a),.34*sin(a),h)],8);g.of(LEAF).tube(P,.022,srgb('#b79a58'),4);e=P[-1];g.of(CLOTH)
+        for j in range(4):b=a+j*pi/4;T_x=np.array([-sin(b),cos(b),0]);U=np.array([.30*cos(a),.30*sin(a),.95]);L=1.05;V=[e-U*.12]+[e+U*L*t+T_x*s*.17*sin(min(1,t*1.15+.08)*pi)**.7 for t in(.2,.45,.7,.9) for s in(-1,1)]+[e+U*L*1.08];F=[[0,1,2]]+[[1+2*i,3+2*i,4+2*i,2+2*i] for i in range(3)]+[[7,9,8]];uv=[[(0,0)]*len(f) for f in F];g.add(V,F+[f[::-1] for f in F],uv+uv,srgb('#f3e3c4')*(.9+.1*(j%2)),True)
+@part([('c',0,0,.55,0,.8)])
+def apple(g):g.of(GLOSS+T_).lathe([(0,.10),(.16,.03),(.40,.05),(.68,.34),(.76,.72),(.66,1.06),(.42,1.22),(.16,1.18),(0,1.02)],ONE,None,26);g.of(WOOD).tube(curve([(0,0,1.0),(.03,0,1.25),(.12,0,1.45)],7),.035,DARK*.5,5);g.of(LEAF);broad(g,(.05,0,1.28),.5,.7,.34,.5,LEAFG,5)
+@part([('b',0,0,1.2,1.2,0,.30)])
+def bread(g):pillow(g.of(CLOTH),(0,0,.15),(2.3,2.3,.30),srgb('#f0dcb0'),6.,28,8);g.of(GLOSS);pillow(g,(0,0,.15),(2.42,2.42,.24),srgb('#a4672c'),6.,28,8)
+@part([('c',0,0,.16,0,1.1)])
+def stake(g):   # a tent peg with a turn of string
+    g.of(WOOD).lathe([(0,-.3),(.06,-.2),(.13,.7),(.15,.95),(.10,1.05),(0,1.06)],PALE,rot('x',.16),12);g.of(CLOTH);[g.tube(ring(12,.15,.62+.05*k),.03,CREAM*.8,4,rot('x',.16),closed=True) for k in range(3)]

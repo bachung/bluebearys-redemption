@@ -74,6 +74,8 @@ def lounge():
         T.of(METAL).tube([(fx+s*2.4,-105,.42),(fx+s*2.4,-105,1.7),(fx+s*2.4,-104.8,2.0)],.13,W(.07),8);blob(T,(fx+s*2.4,-104.8,2.15),.24,GOLD*.7,1,0,12,8)
     r.cbox(fx,106.3,4.4,1.9,0,1.7)
     for k,(dx,dz,h,a) in enumerate(((-.6,105.9,.95,.10),(.7,106.9,1.0,-.12),(0,106.3,1.72,.25))):T.of(WOOD).lathe([(0,-3.0),(.50,-2.95),(.55,-1.),(.52,1.2),(.5,2.95),(0,3.0)],DARK*.55,mv(fx+dx,-dz,h)@rot('z',a)@rot('y',pi/2),12)
+    for k in range(46):   # a bed of embers under and between the logs
+        ex,ez=fx+q.uniform(-2.9,2.9),q.uniform(104.9,107.6);ht=max(0,1-abs(ex-fx)/3.2);blob((r.E if k%3==0 else T.of(STONE)),(ex,-ez,.52+q.uniform(0,.2)*ht),q.uniform(.12,.24),A2((3.0,.75,.12))*(.5+ht) if k%3==0 else W(.05),k,.03,8,6)
     for dx,dz,s in((-2.0,105.7,2.5),(0,105.5,3.5),(2.0,105.8,2.8)):r.put('brazier',fx+dx,dz,1.5-1.74*s,0,s,None,False)
     r.areas.append(dict(p=(fx,104.0,3.),d=(0,.10,-1),size=(8,4.6),e=330,col=(1.,.50,.20)))
     # what is on the mantelpiece

@@ -145,7 +145,7 @@ def kitchen():
     TX,TZ,TH=-65.6,-17.6,5.2;r.box(TX,TZ,14,9.4,TH-.42,TH,OAK*.95,bev=.12,us=.3)
     for sx in(-1,1):
         for sz in(-1,1):T.of(WOOD).lathe([(.34,0),(.46,.3),(.36,.7),(.50,1.6),(.40,2.6),(.52,3.6),(.52,4.8)],OAK*.7,mv(TX+sx*5.9,-(TZ+sz*3.7),0),16);r.ccyl(TX+sx*5.9,TZ+sz*3.7,.5,0,4.8)
-    cl=(CRIM*.75,CREAM*.8)
+    cl=(CRIM*.62,CREAM*.60)
     for i in range(20):   # gingham runner that hangs over both ends
         for j in range(8):x=TX-7.05+i*14.1/20;z=TZ-2.6+j*.65;c=cl[(i+j)%2] if (i%2==0 or j%2==0) else cl[1];T.of(CLOTH).add([(x,-z-.65,TH+.012),(x+.705,-z-.65,TH+.012),(x+.705,-z,TH+.012),(x,-z,TH+.012)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],c*q.uniform(.92,1.05))
     for s in(-1,1):
@@ -155,7 +155,7 @@ def kitchen():
     r.ramp(TX-2.2,TZ-4.3,TH+.02,TX-3.4,-35.6,CT+.02,1.9,PALE*.9,th=.24);T.of(METAL)   # a ruler from the table to the worktop
     bowl(r,-67.4,-17.4,TH,1.7,1.25,CREAM,band=GREEN*.7)
     for x,z,h,c,s in((-67.9,-17.0,1.05,ORNG,.78),(-66.7,-17.0,1.05,CRIM*.8,.74),(-67.2,-18.3,1.05,GOLD,.74),(-67.3,-17.4,1.9,CRIM*.8,.72)):T.of(GLOSS).lathe(soft([(0,.12),(.2,.0),(.52,.0),(.86,.36),(.97,.86),(.82,1.40),(.42,1.60),(.14,1.50),(0,1.30)]),c,r.P(x,z,TH+h-.55,x*9)@rot('x',.16)@sc(s),30);T.of(WOOD).tube([(x,-z,TH+h-.55+1.28*s),(x+.03,-z+.05,TH+h-.55+1.62*s),(x+.09,-z+.10,TH+h-.55+1.84*s)],[.035,.028,.045],DARK*.6,6)
-    M=r.P(-61.6,-15.6,TH);T.of(METAL).lathe([(0,0),(.95,0),(1.0,.06),(.95,.14),(.24,.2),(.18,.9),(.34,1.0),(.34,1.1)],GOLD*.6,M,26);T.of(GLOSS).cyl(.24,1.0,CREAM,mv(-61.6,15.6,TH+1.05),16,bev=.05);r.ccyl(-61.6,-15.6,.95,TH,TH+.9);r.E.lathe([(0,0),(.11,.14),(.09,.34),(0,.62)],A2((2.6,1.5,.5)),mv(-61.6,15.6,TH+2.08),10);r.light(-61.6,-15.6,TH+2.8,(1.,.66,.30),17)
+    M=r.P(-61.6,-15.6,TH);T.of(METAL).lathe([(0,0),(.95,0),(1.0,.06),(.95,.14),(.24,.2),(.18,.9),(.34,1.0),(.34,1.1)],GOLD*.6,M,26);T.of(GLOSS).cyl(.24,1.0,CREAM,mv(-61.6,15.6,TH+1.05),16,bev=.05);r.ccyl(-61.6,-15.6,.95,TH,TH+.9);r.E.lathe([(0,0),(.11,.14),(.09,.34),(0,.62)],A2((2.6,1.5,.5)),mv(-61.6,15.6,TH+2.08),10);r.light(-61.6,-15.6,TH+2.8,(1.,.66,.30),10)
     M=r.P(-61.4,-19.4,TH);T.of(GLOSS).lathe([(0,0),(1.7,0),(1.75,.1),(.4,.24),(.4,.0)],MINT,M,30);T.of(CLOTH).lathe([(1.45,.24),(1.5,.3),(1.5,1.2),(1.4,1.3),(0,1.34)],srgb('#a8643c'),M,30,a0=.5,a1=5.6);T.of(GLOSS).lathe([(1.52,.95),(1.55,1.30),(1.2,1.40),(0,1.42)],PINK*1.05,M,30,a0=.5,a1=5.6);[T.lathe(soft([(0,0),(.17,.0),(.24,.18),(.16,.36),(0,.36)]),CRIM,M@mv(1.1*cos(b),1.1*sin(b),1.4),16) for b in np.linspace(.9,5.2,7)];r.ccyl(-61.4,-19.4,1.5,TH,TH+1.38)
     for b in(.5,5.6):   # where the slice was taken: sponge, cream and icing, in the glowing layer so the baked light still fits
         for h0,h1,R_,kc_ in((.24,.62,1.46,(.62,.33,.12)),(.62,.74,1.47,(1.0,.86,.62)),(.74,1.22,1.47,(.62,.33,.12)),(1.22,1.40,1.40,(.95,.30,.36))):
@@ -165,7 +165,7 @@ def kitchen():
     r.put('book',-54.4,-19.2,0,.3,1.1,CRIM*.8);r.put('book',-54.2,-19.4,.46,.1,1.05,NAVY*1.6);r.put('book',-54.4,-19.2,.90,.5,1.,TEAL);r.put('thinbook',-54.3,-19.2,1.32,.2,1.,GOLD*.8)
     rug(r,-65.6,-8.0,15,4.4,.0,(CRIM*.6,CREAM*.7,TEAL*.7,CREAM*.7),0)
     # pendant over the table
-    T.of(GLOSS).lathe([(1.9,0),(1.95,.05),(1.2,.95),(.3,1.35),(.22,1.6)],TEAL*.8,mv(TX,-TZ,11.2),34);T.lathe([(1.85,.02),(1.14,.9),(.0,1.2)],CREAM*.9,mv(TX,-TZ,11.2),34);T.tube([(TX,-TZ,12.7),(TX,-TZ,H)],.05,INK,6);r.E.lathe([(0,0),(.34,.2),(.40,.5),(.2,.85)],A2((2.4,1.5,.7))*.8,mv(TX,-TZ,11.25),16);r.light(TX,TZ,10.6,(1.,.72,.40),50)
+    T.of(GLOSS).lathe([(1.9,0),(1.95,.05),(1.2,.95),(.3,1.35),(.22,1.6)],TEAL*.8,mv(TX,-TZ,11.2),34);T.lathe([(1.85,.02),(1.14,.9),(.0,1.2)],CREAM*.9,mv(TX,-TZ,11.2),34);T.tube([(TX,-TZ,12.7),(TX,-TZ,H)],.05,INK,6);r.E.lathe([(0,0),(.34,.2),(.40,.5),(.2,.85)],A2((2.4,1.5,.7))*.8,mv(TX,-TZ,11.25),16);r.light(TX,TZ,10.6,(1.,.72,.40),29)
     # ---------------- dresser on the east wall, broom, bucket, bowl for a cat nobody has seen
     r.box(-49.0,-11.6,3.6,13,0,5.6,OAK*.75,bev=.08);r.box(-48.0,-11.6,1.8,13,5.6,12.6,OAK*.6,solid=False,bev=.06);r.cbox(-48.0,-11.6,.95,6.5,5.6,12.6);r.box(-48.6,-11.6,2.9,13.4,12.6,13.0,OAK*.8,bev=.08)
     for i in range(3):door(-17.8+i*4.2,-13.8+i*4.2,.4,4.0,0,OAK*.8,'x') if False else None
@@ -372,7 +372,7 @@ def rail():
     # water tower, a signal, buffers on the siding, coal, crates of freight
     M=r.P(-19.2,-24.0+2.4,0)
     x,z=-18.4,-39.0;T.of(WOOD);[r.box(x+a*.9,z+b*.9,.24,.24,0,3.4,DARK,bev=.03) for a in(-1,1) for b in(-1,1)];T.of(WOOD).lathe([(0,3.4),(1.5,3.4),(1.55,3.5),(1.45,5.6),(1.5,5.7)],OAK*.8,r.P(x,z),24);T.of(METAL).lathe([(1.7,5.6),(0,6.7)],TEAL*.6,r.P(x,z),24);[T.lathe([(1.54-.03*k,3.8+.7*k),(1.60-.03*k,3.8+.7*k),(1.60-.03*k,3.98+.7*k),(1.54-.03*k,3.98+.7*k)],W(.25),r.P(x,z),24) for k in range(3)];r.ccyl(x,z,1.5,3.4,6.0)
-    for n_,x,z,h,a,s,c in(('crate',-42.6,-49.2,PL,.2,.9,None),('crate',-42.5,-36.6,PL,-.1,.85,None),('towels',-44.2,-36.6,PL,1.5,.8,GOLD),('drum',-44.2,-22.4,0,0,1.,CRIM),('block',-36.4,-22.4,0,.4,1.,None),('block2',-35.2,-21.9,0,-.2,1.,None),('block',-35.8,-22.2,1.12,.1,1.,None),('bigblock',-32.2,-39.6,0,.3,1.,None) if False else ('car',-22.8,-34.6,0,.8,1.,RED),('car',-34.4,-31.8,0,2.6,1.,BLUE),('top',-37.6,-47.0,0,0,1.,GOLD),('rock',-17.8,-53.8,0,.3,1.,None),('boulder',-12.0,-55.6,0,1.,.8,None),('rock',-42.6,-55.8,0,2.,1.1,None),('boulder',-34.6,-44.4,0,0,.8,None),('crate',-12.2,-40.4,0,.2,1.1,None),('crate',-11.2,-39.6,0,-.3,1.,None),('crate',-11.8,-40.0,1.46,.4,.9,None),('bigspool',-11.0,-44.8,0,0,1.,CRIM),('gift',-24.4,-36.0,0,.4,.8,GREEN)):r.put(n_,x,z,h,a,s,c)
+    for n_,x,z,h,a,s,c in(('crate',-42.6,-49.2,PL,.2,.9,None),('crate',-42.5,-36.6,PL,-.1,.85,None),('towels',-44.2,-36.6,PL,1.5,.8,GOLD),('drum',-44.2,-22.4,0,0,1.,CRIM),('block',-36.4,-22.4,0,.4,1.,None),('block2',-35.2,-21.9,0,-.2,1.,None),('block',-35.8,-22.2,1.12,.1,1.,None),('bigblock',-32.2,-39.6,0,.3,1.,None) if False else ('car',-22.8,-34.6,0,.8,1.,RED),('car',-34.4,-31.8,0,2.6,1.,BLUE),('top',-37.6,-47.0,0,0,1.,GOLD),('rock',-17.8,-53.8,0,.3,1.,None),('boulder',-12.0,-55.6,0,1.,.8,None),('rock',-42.6,-55.8,0,2.,1.1,None),('boulder',-34.6,-44.4,0,0,.8,None),('crate',-12.2,-40.4,0,.2,1.1,None),('crate',-10.4,-40.0,0,-.3,1.,None),('crate',-11.9,-40.3,1.6,.4,.9,None),('bigspool',-11.0,-44.8,0,0,1.,CRIM),('gift',-24.4,-36.0,0,.4,.8,GREEN)):r.put(n_,x,z,h,a,s,c)
     # stones round the foot of the hill
     for i in range(10):
         b=i*.63+.2;r.put('rock',-26.6+8.3*cos(b),-44.6+9.2*sin(b),0,b,.32+.1*(i%3),None,solid=False) if offline(-26.6+8.3*cos(b),-44.6+9.2*sin(b))>2.9 else None

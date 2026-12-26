@@ -14,25 +14,26 @@ export const ARMS = ['katana', 'twin', 'snip', 'pin'];
 const LOUD = { run: 5.2, walk: 2.4, swing: 6, clash: 9 };
 export class Hero extends Player {
   constructor(g) {
-    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.hatp = hatpin(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.userData.ext = [-.13, .20, .03]; this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.hatp, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
+    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.hatp = hatpin(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.userData.ext = [-.13, .20, .03]; this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.hatp, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .01, -.20); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
   }
   reset() { super.reset(); if (!this.ready_) return; this.ride = false; this.cr = false; this.cover = false; this.vic = null; this.hitG = false; this.two = null; this.pips = this.pipM; if (this.g.story) { this.gy = this.pos.y; this.fell = false; } this.rack(); }
   get soft() { return this.g.has?.('soft'); }
   // ------------------------------------------------------------------ what is in the paws and what is on the back
   /** Puts every weapon where it belongs right now. */
   rack() {
+    this.rackT = 0; this.sh0 = this.sh;
     const a = this.arm, st = this.g.story , out = !this.sh; this.scab.visible = true; this.sword.visible = true;
     const put = (o, on, home, x, y, z, rx, ry, rz) => { const p = on ? home : this.back; if (o.parent !== p) p.add(o); if (on) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); } else { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); } };
-    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .10, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .10, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .30, -.075, .10, 1.571, 3.02); this.hatp.visible = !!st && a === 'pin'; this.bear.pole = a === 'pin' && out; put(this.hatp, a === 'pin' && out, this.bear.weapon, .28, -.12, -.06, -.17, 0, .82);
+    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .02, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .02, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .17, -.075, .10, 1.571, 3.02); this.hatp.visible = !!st && a === 'pin'; this.bear.pole = a === 'pin' && out; put(this.hatp, a === 'pin' && out, this.bear.weapon, .28, -.12, -.06, -.17, 0, .82);
     this.bear.blades = a === 'snip' ? this.sci.userData.blades : null; if (!this.bear.blades) for (const [i, b] of this.sci.userData.blades.entries()) b.rotation.x = i ? -.05 : .05; this.sl.visible = false;
   }
   sheath(v) {
-    if (!this.ready_ || this.arm === 'katana') { super.sheath(v); if (this.ready_) this.rack(); return; } this.sh = v; this.shV = v ? 1 : 0; this.scab.add(this.sword); this.sword.position.set(0, -.1, 0); this.sword.rotation.set(0, 0, 0); this.blade.visible = false; this.rack();
+    if (!this.ready_ || this.arm === 'katana') { super.sheath(v); if (this.ready_) this.rack(); return; } this.sh = v; this.shV = v ? 1 : 0; this.scab.add(this.sword); this.sword.position.set(0, -.1, 0); this.sword.rotation.set(0, 0, 0); this.blade.visible = false; if (this.sh0 === v) return this.rack(); this.sh = !v; this.rack(); this.sh = v; this.rackT = v ? .22 : .11;
   }
   scabbard(dt) { if (this.arm === 'katana') return super.scabbard(dt); const B = this.bear; B.scK = damp(B.scK, 0, 13, dt); if (B.scK < .01) B.scK = 0; this.blade.visible = false; this.shV = damp(this.shV, this.sh ? 1 : 0, 9, dt); }
   /** Change weapon. Quick enough to do in a fight, but not in the middle of a swing. */
   wield(a) {
-    const G = this.g; if (a === this.arm || !G.owns(a) || this.ride || !(this.st === 'free' || this.st === 'noto' || (this.st === 'attack' && this.t > this.atk.cut))) return false; if (this.sh !== true) super.sheath(true); this.arm = a; const s = a === 'katana' ? (G.knows(this.lastSt) ? this.lastSt : 'needle') : a; if (STANCES.includes(this.stance)) this.lastSt = this.stance; this.stance = s; const K = STANCE[s]; this.trail.mat.uniforms.c.value.setRGB(...K.tr); this.sh = false; this.sheath(false); this.wasSh = false; this.st = 'free'; this.t = 0; this.anim.play(a === 'katana' ? 'draw' : 'pullW', { fade: .07 }); G.audio.play('draw'); this.bear.kick(1.0); G.hud.arm?.(a, G); G.hud.stance(s); G.fx.ring(this.pos, { r: .9, life: .3, c: K.tr.map(x => x * 1.3) }); this.calmT = 0; G.quietT = 0; G.sheathe = false; return true;
+    const G = this.g; if (a === this.arm || !G.owns(a) || this.ride || !(this.st === 'free' || this.st === 'noto' || (this.st === 'attack' && this.t > this.atk.cut))) return false; if (this.sh !== true) super.sheath(true); this.arm = a; const s = a === 'katana' ? (G.knows(this.lastSt) ? this.lastSt : 'needle') : a; if (STANCES.includes(this.stance)) this.lastSt = this.stance; this.stance = s; const K = STANCE[s]; this.trail.mat.uniforms.c.value.setRGB(...K.tr); this.sh = false; this.sh0 = true; this.sheath(false); this.wasSh = false; this.st = 'free'; this.t = 0; this.anim.play(a === 'katana' ? 'draw' : 'pullW', { fade: .07 }); G.audio.play('draw'); this.bear.kick(1.0); G.hud.arm?.(a, G); G.hud.stance(s); G.fx.ring(this.pos, { r: .9, life: .3, c: K.tr.map(x => x * 1.3) }); this.calmT = 0; G.quietT = 0; G.sheathe = false; return true;
   }
   setStance(s) { if (!this.g.story) return super.setStance(s); if (STANCE[s]?.arm) { this.wield(s); return; } if (this.arm !== 'katana') { if (this.g.knows(s || this.lastSt)) this.lastSt = s || this.lastSt; this.wield('katana'); return; } super.setStance(s); this.lastSt = this.stance; }
   // ------------------------------------------------------------------ every frame
@@ -42,6 +43,7 @@ export class Hero extends Player {
     this.crK = damp(this.crK, this.cr && (st === 'free' || st === 'noto' || st === 'aim') ? 1 : 0, 12, dt); this.top = lerp(4.6, 2.5, this.crK); this.pace = lerp(1, this.soft ? .62 : .50, this.crK) * (this.wet > .05 ? .90 : 1) * (G.has('spring') ? 1.07 : 1) * (this.wait > 0 ? .4 : 1);
     const cv = G.inCover(this.pos), low = this.crK > .5 || st === 'sneak'; this.cover = cv && low && this.st !== 'attack' && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 2); if (this.cover !== this.wasCover) { this.wasCover = this.cover; G.audio.play('rustle', .8); G.hud.hide?.(this.cover); }
     this.bear.tilt = damp(this.bear.tilt || 0, st === 'aim' ? clamp(G.cam.pitch, -.35, .6) : 0, 14, dt); if (Math.abs(this.bear.tilt) < .002) this.bear.tilt = 0;
+    if (this.rackT && (this.anim.t >= this.rackT || this.anim.name !== (this.sh ? 'stowW' : 'pullW'))) this.rack(); this.bear.tuckT = st === 'muse' || st === 'ridet' || st === 'sneak' || st === 'hug' ? 1 : 0;
     if (own) own.call(this, dt, I, G, F); this.temper(dt); super.update(dt); flourish(this, G, dt); if (st === this.st || !own) this.after(dt, I, G, F);
   }
   /** Happy while there is nobody to fight. The brows come down the moment there is. */
@@ -65,7 +67,7 @@ export class Hero extends Player {
   scale(yaw) {
     const F = this.g.field, p = this.pos, R = this.g.has('spring') ? CLIMB + .45 : CLIMB; for (const a of [0, .45, -.45]) { const s = Math.sin(yaw + a), c = Math.cos(yaw + a); for (const r of [.42, .62, .8, .05]) { const x = p.x + s * (this.r + r), z = p.z + c * (this.r + r), g = F.ground(x, z, this.gy + R + .02); if (g > this.gy + STEP && !F.solid(x, z, .2, g + .04, g + .92) && F.roof(p.x, p.z, this.gy + .9) > g + .7 && F.ray(p.x, g + .5, p.z, s, 0, c, this.r + r, .1) >= this.r + r - .02) return { x, y: g, z, yaw: yaw + a }; } } return null;
   }
-  climb(n) { this.clT = 0; this.ride = true; this.ca = this.pos.clone(); this.cb = n; const h = n.y - this.gy; this.ck = clamp(.72 + (h - .9) * .22, .55, 1); this.yaw = n.yaw; this.set('climb', 'climb', { fade: .08, speed: 1 / this.ck }); this.g.audio.play('dodge'); }
+  climb(n) { if (!this.sh) this.sheath(true); this.clT = 0; this.ride = true; this.ca = this.pos.clone(); this.cb = n; const h = n.y - this.gy; this.ck = clamp(.72 + (h - .9) * .22, .55, 1); this.yaw = n.yaw; this.set('climb', 'climb', { fade: .08, speed: 1 / this.ck }); this.g.audio.play('dodge'); }
   land(v) {
     const G = this.g; if (!G.story) return; if (this.st === 'plunge') return; const air = this.st === 'air'; if (air) v *= .72; if (v > 3.2) { G.audio.play('thud', clamp(v / 12, .4, 1)); G.fx.dust(this.pos, Math.min(12, v), .7); G.noise(this.pos, clamp(v * .6, 2, 8) * (this.soft ? .5 : 1), .8); if (this.st === 'free') this.anim.play('land', { fade: .04, speed: v > 9 ? 1 : 1.35 }); if (v > 15) { this.hp = Math.max(1, this.hp - (v - 15) * 3); G.shake(.3); this.bear.winceT = .4; } }
   }
@@ -90,7 +92,7 @@ Hero.prototype.pin = function (p) { if (this.st !== 'climb') return; const t = t
 /** States that only exist out here. Each one moves the bear; the base class then poses it. */
 export const OWN = {
   climb(dt) {
-    const t = this.t / this.ck, a = this.ca, b = this.cb, u = smooth(.13, .48, t), v = smooth(.30, .58, t); this.vel.set(0, 0, 0); this.y = (b.y - this.gy) * u; const g = this.gy; this.pos.x = lerp(a.x, b.x, v); this.pos.z = lerp(a.z, b.z, v);
+    const t = this.t / this.ck, a = this.ca, b = this.cb, u = smooth(.13, .48, t), v = smooth(.30, .58, t); this.vel.set(0, 0, 0); this.y = (b.y - this.gy) * u; const g = this.gy; this.pos.x = lerp(a.x, b.x, v); this.pos.z = lerp(a.z, b.z, v); { const o = -.12 * smooth(0, .14, t) * (1 - smooth(.30, .70, t)); this.pos.x += Math.sin(this.yaw) * o; this.pos.z += Math.cos(this.yaw) * o; }
     if (t > .30 && !this.cd) { this.cd = true; this.g.fx.dust(c1.set(b.x, b.y, b.z), 3, .4); this.g.audio.play('step', .8); } if (t > .66) { this.cd = false; this.gy = b.y; this.y = 0; this.ride = false; this.safe.set(b.x, b.y, b.z); this.st = 'free'; this.t = 0; }
   },
   sneak(dt, I, G) {

@@ -27,8 +27,8 @@ function pieces(P) {
 /** Baked pieces that turned out to be in the way of a fight: [kit name, where it is, where it goes (nothing: away with it), turn]. The middle of a camp is for fighting in; everything else keeps to the edge. */
 const RESET = {
   shop: [['giftflat', 13.6, 30.2, 9.9, 32.6], ['basket', 19.5, 30.2, 26.7, 29.9], ['basket', -25.4, 46.6, -27.9, 47.5], ['basket', -20.6, 52.6, -17.4, 50.0], ['yarn', -22.2, 54.6, -17.1, 52.3]],
-  laundry: [['soap', -50.2, 45.9, -61.7, 39.4, .7], ['soap', -50.4, 46.0, -61.8, 45.6, .3], ['towels', -52.0, 46.2, -52.6, 46.4], ['basket', -56.0, 42.2, -56.9, 41.3], ['crate', -56.2, 37.8, -56.8, 37.6], ['basket', -48.4, 35.4, -53.6, 33.0], ['basket', -43.6, 38.4, -46.2, 33.6]],
-  garden: [['rock', 95.4, 20.2, 103.2, 18.6], ['basket', 89.6, 18.2, 86.5, 17.3], ['crate', 98.6, 10.4, 102.7, 12.5]],
+  laundry: [['soap', -50.2, 45.9, -61.7, 39.4, .7, -.5], ['soap', -50.4, 46.0, -59.4, 46.8, .3, -.5], ['towels', -52.0, 46.2, -52.6, 46.4], ['basket', -56.0, 42.2, -56.9, 41.3], ['crate', -56.2, 37.8, -56.8, 37.6], ['basket', -48.4, 35.4, -53.6, 33.0], ['basket', -43.6, 38.4, -46.2, 33.6]],
+  garden: [['brazier', 91.4, 8.2, 89.6, 10.4], ['rock', 95.4, 20.2, 103.2, 18.6], ['basket', 89.6, 18.2, 86.5, 17.3], ['crate', 98.6, 10.4, 102.7, 12.5]],
   kitchen: [['crate', -73.6, -40.4, -75.5, -42.0]],
   roof: [['gift', 36.4, -86.6, 27.0, -96.0], ['gift', 36.8, -88.0, 30.1, -95.9], ['giftflat', 37.6, -87.2, 28.5, -95.8, .4], ['bigspool', 24.0, -92.6, 19.9, -95.6]],
   bath: [['bigspool', -50.8, 77.6, -43.4, 78.0], ['basket', -43.9, 76.4, -43.9, 74.2], ['soap', -46.8, 74.0, -48.2, 84.5, .5]]
@@ -36,13 +36,13 @@ const RESET = {
 /** Moves them before the room is built, drawing and solid shape together. */
 export function resettle(bin, floor) {
   if (bin.head.name === 'roof') { const C = bin.head.col, n = C.length; for (let i = n - 1; i >= 0; i--) if (!C[i][0] && Math.hypot(C[i][1] - 28.6, C[i][2] + 89.6) < .05) C.splice(i, 1); C.push([1, 28.6, -90.4, 3.2, .8, 0, 6, 6.68, 7.5], [1, 28.6, -88.8, 3.2, .8, 0, 6, 7.5, 6.68]); }   // the skylight is a roof to run over, not a kerb to stub a toe on
-  for (const [k, x, z, u, w, t = 0] of RESET[bin.head.name] || []) {
+  for (const [k, x, z, u, w, t = 0, sink = 0] of RESET[bin.head.name] || []) {
     const g = bin.geo['i:' + k], M = g?.attributes.m.array; if (!M) continue; let i = -1, b = .35; for (let q = 0; q < M.length; q += 12) { const d = Math.hypot(M[q + 3] - x, M[q + 11] - z); if (d < b) { b = d; i = q; } } if (i < 0) continue;
-    const X = M[i + 3], Y = M[i + 7], Z = M[i + 11], dy = bin.head.name === 'garden' ? floor(u, w) - floor(X, Z) : 0, c = Math.cos(t), n = Math.sin(t); for (let q = 0; q < 3; q++) { const a = M[i + q], e = M[i + 8 + q]; M[i + q] = a * c + e * n; M[i + 8 + q] = -a * n + e * c; } M[i + 3] = u; M[i + 7] = Y + dy; M[i + 11] = w;
+    const X = M[i + 3], Y = M[i + 7], Z = M[i + 11], dy = bin.head.name === 'garden' ? floor(u, w) - floor(X, Z) : sink, c = Math.cos(t), n = Math.sin(t); for (let q = 0; q < 3; q++) { const a = M[i + q], e = M[i + 8 + q]; M[i + q] = a * c + e * n; M[i + 8 + q] = -a * n + e * c; } M[i + 3] = u; M[i + 7] = Y + dy; M[i + 11] = w;
     for (const o of bin.head.col) { if (o.gone || Math.hypot(o[1] - X, o[2] - Z) > .3) continue; const cy = o[0] === 2, y0 = o[cy ? 4 : 6]; if (Math.abs(y0 - Y) > .75 || Math.max(o[3], cy ? 0 : o[4]) > 1.8) continue; o[1] += u - X; o[2] += w - Z; if (cy) { o[4] += dy; o[5] += dy; } else { o[5] += t; for (let q = 6; q < o.length; q++) o[q] += dy; } o.gone = true; }
   }
 }
-const FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#a13a34', '#7f2430', '#c05a46'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], TISSUE = ['#7d6b48', '#6f2229', '#9c8f72'], REDWOOL = ['#7a1a20', '#93242a', '#561014'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
+const FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#c9a45c', '#a98248', '#dcc489'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], TISSUE = ['#7d6b48', '#6f2229', '#9c8f72'], REDWOOL = ['#7a1a20', '#93242a', '#561014'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
 /** Hiding places. y is the floor they grow on; null asks the ground. */
 export const COVER = [
   // shop and Till

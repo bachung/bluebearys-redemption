@@ -1,5 +1,5 @@
 """Mesh, light and pack the open world.
-usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic bath roof lounge | kit"""
+usage: build_world.py assetsdir workdir REGION export | bake:SPP:SIZE | preview        REGION: shop laundry garden fort walls kitchen rail attic bath roof lounge meadow | kit"""
 import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -73,7 +73,7 @@ if RN=='kit':
         if nt>700:   # and a plainer one for far away
             o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(340/nt,.30);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
-import regions,regions2,regions3,regions4,dress;r=regions.RG[RN];dress.run(r)
+import regions,regions2,regions3,regions4,regions5,dress;r=regions.RG[RN];dress.run(r)
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
 G=obj(Gm);St=obj(Tm);Eo=obj(Em) if Em else None
 if Eo:
@@ -87,9 +87,9 @@ def light(ty,loc,**k):
     l=bpy.data.lights.new('l',ty);o=bpy.data.objects.new('l',l);o.location=loc;SC.collection.objects.link(o)
     for a,b in k.items():setattr(l,a,b)
     return o
-sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN not in('garden','fort','roof') else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
+sd=r.sun['dir'];SD=Vector((sd[0],-sd[2],sd[1])).normalized();sun=light('SUN',(0,0,0),energy=r.sun['e'],angle=.02 if RN not in("garden","fort","roof","meadow") else .035,color=r.sun['col']);sun.rotation_euler=SD.to_track_quat('-Z','Y').to_euler()
 OTH=[]
-for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN!='garden' else 30),shadow_soft_size=.25,color=tuple(c)))
+for x,z,h,c,p in r.lights:OTH.append(light('POINT',(x,-z,h),energy=p*(70 if RN not in("garden","meadow") else 30),shadow_soft_size=.25,color=tuple(c)))
 for a in r.areas:
     o=light('AREA',(a['p'][0],-a['p'][1],a['p'][2]),shape='RECTANGLE',size=a['size'][0],size_y=a['size'][1],energy=a['e']*(3 if RN!='garden' else 1.5),color=tuple(a['col']));d=a['d'];o.rotation_euler=Vector((d[0],-d[2],d[1])).to_track_quat('-Z','Y').to_euler();OTH.append(o)
 w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(*r.sky,1);w.node_tree.nodes['Background'].inputs[1].default_value=1
@@ -112,7 +112,7 @@ hh=lambda x,z:r.h(min(x1,max(x0,x)),min(z1,max(z0,z)))
 if MODE.startswith('bake'):
     _,spp,size=MODE.split(':');spp=int(spp);size=int(size);out={};SC.render.bake.use_clear=True;SC.render.bake.margin=4
     # ---- probes: tiny cubes that see light but cast none
-    PX=np.array([(x0+i*VS[0],z0+k*VS[1],j) for j in range(ny) for k in range(nz) for i in range(nx)]);PP=np.array([(x,-z,(hh(x,z) if RN=='garden' else 0)+Y0+j*VS[2]) for x,z,j in PX]);dg=bpy.context.evaluated_depsgraph_get();dg.update()
+    PX=np.array([(x0+i*VS[0],z0+k*VS[1],j) for j in range(ny) for k in range(nz) for i in range(nx)]);PP=np.array([(x,-z,(hh(x,z) if RN in("garden","meadow") else 0)+Y0+j*VS[2]) for x,z,j in PX]);dg=bpy.context.evaluated_depsgraph_get();dg.update()
     e=.04;cv=np.array([(sx,sy,sz) for sx in(-1,1) for sy in(-1,1) for sz in(-1,1)])*e;cf=[[4,6,7,5],[0,1,3,2],[2,3,7,6],[0,4,5,1],[1,5,7,3],[0,2,6,4]]   # +x -x +y -y +z -z
     vis=np.zeros(len(PP));bad=np.zeros(len(PP),bool);q=np.random.default_rng(1);Js=[(-SD+Vector(q.normal(size=3)*.03)).normalized() for _ in range(5)];six=[Vector(d) for d in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))]
     if Eo:Eo.hide_viewport=True
@@ -176,5 +176,5 @@ elif MODE=='export':
             L=Z[k];h,w_=L.shape[:2];rgb,sm=lightmap.tidy(L,Z[k+'s'],*((None,None,1.0) if k=='g' else (Tm,uvT,.8)));print(k,'p50',np.percentile(rgb,50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
             Image.fromarray(np.uint8(np.sqrt(np.clip(rgb/LMAX,0,1))[::-1]*255+.5)).save(f'{A}/w_{RN}_{k}.webp',quality=90,method=6);Image.fromarray(np.uint8(np.clip(sm,0,1)[::-1]*255+.5)).resize((w_,h)).save(f'{A}/w_{RN}_{k}s.webp',quality=82,method=6)
     head=dict(name=RN,b=r.b,lmax=LMAX,sun=r.sun,sky=r.sky,col=[[c[0],*[round(float(v),3) for v in c[1:]]] for c in r.col],marks=r.marks,hide=[[round(float(v),2) for v in h] for h in r.hide],glows=[[round(float(v),2) for v in(x,h,z)]+[round(float(v),2) for v in c]+[round(float(p),2)] for x,z,h,c,p in r.lights],vol=dict(min=[x0,Y0,z0],step=[VS[0],VS[2],VS[1]],dim=[nx,ny,nz] if not ok else [int(v) for v in Z['dim']],baked=bool(ok)),water=getattr(r,'water',None))
-    if hasattr(r,'terrain'):t=r.terrain;h=t['h'];head['terrain']=dict(x0=t['x0'],z0=t['z0'],step=t['step'],nx=h.shape[1],nz=h.shape[0]);parts.append(('terrain',dict(h=('q16',h.reshape(-1,1))),{}));parts.append(('grass',dict(d=('u8',np.round(r.grass[0]*255).reshape(-1,1)),t=('u8',np.round(r.grass[1]*255).reshape(-1,1))),{}))
+    if hasattr(r,'terrain'):t=r.terrain;h=t['h'];head['terrain']=dict(x0=t['x0'],z0=t['z0'],step=t['step'],nx=h.shape[1],nz=h.shape[0]);parts.append(('terrain',dict(h=('q16',h.reshape(-1,1))),{}));parts.append(('grass',dict(d=('u8',np.round(r.grass[0]*255).reshape(-1,1)),t=('u8',np.round(r.grass[1]*255).reshape(-1,1)),**({'f':('u8',np.round(r.flowers*255).reshape(-1,1))} if hasattr(r,'flowers') else {})),{}))
     pack(f'{A}/w_{RN}.txt',parts,head)

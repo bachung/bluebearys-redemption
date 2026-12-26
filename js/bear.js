@@ -51,7 +51,7 @@ const hv = new THREE.Vector3(), hm = new THREE.Matrix4(), hi = new THREE.Matrix4
   o.traverse(m => { const P = m.isMesh && m.geometry.attributes.position; if (!P) return; hm.multiplyMatrices(hi, m.matrixWorld); const st = Math.max(1, P.count >> 9); for (let i = 0; i < P.count; i += st) { hv.fromBufferAttribute(P, i).applyMatrix4(hm); L.push(hv.y, Math.max(Math.abs(hv.x), Math.abs(hv.z))); e[0] = Math.min(e[0], hv.y); e[1] = Math.max(e[1], hv.y); } });
   for (let i = 0; i < L.length; i += 2) if (L[i] > e[1] - .25) e[2] = Math.max(e[2], L[i + 1]); return e;
 }
-const BALLS = [['hips', .02, 0, .178], ['chest', .02, -.008, .158], ['head', .197, .034, .238]]; const TWICE = [...BALLS, ...BALLS.slice(1)], kA = new THREE.Vector3(), kB = new THREE.Vector3(), kC = new THREE.Vector3(), kD = new THREE.Vector3(), kN = new THREE.Vector3(), kQ = new THREE.Quaternion();
+const BALLS = [['hips', .02, 0, .178], ['chest', .02, -.008, .158], ['head', .197, .034, .238]]; const TWICE = [...BALLS, ...BALLS.slice(1)], BRIM = [...BALLS, ['brim', .275, -.012, .30], ...BALLS.slice(1)], kA = new THREE.Vector3(), kB = new THREE.Vector3(), kC = new THREE.Vector3(), kD = new THREE.Vector3(), kN = new THREE.Vector3(), kQ = new THREE.Quaternion();
 /** What a bear wears and holds, seen through: the same look with a fixed scatter of missing pixels. */
 const thins = new WeakMap(); function thinMat(m) {
   let t = thins.get(m); if (t) return t; t = m.clone(); if (m.uniforms) t.uniforms = m.uniforms; const key = m.customProgramCacheKey();
@@ -134,36 +134,47 @@ export class Bear {
     // -- chest and hip frames in character space
     const cq = q3.copy(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion), hs = this._hs ??= V(), cp = this._cp ??= V(), HQ = this._hq ??= Q(), CQ = this._cq ??= Q(); CQ.copy(cq); HQ.copy(B.hips.quaternion);
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
-    // -- weapon frame
-    const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz); const tl = this.tilt || 0, tilt = v => { if (tl) { v.y -= .70; v.applyAxisAngle(XV, tl); v.y += .70; } return v; }; tilt(this.handR); this.clear(this.weapon, this.handR, d, -1, dt, this.dR ??= V()); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); m1.makeBasis((this._x ??= V()).crossVectors(d, ed), d, ed); this.wq.setFromRotationMatrix(m1);
-    const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
-    ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65, -.75, -.35)); this.handR.sub(short);   // whatever is held stays in the paw
-    const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.pole ? clamp(.27 - Math.max(0, this.handR.z) * .42, .09, .27) : this.gripOff ?? -.115), g);
-    ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65, -.75, -.35)); lh.sub(short);
+    // -- legs
     for (const [S, f, sg] of [['L', p.fl, 1], ['R', p.fr, -1]]) {
       const [l1, l2] = this.seg['l' + S], th = B['thigh' + S], sh = B['shin' + S], ft = B['foot' + S], tgt = t1.set(R['foot' + S].x + f[0], R['foot' + S].y + f[1], R['foot' + S].z + f[2]); const T = (this._t ??= V()).copy(tgt);
-      ik(th, sh, ft, l1, l2, l1.len, l2.len, HQ, hs, th.userData.home, T, pole.set(sg * .25, .1, 1));
+      ik(th, sh, ft, l1, l2, l1.len, l2.len, HQ, hs, th.userData.home, T, (this._p ??= V()).set(sg * .25, .1, 1));
+      if (sg > 0 && this.scab) { (this._knee ??= V()).copy(t1.copy(l1.dir).multiplyScalar(l1.len).applyQuaternion(th.quaternion).applyQuaternion(HQ)).add(t2.copy(th.userData.home).applyQuaternion(HQ)).add(hs); (this._hipj ??= V()).copy(t2).add(hs); (this._ank ??= V()).copy(T); }
       ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));
     }
+    if (this.scab) this.rides(dt, HQ, hs, s);
+    // -- weapon frame
+    const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz); const tl = this.tilt || 0, tilt = v => { if (tl) { v.y -= .70; v.applyAxisAngle(XV, tl); v.y += .70; } return v; }; tilt(this.handR); this.clear(this.weapon, this.handR, d, -1, dt, this.dR ??= V()); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); m1.makeBasis((this._x ??= V()).crossVectors(d, ed), d, ed); this.wq.setFromRotationMatrix(m1);
+    if (this.scab && (this.scK > .001 || this.scH > .001)) { const S = this.scab, ax = t1.copy(UPV).applyQuaternion(S.quaternion), at = t2.copy(S.position).addScaledVector(ax, -.1 - this.scS); this.handR.lerp(at, this.scH ?? this.scK); this.wq.slerp(S.quaternion, this.scK); d.copy(UPV).applyQuaternion(this.wq); }
+    const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
+    const up_ = y => smooth(.70, .98, y); let ue = up_(this.handR.y); ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65 - .5 * ue, -.75 + .7 * ue, -.35 + .5 * ue)); this.handR.sub(short);   // whatever is held stays in the paw
+    const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.pole ? clamp(.27 - Math.max(0, this.handR.z) * .42, .09, .27) : this.gripOff ?? -.115), g);
+    ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65 + .5 * (ue = up_(lh.y)), -.75 + .7 * ue, -.35 + .5 * ue)); lh.sub(short);
     this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
     if (this.off) { const o = this.off, e = (this._o ??= V()).set(...p.ld).normalize(); if (tl) e.applyAxisAngle(XV, tl); if (!this.offFace) this.clear(o, lh, e, 1, dt, this.dL ??= V()); o.position.copy(lh); if (this.offFace) { const f = this._f ??= V(); f.set(-e.z, 0, e.x); m1.lookAt(t1.copy(e), t2.set(0, 0, 0), UPV); o.quaternion.setFromRotationMatrix(m1); } else o.quaternion.setFromUnitVectors(UPV, e); }
     if (this.blades) { const k = p.op[0]; this.blades[0].rotation.x = k; this.blades[1].rotation.x = -k; }
-    if (this.scab) {   // rides the hip; slides on to the blade's own axis whenever the sword is going in or out
-      const S = this.scab, k = this.scK, sw = Math.sin(this.breath * 2.3) * .01 + clamp(s.tail.x, -.5, .5) * .25;
-      S.position.copy(SC_POS).applyQuaternion(HQ).add(hs); S.quaternion.copy(HQ).multiply(q2.setFromEuler(e1.set(0, sw, clamp(-s.lz.x, -.4, .4) * .25, 'YXZ'))).multiply(SC_Q);
-      if (k > .001) { S.position.lerp(t1.copy(this.handR).addScaledVector(d, this.scS), k); S.quaternion.slerp(this.wq, k); }
-    }
     // -- face: blinks, a squint for effort, eyes screwed shut on a blow
     if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : this.lid ?? 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w + (n === 'browAngry' ? this.brow : 0); } if (this.brow > 0) this.brow = Math.max(0, this.brow - dt * .55);
+  }
+  /** The scabbard: its mouth stays on the hip, and the rest of it swings clear of the leg and the floor. */
+  rides(dt, HQ, hs, s) {
+    const S = this.scab, sw = Math.sin(this.breath * 2.3) * .01 + clamp(s.tail.x, -.5, .5) * .25, tk = this.tuckS = dt > 0 ? damp(this.tuckS || 0, this.tuckT || 0, 9, dt) : this.tuckT || 0;
+    S.position.copy(SC_POS); S.position.x += .03 * tk; S.position.z -= .13 * tk; S.position.applyQuaternion(HQ).add(hs); S.quaternion.copy(HQ).multiply(q2.setFromEuler(e1.set(tk * -.30, sw - tk * .15, clamp(-s.lz.x, -.4, .4) * .25, 'YXZ'))).multiply(SC_Q);
+    const d = kD.copy(UPV).applyQuaternion(S.quaternion), d0 = kA.copy(d), out = kN.set(.9, .25, 0).applyQuaternion(HQ);
+    if (this._knee) for (let n = 0; n < 3; n++) for (const [A, C, r] of [[this._hipj, this._knee, .128], [this._knee, this._ank, .112]]) {   // the nearest the two come to each other
+      kB.copy(C).sub(A); const w = kC.copy(S.position).sub(A), a = kB.dot(kB), b = kB.dot(d), c = kB.dot(w), e = d.dot(w), D = a - b * b; let u = D > 1e-6 ? clamp((c - b * e) / D) : 0, v = clamp(b * u - e, .06, .80); u = clamp((c + b * v) / a); const g = w.addScaledVector(d, v).addScaledVector(kB, -u), l = g.length(); if (l >= r) continue;
+      g.addScaledVector(out, .12); g.addScaledVector(d, -g.dot(d)).normalize(); d.addScaledVector(g, Math.min(.9, (r - l) / Math.max(v, .16))).normalize();
+    }
+    if (this.floor !== undefined) { const W = this.group.position, G = this.scale, I = this.inner.scale; kQ.copy(this.pivot.quaternion).invert(); const n = kC.set(0, 1, 0).applyQuaternion(kQ), h = S.position, y = W.y + G * (.4 + n.x * h.x * I.x + n.y * (h.y * I.y - .4) + n.z * h.z * I.z) - this.floor, k = clamp((.035 * G - y) / (G * .82), -.98, .8), q = n.dot(d); if (q < k) { kB.copy(d).addScaledVector(n, -q); if (kB.lengthSq() < .003) kB.copy(out).addScaledVector(n, -n.dot(out)); d.copy(n).multiplyScalar(k).addScaledVector(kB.normalize(), Math.sqrt(1 - k * k)).normalize(); } }
+    const f = this.scF ??= V(); kB.copy(d).sub(d0); if (dt > 0) f.lerp(kB, 1 - Math.exp(-26 * dt)); else f.copy(kB); if (f.lengthSq() > 1e-6) { d.copy(d0).add(f).normalize(); S.quaternion.premultiply(q2.setFromUnitVectors(d0, d)); }
   }
   /** Turns whatever is held at the wrist, so that it goes round its owner and not through, and lies on the floor and not in it. h: the paw, d: which way it points (changed in place), o: the turn so far, eased. */
   clear(root, h, d, side, dt, o) {
     if (!root.visible) return; let lo = 0, up = 0, th = 0; for (const c of root.children) if (c.visible) { const e = reachOf(c); lo = Math.min(lo, e[0]); if (e[1] > up) { up = e[1]; th = e[2]; } } const small = up < .3;
     const B = this.bones, s = kD.copy(d); kC.copy(this._cp); kQ.copy(this._cq);   // the chest, already placed
-    for (const [n, y, z, R0] of TWICE) {
-      const c = kA; if (n === 'head') c.copy(B.head.userData.home).applyQuaternion(kQ).add(kC).add(kB.set(0, y, z).applyQuaternion(B.head.quaternion).applyQuaternion(kQ)); else if (n === 'chest') c.set(0, y, z).applyQuaternion(kQ).add(kC); else c.set(0, y, z).applyQuaternion(this._hq).add(this._hs);
-      c.sub(h); let D = c.length(), R = R0; c.divideScalar(D || 1); if (n === 'head' && D < R + .012) { h.addScaledVector(c, D - R - .012); D = R + .012; } if (small) continue;
-      for (const g of n === 'head' && lo < -.25 ? [1, -1] : [1]) { const L = g > 0 ? up : -lo, a = s.dot(c) * g; if (g > 0 && a * D > up - .24) R = R0 + th * .7; const m = Math.min(1, R / Math.max(D, .01)), k = Math.sqrt(1 - m * m); if (a <= k || L < D - R + .01) continue;   // k: the cosine of the angle that just clears it
+    for (const [n, y, z, R0] of this.brim ? BRIM : TWICE) {
+      const c = kA; if (n === 'head' || n === 'brim') c.copy(B.head.userData.home).applyQuaternion(kQ).add(kC).add(kB.set(0, y, z).applyQuaternion(B.head.quaternion).applyQuaternion(kQ)); else if (n === 'chest') c.set(0, y, z).applyQuaternion(kQ).add(kC); else c.set(0, y, z).applyQuaternion(this._hq).add(this._hs);
+      c.sub(h); let D = c.length(), R = R0; c.divideScalar(D || 1); if (n === 'head' && D < R + .012) { h.addScaledVector(c, D - R - .012); D = R + .012; } else if (side < 0 && !this.paired && !small && n !== 'brim' && n !== 'head' && D < R + .028) { h.addScaledVector(c, D - R - .028); D = R + .028; } if (small) continue;
+      for (const g of lo < (n === 'head' ? -.25 : -.13) && n !== 'brim' && !(this.cutting && n !== 'head') ? [1, -1] : [1]) { const L = g > 0 ? up : -lo, a = s.dot(c) * g; if (g > 0 && a * D > up - .24) R = R0 + th * .7; const m = Math.min(1, R / Math.max(D, .01)), k = Math.sqrt(1 - m * m); if (a <= k || L < D - R + .01) continue;   // k: the cosine of the angle that just clears it
         kB.copy(s).multiplyScalar(g).addScaledVector(c, -a).add(kN.set(side * .10, .06, 0)); kB.addScaledVector(c, -kB.dot(c)).normalize(); s.copy(c).multiplyScalar(k).addScaledVector(kB, m).multiplyScalar(g).normalize(); }
     }
     if (small) return; s.sub(d); const back = d.z < .15; if (this.cutting && !back) s.set(0, 0, 0); if (s.length() > .95) s.setLength(.95); if (dt > 0) o.lerp(s, 1 - Math.exp(-(back ? 60 : this.paired ? 13 : 20) * dt)); else o.copy(s); d.add(o).normalize();

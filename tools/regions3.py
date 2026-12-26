@@ -252,6 +252,14 @@ def roof():
     T.of(METAL).lathe([(7.4,0),(7.5,.03),(7.3,.06),(7.2,.02)],LEAD,r.P(cx,cz,9.0),60)
     for k in range(8):a=k*pi/4+pi/8;x,z=cx+8.0*cos(a),cz+8.0*sin(a);r.put('roofpost',x,z,9.)
     r.mark('boss',cx,cz,9.,id='lamp',name='The Lamplighter',r=8.4)
+    # the clock he winds: a brick tower at the back of the roof with a lit face, and a fire in every corner
+    r.box(cx,-114.8,6.4,4.2,ST,19.2,BRK*.95,k=STONE,bev=.06);r.cbox(cx,-114.8,3.2,2.1,ST,30)
+    for y in np.arange(9.6,18.6,.62):r.box(cx,-114.8,6.43,4.23,y,y+.06,BRD*.75,k=STONE,solid=False,bev=.005)
+    r.box(cx,-114.8,7.1,4.9,19.2,19.8,srgb('#a5847a'),k=STONE,solid=False,bev=.08);T.of(SNOW).box((cx,114.8,19.92),(6.9,4.7,.28),SNW,bev=.12);T.of(METAL).lathe([(4.6,20.0),(3.4,21.2),(1.2,22.4),(.3,24.8),(0,26.0)],W(.14),r.P(cx,-114.8,0,pi/4),4,smooth=False);r.put('pot',cx-2.7,-114.8,19.8,0,.8,CLAY);r.put('pot',cx+2.7,-114.8,19.8,0,.8,CLAY)
+    KM=mv(cx,112.66,14.9)@rot('x',pi/2);T.of(METAL).lathe([(2.36,-.02),(2.42,.16),(2.20,.20),(2.12,.05)],GOLD*.8,KM,48);r.E.lathe([(0,.05),(2.14,.05)][::-1],WARM*.95,KM,40);T.of(METAL)
+    for i in range(12):a=i*pi/6;T.box((0,1.82,.09),(.10 if i%3 else .17,.34 if i%3 else .50,.05),W(.03),KM@rot('z',a),bev=.01)
+    T.box((0,.72,.12),(.17,1.7,.05),W(.03),KM@rot('z',-.42),bev=.02);T.box((0,.52,.12),(.21,1.2,.05),W(.03),KM@rot('z',1.25),bev=.02);T.lathe([(.20,.05),(.18,.2),(0,.22)],GOLD,KM,16);r.light(cx,-111.6,14.2,(1.,.64,.32),26)
+    for sx,sz_ in((-1,-1),(1,-1),(-1,1),(1,1)):r.put('brazier',cx+sx*7.7,cz+sz_*7.6,9.)
     # ---------------- strings of lights across everything
     bulbs(r,[(26.8,-71.6,7.6),(20.4,-84.4,10.4)],2.2);bulbs(r,[(33.2,-71.6,7.6),(35.4,-82.4,11.2)],2.2);bulbs(r,[(20.4,-84.4,10.2),(28.6,-89.6,9.4),(35.4,-82.4,11.0)],2.6);bulbs(r,[(35.4,-82.4,10.8),(38.4,-93.4,9.8)],2.6);bulbs(r,[(17.4,-94.8,9.2),(11,-100,10.4)],2.2);bulbs(r,[(2,-69.4,12.6),(15.6,-69.6,7.4)],2.2,sag=.9)
     r.box(28.6,-89.6,.12,.12,7.5,9.5,DARK,solid=False,bev=.02)
