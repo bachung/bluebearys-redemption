@@ -56,16 +56,18 @@ def crag(g,c,r,col,seed,amp,nu,nv,sq,flat):
     for i in range(nu):
         for j in range(nv):k=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([a%(nu*w) for a in k]);U.append([uv[a] for a in k])
     g.add(V[:nu*w],F,U,col,True)
-def pillow(g,c,size,col,n=7.,nu=28,nv=12,sag=0.):
+def pillow(g,c,size,col,n=7.,nu=28,nv=12,sag=0.,M=None,pipe=None):
     """a bar with soft edges: a box and a ball at once"""
     H=np.array(size)/2;V=[];uv=[];pw=lambda a:math.copysign(abs(a)**(2/n),a)
     for i in range(nu+1):
         for j in range(nv+1):
-            t=(i+.5)/nu*2*pi;p=(j/nv-.5)*pi;v=np.array([pw(cos(t))*pw(cos(p)),pw(sin(t))*pw(cos(p)),pw(sin(p))]);x=v*H;x[2]-=sag*max(0,v[2])*(1-min(1,v[0]**2+v[1]**2));V.append(x+np.array(c));uv.append((x[0]*.5+x[2]*.5,x[1]*.5))
+            t=(i+.5)/nu*2*pi;p=(j/nv-.5)*pi;v=np.array([pw(cos(t))*pw(cos(p)),pw(sin(t))*pw(cos(p)),pw(sin(p))]);x=v*H;x[2]-=sag*max(0,v[2])*(1-min(1,v[0]**2+v[1]**2));V.append(x+np.array(c));uv.append((x[0]*.5+x[1]*.35,x[2]*.5+x[1]*.35))
     w=nv+1;F=[];U=[]
     for i in range(nu):
         for j in range(nv):k=[i*w+j,(i+1)*w+j,(i+1)*w+j+1,i*w+j+1];F.append([a%(nu*w) for a in k]);U.append([uv[a] for a in k])
-    g.add(V[:nu*w],F,U,col,True)
+    g.add(V[:nu*w],F,U,col,True,M)
+    if pipe is not None:   # the seam, corded
+        q=[np.array([pw(cos(t)),pw(sin(t)),0])*H*1.004 for t in np.linspace(0,2*pi,nu+20,endpoint=False)+.01];q=[a for k,a in enumerate(q) if np.linalg.norm(a-q[k-1])>.06];g.tube([a+np.array(c) for a in q],.055,pipe,6,M,closed=True)
 def quad2(g,P,col,uv=((0,0),(1,0),(1,1),(0,1))):g.add(P,[[0,1,2,3],[3,2,1,0]],[uv,uv[::-1]],col,False)
 # ================================================================ toy shop
 LET=['A','B','C','D','E','H','L','O','T','X']

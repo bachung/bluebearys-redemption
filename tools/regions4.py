@@ -100,15 +100,15 @@ def lounge():
     for k in range(120):a=k*2*pi/120;T.of(CLOTH).box((0,-9.55,.02),(.07,.34,.02),CREAM*.8,mv(RX,-RZ,0)@rot('z',a),bev=.004)
     r.mark('boss',RX,RZ,0,id='nut',name='The Nutcracker',r=8.6)
     # ---------------- the armchair where the knitting is
-    ax,az,yw=-24.0,77.2,.72;M=r.P(ax,az,0,yw);CH=srgb('#7a3b4a');T.of(CLOTH)   # looks towards the fire
+    ax,az,yw=-24.0,77.2,.72;M=r.P(ax,az,0,yw);CH=srgb('#8f7480');PI=CH*.55;PL_=lambda c,z,col,**k:pillow(T,c,z,col,M=M,**k);T.of(CLOTH)   # looks towards the fire
     # yaw 0 faces +z; -y in the part is the front
-    T.box((0,0,1.9),(7.2,6.6,2.4),CH*.9,M,bev=.35);T.box((0,-.2,3.35),(5.0,5.8,.9),CH*1.12,M,bev=.35);T.box((0,2.9,6.0),(6.6,1.5,7.2),CH,M,bev=.6)
-    for s in(-1,1):T.box((s*3.1,-.1,3.6),(1.35,6.5,3.2),CH*.95,M,bev=.5);r.cbox(*lp(ax,az,yw,s*3.1,.1),.68,3.2,0,5.1,yw);T.of(WOOD);[T.lathe([(.22,0),(.34,.4),(.30,.75)],DARK,M@mv(s*3.0,y,0),10) for y in(-2.8,2.8)];T.of(CLOTH)
+    PL_((0,0,1.75),(7.3,6.7,2.5),CH*.9,n=14.,nu=44,nv=16);PL_((0,-.35,3.3),(5.1,5.9,1.0),CH*1.12,n=9.,nu=44,nv=14,pipe=PI);PL_((0,2.9,5.9),(6.7,1.6,7.6),CH,n=8.,nu=44,nv=20);PL_((0,2.35,5.8),(4.6,.9,4.6),CH*1.10,n=6.,nu=40,nv=16)
+    for s in(-1,1):PL_((s*3.1,-.1,3.55),(1.45,6.6,3.3),CH*.95,n=5.,nu=40,nv=20);r.cbox(*lp(ax,az,yw,s*3.1,.1),.68,3.2,0,5.1,yw);T.of(WOOD);[T.lathe([(.22,0),(.34,.4),(.30,.75)],DARK,M@mv(s*3.0,y,0),10) for y in(-2.8,2.8)];T.of(CLOTH)
     r.cbox(*lp(ax,az,yw,0,.2),2.5,2.9,0,3.8,yw);r.cbox(*lp(ax,az,yw,0,-2.9),3.3,.75,0,9.6,yw)
     for a in range(3):
-        for b in range(3):T.of(GLOSS).lathe([(0,0),(.12,.02),(0,.08)],CH*.6,M@mv(-1.6+1.6*a,2.13,5.4+1.5*b)@rot('x',pi/2),8)
+        for b in range(3):T.of(GLOSS).lathe([(0,0),(.12,.02),(0,.08)],CH*.6,M@mv(-1.35+1.35*a,1.92,4.9+1.3*b)@rot('x',pi/2),8)
     def scarf(a,b):   # the red scarf, not finished: down from the seat and along the floor
-        s=b*13.;P=[(0,4.0),(1.6,3.95),(3.0,3.85),(3.45,3.2),(3.9,1.6),(4.6,.35),(6.0,.07),(13.,.06)];k=0
+        s=b*13.;P=[(.42,3.95),(.62,3.86),(1.6,3.85),(3.05,3.85),(3.42,3.68),(3.56,3.0),(3.9,1.6),(4.6,.35),(6.0,.07),(13.,.06)];k=0
         for (u0,h0),(u1,h1) in zip(P,P[1:]):
             L=math.hypot(u1-u0,h1-h0)
             if s<=k+L or (u1,h1)==P[-1]:f=min(1,(s-k)/L);u=u0+(u1-u0)*f;h=h0+(h1-h0)*f;break
@@ -116,20 +116,20 @@ def lounge():
         return (-.4+(a-.5)*1.7+.5*sin(s*.55),-u,h+.03+.03*sin(a*9)),(a*1.7,s)
     for k in range(26):T.of(CLOTH).grid(lambda a,b:scarf(1-a,(k+b)/26),6,2,CRIM*(1.05 if k%2 else .82),M,us=.8)
     r.col.append(rampc(*lp(ax,az,yw,-.4,6.4),0.,*lp(ax,az,yw,-.4,3.0),3.8,.85))
-    for s in(-1,1):T.of(METAL).tube([(-.4+s*.5,-1.0,4.1),(-.4+s*2.0,.9,5.2)],.075,W(.6),8,M);blob(T,tuple((M@np.array([-.4+s*2.0,.9,5.2,1]))[:3]),.17,GOLD,1,0,10,7)
+    for s in(-1,1):T.of(METAL).tube([(-.4+s*.45,-1.15,3.93),(-.4+s*1.75,.2,4.9)],[.03,.065],W(.75),10,M);blob(T,tuple((M@np.array([-.4+s*1.75,.2,4.9,1]))[:3]),.13,GOLD,1,0,10,7)
     r.put('basket',*lp(ax,az,yw,-5.0,1.6),0,yw,1.2);[r.put('yarn',*lp(ax,az,yw,-5.0+dx,1.6+dz),.9+h,k,.55,c,False) for k,(dx,dz,h,c) in enumerate(((-.3,.1,0,CRIM),(.4,-.2,.05,CREAM),(.05,.45,.1,CRIM*.9)))]
     r.box(*lp(ax,az,yw,3.2,6.6),3.0,2.4,0,1.5,CH*.9,yaw=yw,k=CLOTH,bev=.3)   # footstool
-    lx,lz=lp(ax,az,yw,-5.6,-3.2);T.of(WOOD).lathe([(0,0),(1.2,0),(1.25,.15),(.9,.35),(.25,.6),(.16,1.),(.14,10.2),(.2,10.4)],DARK,r.P(lx,lz),20);T.of(CLOTH).lathe([(2.3,9.9),(1.35,13.),(1.30,13.),(2.22,9.92)],CREAM*1.0,r.P(lx,lz),30);T.lathe([(2.2,9.93),(1.3,12.98)][::-1],CREAM*.8,r.P(lx,lz),30);r.E.lathe([(0,10.4),(.5,10.6),(.62,11.1),(.3,11.7),(0,11.8)],A2((1.,.70,.38))*2.6,r.P(lx,lz),16);r.ccyl(lx,lz,1.2,0,.5);r.ccyl(lx,lz,.2,.5,12);r.light(lx,lz,10.2,(1.,.68,.36),26)
+    lx,lz=lp(ax,az,yw,-5.6,-3.2);T.of(WOOD).lathe([(0,0),(1.2,0),(1.25,.15),(.9,.35),(.25,.6),(.16,1.),(.14,10.2),(.2,10.4)],DARK,r.P(lx,lz),20);T.of(CLOTH).lathe([(2.3,9.9),(1.35,13.),(1.30,13.),(2.22,9.92)],CREAM*1.0,r.P(lx,lz),30);T.lathe([(2.2,9.93),(1.3,12.98)][::-1],CREAM*.8,r.P(lx,lz),30);r.E.lathe([(0,10.4),(.5,10.6),(.62,11.1),(.3,11.7),(0,11.8)],A2((1.,.70,.38))*2.6,r.P(lx,lz),16);r.ccyl(lx,lz,1.2,0,.5);r.ccyl(lx,lz,.2,.5,12);r.light(lx,lz,10.2,(1.,.68,.36),26);r.light(*lp(ax,az,yw,1.2,6.2),7.0,(1.,.66,.40),9)
     # ---------------- milk and biscuits on a stool, for whoever comes
     sx,sz=-26.6,86.6;T.of(WOOD).lathe([(0,3.0),(2.1,3.0),(2.2,3.12),(2.2,3.36),(2.1,3.44),(0,3.44)],OK*1.1,r.P(sx,sz),32)
     for k in range(3):a=k*2*pi/3+.3;T.tube([(1.7*cos(a),1.7*sin(a),0),(1.1*cos(a),1.1*sin(a),3.0)],[.16,.20],OK*.9,8,r.P(sx,sz))
     r.ccyl(sx,sz,2.15,3.0,3.44);[r.ccyl(sx+1.6*sin(a),sz+1.6*cos(a),.2,0,3) for a in(.4,2.5,4.6)];T.of(GLOSS).lathe([(0,3.44),(.9,3.46),(1.2,3.58),(1.16,3.62),(.85,3.52),(0,3.50)],CREAM,r.P(sx+.5,sz+.5),26);[r.put('biscuit',sx+.5+dx,sz+.5+dz,3.52+.06*k,k*1.3,.55,None,False) for k,(dx,dz) in enumerate(((-.3,.1),(.3,-.1),(0,.35)))]
     cup(r,sx-.9,sz-.9,3.44,CREAM,.62,.4,CRIM);r.put('note',sx+.9,sz-1.1,3.45,.4,.8,None,False);present(r,-27.6,89.6,1.7,1.7,1.7,BLUE,CREAM,.2)
     # ---------------- the sofa, along the wall by the way in
-    SF=srgb('#38596b');T.of(CLOTH).box((-6,-74.6,1.7),(19,6.2,1.9),SF*.9,bev=.35);r.cbox(-6,74.6,9.5,3.1,0,3.35);T.box((-6,-72.2,5.0),(19,1.9,6.4),SF,bev=.6);r.cbox(-6,72.2,9.5,.95,3.3,8.1)
-    for k in range(3):T.box((-12+6*k,-75.2,2.95),(5.9,5.0,.95),SF*1.12,bev=.32)
-    for x in(-15.6,3.6):T.box((x,-74.6,2.9),(1.6,6.3,4.0),SF*.95,bev=.55);r.cbox(x,74.6,.8,3.15,0,4.85)
-    for x,a,c in((-13.6,.2,CRIM),(-11.6,-.3,GOLD*.9),(1.2,.25,CRIM)):T.box((0,0,1.1),(2.2,.75,2.2),c*.85,r.P(x,74.0,3.4,a)@rot('x',-.25),bev=.34);r.cbox(x,73.9,1.0,.5,3.4,5.5,a)
+    SF=srgb('#38596b');T.of(CLOTH);PS=SF*.5;pillow(T,(-6,-74.6,1.7),(19.2,6.4,2.0),SF*.9,18.,56,14);r.cbox(-6,74.6,9.5,3.1,0,3.35);[pillow(T,(-12+6*k,-72.25,5.1),(6.1,2.2,6.4),SF,7.,40,18) for k in range(3)];r.cbox(-6,72.2,9.5,.95,3.3,8.1)
+    for k in range(3):pillow(T,(-12+6*k,-75.2,2.92),(5.98,5.1,1.04),SF*1.12,9.,44,14,pipe=PS)
+    for x in(-15.6,3.6):pillow(T,(x,-74.6,2.9),(1.75,6.5,4.05),SF*.95,5.,40,20);r.cbox(x,74.6,.8,3.15,0,4.85)
+    for x,a,c in((-13.6,.2,CRIM),(-11.6,-.3,GOLD*.9),(1.2,.25,CRIM)):pillow(T,(0,0,1.1),(2.3,1.0,2.3),c*.85,3.4,32,16,M=r.P(x,74.0,3.4,a)@rot('x',-.25));r.cbox(x,73.9,1.0,.5,3.4,5.5,a)
     for x in(-14.8,2.8):
         for z in(72.4,77.2):T.of(WOOD).lathe([(.24,0),(.36,.5),(.32,.8)],DARK,mv(x,-z,0),10)
     present(r,-8.8,79.0,2.2,2.0,1.75,GOLD*.9,CRIM,.12);T.of(CLOTH).grid(lambda a,b:((-3.6+3.6*a,-(74.6+3.5*b if b<.6 else 76.7+1.4*(b-.6)/.4*.9),3.50-.0 if b<.6 else 3.5-2.4*(b-.6)/.4),(a*4,b*5)),8,10,CREAM*.8,us=.6)
