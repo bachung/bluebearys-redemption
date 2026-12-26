@@ -29,8 +29,9 @@ export const PERKS = {
   small: { n: 'Hot wash', m: 1, s: () => 'Every bear shrinks. They hit softer, run faster and look adorable.', i: '<circle cx="16" cy="18" r="6"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="m3 3 6 6M9 4v5H4M29 3l-6 6M23 4v5h5M3 29l5-5M29 29l-5-5"/>' },
   seats: { n: 'Cheap seats', m: 3, s: l => `Bears you comforted throw buttons at the others${['', ', and often', ' without a break'][l - 1]}.`, i: '<path d="M4 28v-9h24v9M4 23h24"/><circle cx="10" cy="13" r="4"/><circle cx="22" cy="13" r="4"/><path d="m16 8 2-5"/>', at: 1 }
 };
-const lv = (G, k) => G.story ? 0 : G.pk?.[k] | 0;
-const W = (C, n, f) => { const o = C.prototype[n]; C.prototype[n] = function (...a) { return this.g.story ? o.apply(this, a) : f.call(this, (...b) => o.apply(this, b), ...a); }; };
+/** They count in the Arena, and on a night watch. */
+const off = G => G.story && !G.trial?.nw, lv = (G, k) => off(G) ? 0 : G.pk?.[k] | 0;
+const W = (C, n, f) => { const o = C.prototype[n]; C.prototype[n] = function (...a) { return off(this.g) ? o.apply(this, a) : f.call(this, (...b) => o.apply(this, b), ...a); }; };
 // ------------------------------------------------------------------ what they change on Bluebeary
 W(Hero, 'strike', function (go, e, A) { const n = lv(this.g, 'glass'); return go(e, n ? { ...A, dmg: A.dmg * (1 + .5 * n), gd: A.gd * (1 + .25 * n) } : A); });
 W(Hero, 'swing', function (go, r, ...a) { return go(r * (1 + .25 * lv(this.g, 'long') + .14 * lv(this.g, 'big')), ...a); });
@@ -50,7 +51,7 @@ W(Hero, 'hurt', function (go, d, from, o = {}) {
   } else if (r === 'block' && lv(G, 'pin') && foe && !foe.dead) { const n = lv(G, 'pin'); G.fx.sparks(v1.copy(foe.pos).lift(.5), UP, 14, BLUE, 5); foe.hurt(9 + 11 * n, this, { kb: 3, gd: 18 + 14 * n, pierce: true }); } else if (r === 'dodge' && !pf && this.perfect && (st === 'step' || st === 'roll') && lv(G, 'zap')) G.pkAfter(.10, () => G.zap(this)); else if (r === 'hit' && !this.dead && lv(G, 'fluff')) G.puff(this); return r;
 });
 // ------------------------------------------------------------------ and on everybody else
-{ const up = Dyed.prototype.update; Dyed.prototype.update = function (dt) { const G = this.g; if (!G.story) { if (G.breathT > 0 && this !== G.breathE && !this.dead && !G.sf) dt *= this.boss ? .55 : .28; if (this.wash && !this.dead) dt *= 1.08; } up.call(this, dt); }; }
+{ const up = Dyed.prototype.update; Dyed.prototype.update = function (dt) { const G = this.g; if (!off(G)) { if (G.breathT > 0 && this !== G.breathE && !this.dead && !G.sf) dt *= this.boss ? .55 : .28; if (this.wash && !this.dead) dt *= 1.08; } up.call(this, dt); }; }
 /** Mixed into the game. */
 export const Perks = {
   pk: {},
@@ -58,7 +59,7 @@ export const Perks = {
   /** A new run: nothing stitched in yet. */
   newRun(o) { this.pk = {}; for (const k in o?.perks || {}) if (PERKS[k]) this.pk[k] = Math.min(PERKS[k].m, o.perks[k] | 0); this.loop = o?.loop | 0; this.due = !!o?.due; this.pkFit(true); },
   run() { return { perks: this.pk, loop: this.loop, due: !!this.due }; },
-  pkFit(full) { const P = this.player, b = lv(this, 'big'), h = 100 + 35 * b, more = h - P.max; P.max = h; if (full) P.hp = h; else if (more > 0) P.hp += more; P.bear.scale = 1 + .16 * b; P.bear.group.scale.setScalar(P.bear.scale); },
+  pkFit(full) { const P = this.player, b = lv(this, 'big'); if (this.story) { const m = P.max; this.fit(); P.max0 = P.max; P.max = m; } const h = (this.story ? P.max0 : 100) + 35 * b, more = h - P.max; P.max = h; if (full) P.hp = h; else if (more > 0) P.hp += more; P.bear.scale = 1 + .16 * b; P.bear.group.scale.setScalar(P.bear.scale); },
   make(t, p) { const e = new Dyed(this, t, p); e.y = 0; if (lv(this, 'small') && !e.boss) { e.wash = true; e.bear.scale *= .74; e.bear.group.scale.setScalar(e.bear.scale); } return e; },
   closest(p, r, n = 1, not) { return this.foes.filter(e => !e.dead && e !== not && e.y < 2 && e.st !== 'drop' && dist(e.pos, p) < r).sort((a, b) => dist(a.pos, p) - dist(b.pos, p)).slice(0, n); },
   pkAfter(t, f) { (this.pkQ ??= []).push({ t, f }); },
@@ -80,16 +81,16 @@ export const Perks = {
     for (const q of [...this.pkQ || []]) if ((q.t -= dt) <= 0) { this.pkQ.splice(this.pkQ.indexOf(q), 1); if (this.state === 'play') q.f(); }
     if (this.rushT > 0 && Math.hypot(P.vel.x, P.vel.z) > 2 && Math.random() < dt * 30) this.fx.add.emit(v1.copy(P.pos).lift(rand(.1, .8)), v2.set(-P.vel.x * .2, .3, -P.vel.z * .2), { life: .35, s0: .05, c: [2.6, .9, 1.8] });
     if (this.breathT > 0) for (const e of this.foes) if (!e.dead && e !== this.breathE && Math.random() < dt * 8) this.fx.add.emit(v1.copy(e.pos).add(v2.set(rand(-.3, .3), rand(.2, 1), rand(-.3, .3))), v3.set(0, .15, 0), { life: .7, s0: .035, c: [.6, .9, 2] });
-    if (this.live && !this.sf && this.state === 'play') {
+    if ((this.live || (this.trial?.nw && !this.trial.gap)) && !this.sf && this.state === 'play') {
       if (n && (this.rnT = (this.rnT ?? 3) - dt) < 0) { this.rnT = [7, 4.5, 3][n - 1]; const e = pick(this.foes.filter(e => !e.dead && e.st !== 'drop' && e.y < .5 && dist(e.pos, P.pos) > .4)); if (e) this.bigButton(e); }
       if (s && (this.seT = (this.seT ?? 2) - dt) < 0) { this.seT = [4, 2.2, 1.1][s - 1] * rand(.8, 1.2); const a = pick(this.pals.filter(e => e.st === 'sit')); if (a) { const e = this.closest(a.pos, 14, 3); if (e.length) { a.clapT = .5; a.bear.kick?.(1); this.audio.play('throw', .5); this.toss(v1.copy(a.pos).lift(.8), pick(e), 12, rand(-.3, .3)); } } }
     }
-    this.yarnTick(dt); this.yt = null;
+    if (!this.story) { this.yarnTick(dt); this.yt = null; }
   },
-  bigButton(e) { const o = pellet(); o.scale.setScalar(17); o.rotation.x = Math.PI / 2; o.position.copy(e.pos).lift(7); this.audio.play('call', .6); this.scene.add(o); const p = o.position, st = { v: 0, t: 0 }; const f = dt => { st.t += dt; if (st.on) { st.b -= 16 * dt; p.y += st.b * dt; o.rotation.x += dt * 5; if (p.y < .1 || st.t > 3) { o.removeFromParent(); return true; } return false; } st.v += 22 * dt; p.y -= st.v * dt; if (!e.dead) { p.x = damp(p.x, e.pos.x, 5, dt); p.z = damp(p.z, e.pos.z, 5, dt); } this.world.blob(p.x, p.z, .5, .55, 0); if (p.y < .9) { st.on = true; st.b = 3.2; v1.copy(p).setY(0); this.audio.play('thud', 1.4); this.audio.play('clank', .8); this.shake(.3); this.fx.ring(v1, { r: 1.7, life: .4, c: GOLD }); this.fx.dust(v1, 14, 1); this.blast(v1.clone(), .75, 34, 4, { gd: 60 }); } return false; }; (this.bigs ??= []).push(f); },
+  bigButton(e) { const o = pellet(); o.scale.setScalar(17); o.rotation.x = Math.PI / 2; const y0 = this.story ? e.gy : 0; o.position.copy(e.pos).lift(7); this.audio.play('call', .6); this.scene.add(o); const p = o.position, st = { v: 0, t: 0 }; const f = dt => { st.t += dt; if (st.on) { st.b -= 16 * dt; p.y += st.b * dt; o.rotation.x += dt * 5; if (p.y < y0 + .1 || st.t > 3) { o.removeFromParent(); return true; } return false; } st.v += 22 * dt; p.y -= st.v * dt; if (!e.dead) { p.x = damp(p.x, e.pos.x, 5, dt); p.z = damp(p.z, e.pos.z, 5, dt); } this.world.blob(p.x, p.z, .5, .55, y0); if (p.y < y0 + .9) { st.on = true; st.b = 3.2; v1.copy(p).setY(y0); this.audio.play('thud', 1.4); this.audio.play('clank', .8); this.shake(.3); this.fx.ring(v1, { r: 1.7, life: .4, c: GOLD }); this.fx.dust(v1, 14, 1); this.blast(v1.clone(), .75, 34, 4, { gd: 60 }); } return false; }; f.o = o; (this.bigs ??= []).push(f); },
   // ---------------------------------------------------------------- choosing
   /** Three to choose from: nothing already full, and leaning towards things not seen yet. */
-  deal() { const L = Object.keys(PERKS).filter(k => (this.pk[k] | 0) < PERKS[k].m && this.wave >= (PERKS[k].at || 0) && !(this.last3?.includes(k) && Math.random() < .7)), out = []; while (out.length < 3 && L.length) { const k = L.splice(Math.random() * L.length | 0, 1)[0]; if (this.pk[k] && Math.random() < .35 && L.length > 3) continue; out.push(k); } this.last3 = out; return out; },
-  choose(k) { this.pk[k] = (this.pk[k] | 0) + 1; this.due = false; this.pkFit(); this.saveA?.(); this.between = 2.4; this.teachNext(); this.audio.play('ready'); const P = this.player; v1.copy(P.pos).lift(.6); this.fx.star(v1, 1.5, GOLD, .3); this.fx.ring(P.pos, { r: 1.8, life: .6, c: GOLD }); P.bear.kick(1.4); this.hud.tip(`<b>${PERKS[k].n}</b> stitched in`, 2.6); },
+  deal(skip) { const L = Object.keys(PERKS).filter(k => !skip?.includes(k) && (this.pk[k] | 0) < PERKS[k].m && this.wave >= (PERKS[k].at || 0) && !(this.last3?.includes(k) && Math.random() < .7)), out = []; while (out.length < 3 && L.length) { const k = L.splice(Math.random() * L.length | 0, 1)[0]; if (this.pk[k] && Math.random() < .35 && L.length > 3) continue; out.push(k); } this.last3 = out; return out; },
+  choose(k) { this.pk[k] = (this.pk[k] | 0) + 1; this.due = false; this.pkFit(); if (!this.story) { this.saveA?.(); this.between = 2.4; this.teachNext(); } this.audio.play('ready'); const P = this.player; v1.copy(P.pos).lift(.6); this.fx.star(v1, 1.5, GOLD, .3); this.fx.ring(P.pos, { r: 1.8, life: .6, c: GOLD }); P.bear.kick(1.4); this.hud.tip(`<b>${PERKS[k].n}</b> stitched in`, 2.6); },
   pkList() { return Object.keys(this.pk).filter(k => this.pk[k]).map(k => PERKS[k].n + (this.pk[k] > 1 ? ' ×' + this.pk[k] : '')).join(', '); }
 };

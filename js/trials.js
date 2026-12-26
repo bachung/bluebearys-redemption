@@ -13,6 +13,7 @@ export const ribbonsWon = (sv, id) => ribbonsFor(id).filter(r => (sv.rib?.[id] |
 export const Trials = {
   /** Puts the bears back and Bluebeary on the path that leads to them. */
   again(id) {
+    if (this.trial?.nw) return this.watch(id);
     const c = spotOf(id), camp = !!CAMPS[id], at = V(...c.at); this.wake(); if (camp) this.squads.push({ id, c: { ...c, next: undefined }, camp: true, trial: true, at, foes: [], left: new Set(c.squad.keys()), up: false, wave: 0 });
     const posts = camp ? c.squad.flatMap(s => [s.p, ...(s.way || [])]) : [], L = this.nav?.way(V(.4, 0, 14), at) || [], ok = (q, m) => Math.hypot(q[0] - at.x, q[2] - at.z) > c.r + (camp ? 3 : 1.5) && posts.every(p => Math.hypot(p[0] - q[0], p[1] - q[2]) > m) && !(camp && c.squad.some(s => Math.hypot(s.p[0] - q[0], s.p[1] - q[2]) < 14 && this.field.sees(V(s.p[0], 0, s.p[1]), (s.y ?? this.field.ground(s.p[0], s.p[1], at.y + 1.6)) + .8, V(q[0], 0, q[2]), q[1] + .6))); let i = 0; for (const m of [11, 8]) { i = L.length - 1; while (i > 0 && !ok(L[i], m)) i--; if (i > 0) break; } if (!i) { i = L.length - 1; while (i > 0 && Math.hypot(L[i][0] - at.x, L[i][2] - at.z) < c.r + 5) i--; }
     if (L[i]) { const P = this.player, q = L[i], n = L[i + 1] || c.at; P.pos.set(...q); P.gy = this.field.ground(q[0], q[2], q[1] + .7); if (P.gy === -Infinity) P.gy = q[1]; P.pos.y = P.gy; P.safe.copy(P.pos); P.yaw = this.cam.yaw = Math.atan2(n[0] - q[0], n[2] - q[2]); this.cam.snap(); }
@@ -24,7 +25,7 @@ export const Trials = {
     if (!T.seen && this.foes.some(e => e.sq?.trial && !e.dead && !e.calm && e.type !== 'jest' && e.st !== 'hugged')) T.seen = true;
     if (dist(P.pos, V(...spotOf(T.id).at)) > spotOf(T.id).r + 30) this.quitTry();
   },
-  quitTry() { const T = this.trial; if (!T) return; this.trial = null; for (const s of this.squads.filter(s => s.trial)) { this.pack(s); this.squads.splice(this.squads.indexOf(s), 1); } if (this.bossId === T.id) this.bossOff(); this.goal = null; },
+  quitTry() { const T = this.trial; if (T?.nw) this.nwOff(); this.trial = null; for (const s of this.squads.filter(s => s.trial)) { this.pack(s); this.squads.splice(this.squads.indexOf(s), 1); } if (!T) return; if (this.bossId === T.id) this.bossOff(); this.goal = null; },
   /** The last bear is free. */
   tried() {
     const T = this.trial, v = this.sv, id = T?.id; if (!T || T.done) return; T.done = true; const got = ribbonsFor(id).filter(r => r[1] === 1 ? !T.seen : r[1] === 2 ? !T.hurt : T.t <= PAR[id]), old = v.rib[id] | 0, fresh = got.filter(r => !(old & r[1])); for (const r of got) v.rib[id] = (v.rib[id] | 0) | r[1]; if (fresh.length) this.earn(4 * fresh.length); this.save();

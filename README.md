@@ -6,13 +6,16 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 ## Two ways to play
 
-**The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and three small favours, in one connected world. Freed bears move back into the workshop.
+**The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and a handful of small favours, in one connected world. Freed bears move back into the workshop.
 
-Off the beaten track there are three more places, each with a camp you can take on whenever you like:
+Off the beaten track there are six more places, each with a camp you can take on whenever you like:
 
 - **The kitchen at night.** The camp is on the worktop, next to a kettle. When it whistles, every bear looks up. Turn it down, turn it up on purpose, or tip it over and hide in the steam.
 - **The model railway.** The camp rides a moving train. Jump on at the platform, climb on from the grass, or hold the train at the lever.
 - **The attic.** Moonbeams slide across the floor and show you up. Two bears patrol overhead in paper planes, and yarn or a button brings them down.
+- **The flooded bathroom.** Water on every side, a raft in the middle, and bears in goggles who swim up from below. Shove them in.
+- **The roof.** Snow at night, sledging bears, and chimneys with a good deal of snow on them. The Lamplighter waits at the far end.
+- **The living room.** A Christmas tree tall enough to climb, carolers whose song mends the others, and the Nutcracker, who runs on clockwork and runs down.
 
 **The Arena.** Eight waves in the workshop, ending with Big Red. After each one, pick one of three odd upgrades: parries that throw buttons, hugs that burst into stuffing, bears in the stands who pelt the others. No two runs are alike.
 
@@ -46,6 +49,7 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Buttons from freed bears buy skills at any sewing kit. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
+- **Night watch:** hold a freed camp through seven waves, with its tricks laid out again and an odd upgrade after each wave. The last visitor is somebody you know.
 - Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools and the searchlight.
 - **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places. It only works on a bear standing on a real ledge, and the yarn takes a few seconds to wind back in.
 - Bluebeary is all smiles until a fight starts.
