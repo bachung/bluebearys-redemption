@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { clamp, rand, pick } from './util.js';
 import { CAMPS, BOSSES } from './camps.js';
 import { dist } from './game.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q1 = V(), UP = V(0, 1, 0);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q1 = V(), UP = V(0, 1, 0), tint = new THREE.Color();
 export const WAVES = 7;
 /** Places with room for it. The train will not stand still, and the shelf is all edge. */
 export const POSTS = Object.keys(CAMPS).filter(k => k !== 'express' && k !== 'loft');
@@ -55,6 +55,11 @@ export const Watch = {
   },
   nwDone() {
     const T = this.trial, v = this.sv, id = T.id, n = Object.keys(v.nw).filter(k => v.nw[k] >= WAVES).length, fresh = T.old < WAVES; T.done = true; if (fresh) this.earn(10); this.save(); this.after_(1.8, () => { this.quitTry(); this.audio.play('win'); this.player.heal(100); this.sheathe = true; this.hud.gift('Morning', spotName(id), fresh ? `Everyone is still here. 10 buttons${n === 3 ? ', and the dawn sash' : n < 3 ? `. ${n} of 3 nights for the dawn sash` : ''}.` : 'Everyone is still here.'); q1.copy(this.player.pos).lift(1); this.fx.fluff(q1, UP, 26); this.fx.ring(this.player.pos, { r: 5, life: 1.2, c: [2.8, 1.8, .7] }); });
+  },
+  /** The light over a watch: blue by the middle of the night, and warm once it is seen through. */
+  nwLight(dt) {
+    const T = this.trial?.nw ? this.trial : null, W = this.world; if (!T && !W.hour) return; const h = W.hour ??= { c: new THREE.Color(1, 1, 1), k: 1, d: 0 }, n = T ? Math.sin(Math.PI * Math.min(1, .16 + T.n / WAVES * .72)) : 0; if (T?.done) h.d = 9; h.d = Math.max(0, h.d - dt);
+    const a = 1 - Math.exp(-(h.d ? 1.1 : .5) * dt); tint.setRGB(1 - .24 * n, 1 - .09 * n, 1 + .20 * n); let k = 1 - .09 * n; if (h.d) { tint.setRGB(1.18, 1.01, .80); k = 1.12; } h.c.lerp(tint, a); h.k += (k - h.k) * a; if (!T && !h.d && Math.abs(h.k - 1) + Math.abs(h.c.r - 1) < .004) W.hour = null;
   },
   /** Whatever was stitched in comes out again. */
   nwOff() { this.nwS = null; this.pk = {}; this.due = false; this.wave = 0; this.breathT = this.rushT = 0; if (this.bossE?.nw) this.bossE = null; for (const f of this.nwLive()) { f.dispose(); this.foes.splice(this.foes.indexOf(f), 1); } this.lockT = null; for (const f of this.bigs || []) f.o?.removeFromParent(); this.bigs = []; const P = this.player, h = P.hp; P.bear.scale = 1; P.bear.group.scale.setScalar(1); this.fit(); P.hp = clamp(h, P.dead ? 0 : 1, P.max); }
