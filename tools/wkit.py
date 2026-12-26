@@ -225,7 +225,9 @@ def basket(g):   # wicker, filled with linen
     for k in range(9):
         z=.08+.13*k;r=1.08+.032*k;P=ring(52,r,z);P[:,:2]*=(1+.022*np.cos(np.arange(52)*pi+k*pi))[:,None];g.tube(P,.062,PALE*u(.62,.85),5,closed=True)
     for k in range(n):a=k*2*pi/n;g.tube([(1.08*cos(a),1.08*sin(a),0),(1.36*cos(a),1.36*sin(a),1.22)],.04,PALE*.55,4)
-    g.tube(ring(40,1.38,1.24),.09,PALE*.8,6,closed=True);g.of(CLOTH);blob(g,(0,0,.92),1.12,CREAM,3,.22,18,8,(1,1,.42));blob(g,(.35,.2,1.15),.6,SKY,5,.25,12,7,(1,1,.4));blob(g,(-.4,-.2,1.1),.6,PINK*.9,7,.25,12,7,(1,1,.45))
+    g.tube(ring(40,1.38,1.24),.09,PALE*.8,6,closed=True);g.of(CLOTH);blob(g,(0,0,.86),1.16,CREAM*.96,3,.10,32,12,(1,1,.36))
+    for x,y,z,a,t,w,c in((.34,.30,1.20,.35,.12,1.02,SKY),(-.42,-.30,1.19,-.5,-.10,.98,PINK*.9),(-.30,.52,1.22,1.1,.14,.80,CREAM*1.04),(.42,-.50,1.20,2.2,.12,.78,CREAM*.84)):   # folded, not dropped
+        for k in range(2):pillow(g,(0,0,k*.125),(w,w*.72,.15),c*(1-.10*(1-k)),4.5,24,8,.02,mv(x,y,z)@rot('z',a)@rot('x',t))
 @part([('b',0,0,.15,.42,0,1.95)])
 def peg(g):
     for s in(-1,1):g.of(WOOD).prism([(0,0),(.13,.0),(.17,.5),(.10,1.2),(.14,1.9),(.02,1.95),(.03,1.1),(0,.6)],.34,PALE,mv(0,.17,0)@sc(s,1,1)@rot('x',pi/2),bev=.015)
