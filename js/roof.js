@@ -19,7 +19,7 @@ const LAMPS = [[44.2, 5, -70.4, 'over by the big chimney'], [41, 11.5, -82.2, 'o
 export const SMOKE = [[23.2, 9.9, -65.6], [42.8, 10.3, -66.4], [20.4, 11.9, -84.4], [38.4, 11.5, -93.4], [35.4, 12.9, -82.4], [17.4, 10.9, -94.8], [2, 14.6, -69.4]];
 const LB = { ...TYPES.brawler };
 TYPES.sledger = { ...LB, kind: ['rust', 'cream', 'cocoa', 'honey', 'slate', 'red'], hp: 84, gd: 62, weak: 'thimble', sp: 2.7, moves: ['sled', 'swat', 'sled'], close: ['swat'], punish: ['swat'], ring: 4.8, scale: 1.02, taunt: ['tCome'] };
-TYPES.lamp = { kind: ['lamp'], style: 'hammer', boss: true, name: 'The Lamplighter', hp: 1120, gd: 250, weak: 'needle', sp: 2.7, moves: ['poke', 'sweep', 'embers', 'poke'], chase: ['poke', 'embers'], punish: ['poke', 'sweep'], ring: 3.0, scale: 1.34, poise: true, big: true, pair: 'snow', tr: [2.4, 1.2, .35], edge: [.35, 1.35] };
+TYPES.lamp = { kind: ['lamp'], style: 'hammer', boss: true, name: 'The Lamplighter', hp: 1120, gd: 250, weak: 'needle', sp: 2.7, moves: ['poke', 'sweep', 'embers', 'poke'], chase: ['poke', 'embers'], punish: ['poke', 'sweep'], ring: 3.0, scale: 1.34, poise: true, big: true, pair: 'lamp', tr: [2.4, 1.2, .35], edge: [.35, 1.35] };
 TYPES.wick = { ...LB, kind: ['honey'], style: 'calm', hp: 1, gd: 1, moves: [], scale: .82 };
 // ------------------------------------------------------------------ moves
 const F0 = { hp: [0, -.04, 0], hr: [.1, 0, 0], ch: [.1, 0, 0], hd: [-.06, 0, 0], rh: [-.28, .52, .24], lh: [.22, .54, .26], sq: [0], lg: [0], rt: [0, 0, 0], fl: [.03, 0, .06, 0, .1], fr: [-.03, 0, -.08, 0, -.2] };

@@ -59,7 +59,7 @@ const DRESS = {
     pin(b, 'chest', 'o_muffler', m => { collar(m, '#c4473f', .615, .040); return m.add(box(.085, .22, .030), v => Math.floor(v.y * 28) % 2 ? '#f1ebdc' : '#c4473f', { ...at(.055, .50, .040, .2), rz: .12 }); });
   },
   lamp(b) {   // a tall hat with a band, a long scarf, and brass buttons
-    pin(b, 'head', 'o_topper', m => m.add(cyl(.205, .212, .018, 36), '#14131f', { y: .962, z: -.02, rx: -.05 }).add(cyl(.142, .128, .27, 32), '#181726', { y: 1.10, z: -.03, rx: -.05 }).add(cyl(.133, .131, .042, 32), '#b98a2e', { y: 1.0, z: -.024, rx: -.05, shine: true }).add(cyl(.146, .142, .012, 32), '#1f1d30', { y: 1.236, z: -.037, rx: -.05 }).add(box(.05, .062, .010), '#d9b25a', { y: 1.0, z: .112, rx: -.05, shine: true }));
+    b.hatO = pin(b, 'head', 'o_topper', m => m.add(cyl(.205, .212, .018, 36), '#14131f', { y: .962, z: -.02, rx: -.05 }).add(cyl(.142, .128, .27, 32), '#181726', { y: 1.10, z: -.03, rx: -.05 }).add(cyl(.133, .131, .042, 32), '#b98a2e', { y: 1.0, z: -.024, rx: -.05, shine: true }).add(cyl(.146, .142, .012, 32), '#1f1d30', { y: 1.236, z: -.037, rx: -.05 }).add(box(.05, .062, .010), '#d9b25a', { y: 1.0, z: .112, rx: -.05, shine: true }));
     pin(b, 'spine', 'o_coat', m => { m.add(patch(.25, .60, -2.72, 2.72, .026, { rows: 20, cols: 44 }), v => Math.abs(Math.abs(Math.atan2(v.x, v.z)) - 2.66) < .07 ? '#b98a2e' : '#20223c').add(waistband(bearSource().geo.bodyA, .300, .020, undefined, .034).geometry.clone(), '#14131f'); return m; });
     pin(b, 'chest', 'o_lscarf', m => { collar(m, '#d98a2a', .615, .036); for (let i = 0; i < 2; i++) m.add(box(.070, .30 - i * .07, .026), v => Math.floor(v.y * 30) % 3 === 0 ? '#20223c' : '#d98a2a', { ...at(-.045 + i * .07, .47 + i * .03, .040, .2), rz: -.10 + i * .2 }); return m; });
   },

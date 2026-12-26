@@ -18,7 +18,7 @@ const STAR = [10.5, 15.2, 90], WOOL = [[-19.4, 8.4, 104.4, 'up on the mantelpiec
 const KEYS = { x0: 7.945, dx: .87, n: 14, z0: 74.3, z1: 76.3, y: 3.30 }, SCALE = [0, 2, 4, 5, 7, 9, 11];
 const LB = TYPES.brawler;
 TYPES.carol = { ...LB, kind: ['honey', 'cream', 'cocoa', 'rust'], hp: 64, gd: 40, weak: 'ribbon', sp: 2.5, moves: ['sing'], close: ['slap'], punish: ['slap'], ring: 6.4, scale: 1.0, frail: true, rest: 1.5, taunt: ['tCome'] };
-TYPES.nut = { kind: ['nut'], style: 'blade', boss: true, name: 'The Nutcracker', hp: 1120, gd: 250, weak: 'thimble', sp: 2.5, moves: ['drill', 'chomp', 'cutA', 'march'], chase: ['march', 'dash'], punish: ['cutB', 'chomp'], ring: 3.0, scale: 1.40, poise: true, big: true, pair: 'snow', edge: [.16, .94], tr: [2.2, 1.6, .7] };
+TYPES.nut = { kind: ['nut'], style: 'blade', boss: true, name: 'The Nutcracker', hp: 1120, gd: 250, weak: 'thimble', sp: 2.5, moves: ['drill', 'chomp', 'cutA', 'march'], chase: ['march', 'dash'], punish: ['cutB', 'chomp'], ring: 3.0, scale: 1.40, poise: true, big: true, pair: 'nut', edge: [.16, .94], tr: [2.2, 1.6, .7] };
 TYPES.nana = { ...LB, kind: ['cream'], style: 'calm', hp: 1, gd: 1, moves: [], scale: .98 };
 // ------------------------------------------------------------------ moves
 { const H = { hp: [0, -.03, 0], hr: [.02, 0, 0], ch: [-.04, 0, 0], hd: [-.10, 0, 0], rh: [-.12, .52, .32], lh: [.12, .52, .32], sq: [0], lg: [0], rt: [0, 0, 0], sd: [0, .3, .95], fl: [.03, 0, .05, 0, .15], fr: [-.03, 0, -.03, 0, -.15] };
