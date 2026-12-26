@@ -58,7 +58,7 @@ OWN.jcut = function (dt, I, G) {
 { const air = OWN.air; OWN.air = function (dt, I, G, F) {
   if (!this.jmp) return air.call(this, dt, I, G, F); const w = this.want(), v = this.vel, sp = Math.hypot(v.x, v.z), M = Math.max(sp, 4.2);
   if (w) { v.x += w.x * 15 * dt; v.z += w.z * 15 * dt; const m = Math.hypot(v.x, v.z); if (m > M) { v.x *= M / m; v.z *= M / m; } this.face(Math.atan2(w.x, w.z), 9, dt); } else { const k = Math.exp(-1.6 * dt); v.x *= k; v.z *= k; }
-  if (!I.down.jump && this.vy > 3.4 && this.t > .07) this.vy = 3.4;   // let go early for a small hop
+  if (!I.down[this.jkey || 'jump'] && this.vy > 3.4 && this.t > .07) this.vy = 3.4;   // let go early for a small hop
   if (this.anim.done && this.anim.name === 'jumpA') this.anim.play('fallA', { fade: .2 }); if ((!G.field || !this.fell) && this.y <= .001 && this.t > .05) return this.touch_();
   if (this.vy < 0 && this.y > .3 && !this.hop1) for (const e of G.foes) if (!e.dead && !e.calm && !e.ride && !e.boss && e.st !== 'box' && Math.abs(e.gy - this.gy) < .8 && dist(e.pos, this.pos) < e.r + .16 && this.y < .98 * e.bear.scale && this.y > .55 * e.bear.scale) {   // off somebody's head
     this.hop1 = true; this.vy = 6.2; this.anim.play('jumpA', { fade: .05 }); this.jcN = 0; e.bear.kick(-2.6); e.bear.winceT = .3; G.audio.play('boing', .8); G.fx.dust(this.pos, 4, .5); if (e.gd !== undefined && e.st !== 'broken') e.gd = Math.max(1, e.gd - 10); break; }
@@ -85,10 +85,10 @@ ACT.add('jump');
 { const Q = Quest.prototype, cmd = Q.command; Q.command = function (a) {
   const P = this.player, I = this.input, st = this.story, k = this.ask, T = P.st === 'sneak' || P.st === 'drop' || P.st === 'tug', hot = st && this.foes.some(e => !e.dead && !e.calm && dist(e.pos, P.pos) < 11), pass = b => { const r = cmd.call(this, b); return r === false ? b : r; };
   if (a === 'act') return pass(st && (this.duo || this.cut || this.muse || this.talk || T || P.st === 'ridet' || k && k.k !== 'yarn' && (k.use || k.hot)) ? 'use' : 'crush');
-  if (I.glyphs === 'desk') { if (a === 'jump') a = 'dodge'; else if (a === 'parry' && st && !hot && !this.cut && !this.sf && !this.talk && !(k && (k.use || k.hot) && k.k !== 'yarn')) a = k?.k === 'yarn' && k.use && !k.mute ? 'yarn' : 'jump'; }
+  if (a === 'jump') P.jkey = 'jump'; if (I.glyphs === 'desk') { const was = a; if (a === 'jump') a = 'dodge'; else if (a === 'parry' && st && !hot && !this.cut && !this.sf && !this.talk && !(k && (k.use || k.hot) && k.k !== 'yarn')) a = k?.k === 'yarn' && k.use && !k.mute ? 'yarn' : 'jump'; if (a === 'jump') P.jkey = was; }
   if (a === 'jump') { if (this.duo || this.muse || this.talk && !hot && !P.want()) return pass('use'); if (this.cut) return pass('dodge'); if (T || this.sf) return true; if (P.st === 'ridet') return pass('dodge'); if (P.st === 'swing') { this.yarn_(); return true; } if (P.st === 'aim') { P.unaim(); P.st = 'free'; } P.buf = 'jump'; P.bufT = .20; return true; }
   if (a === 'yarn') { if (!st) return 'rip'; if (this.duo || this.muse || this.cut || T || P.st === 'swing') return pass(a); if (this.yt && !this.yt.mute) { this.yarn_(); return true; } if (hot && P.rip >= 100) return 'rip'; if (this.sv.flags.yarn && !hot && P.st === 'free') this.audio.play('step', 1.5); return true; }
   if (st && a === 'use' && k?.k === 'yarn' && P.st !== 'swing' && I.device !== 'touch' && I.glyphs !== 'desk') return !hot || P.crK > .5 || P.fell ? true : 'rip';
   if (st && P.jmp && (P.st === 'air' || P.st === 'jcut') && !(k && k.hot)) { if (a === 'light' && P.y > 1.35 && this.has('plunge')) return pass(a); if (a === 'light' || a === 'heavy') { P.buf = a; P.bufT = .25; return true; } if (a === 'dodge' || a === 'parry') { P.buf = a; P.bufT = .16; return true; } if (a === 'rip' || a === 'crush') return true; }
-  return cmd.call(this, a);
+  return pass(a);
 }; }

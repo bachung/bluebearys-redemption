@@ -79,14 +79,16 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 | Move | WASD or arrows | Left stick |
 | Light attack | Click or J | X |
 | Heavy attack (hold to charge) | Right click or K | Y |
-| Dodge (twice to roll) | Space | B or A |
+| Jump (light attack in the air for a falling cut) | Space | A |
+| Dodge (hold to run) | Shift | B |
 | Parry (hold to guard) | F | LB / L1 |
 | Change stance | R, wheel, or 1 2 3 | LT / L2 (tap), or the d-pad |
 | Lock on | Tab | Right stick click |
 | Switch target | Flick the mouse, or T | Flick right stick, or View |
 | Comfort Crush | Q | RT / R2 |
-| Seam Rip | E | RB / R1 |
-| Hug, talk, use (story) | E | A |
+| Seam Rip | E | Y + X, or RB / R1 with nothing to throw yarn at |
+| Hug, talk, use (story) | E | RT / R2 |
+| Throw yarn: swing, zip up, pull (story) | V, or a side button of the mouse | RB / R1 |
 | Sneak (story) | C or Ctrl | Left stick click |
 | Aim the slingshot, light attack to shoot (story) | Hold G | Hold LT / L2 |
 | Change weapon (story) | B, or 4 5 | D-pad down |
