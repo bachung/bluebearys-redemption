@@ -22,11 +22,11 @@ Object.assign(TYPES, {   // big: too strong to hug from behind without practice.
 });
 Object.assign(MOVES, {
   ladle: { rng: 1.5, on: [.60, .68], dmg: 14, track: .54, lun: [.50, .64, .8], front: .5, reach: .72, arc: .9 },
-  bash: { rng: 2.0, on: [.69, .80], dmg: 17, track: .64, lun: [.62, .77, 1.5], reach: 1.0, arc: .9, knock: true, cls: 'blue' },
+  bash: { rng: 2.0, on: [.69, .80], dmg: 17, track: .64, lun: [.62, .77, 1.5], reach: 1.0, arc: .9, knock: true, cls: 'blue', str: 'bash', more: 1 },
   charge: { rng: 4.6, min: 1.9, on: [.78, 1.30], dmg: 20, track: .72, charge: [.72, 1.30, 7.6], reach: .66, arc: 3.2, knock: true, cls: 'red', run(e, t, dt) { if (t > .72 && t < 1.3 && Math.random() < dt * 26) e.g.fx.dust(e.pos, 2, .7); } },
   cutA: { rng: 1.8, on: [.58, .68], dmg: 13, track: .54, lun: [.48, .62, 1.1], reach: 1.05, arc: 1.0, chain: 'cutB' },
   cutB: { rng: 1.9, on: [.285, .36], dmg: 13, track: .24, lun: [.20, .32, .9], reach: 1.05, arc: 1.0 },
-  dash: { rng: 4.8, min: 1.3, on: [.705, .79], dmg: 19, track: .66, lun: [.60, .765, 4.2], reach: 1.02, arc: .9, cls: 'blue' },
+  dash: { rng: 4.8, min: 1.3, on: [.705, .79], dmg: 19, track: .66, lun: [.60, .765, 4.2], reach: 1.02, arc: .9, cls: 'blue', str: 'dash', more: 2 },
   dive: { rng: 4.0, min: 1.2, on: [.97, 1.05], dmg: 20, track: .54, leap: [.56, .98], off: .72, hop: .95, far: 4.6, reach: .92, arc: 3.2, knock: true, cls: 'red', slam: true },
   fire: { rng: 17, min: 2.0, on: [1.245, 1.30], dmg: 13, track: 1.13, shoot: e => e.g.shoot(e), run(e, t) { e.aimT = t < 1.25 ? clamp((t - .3) / .9) : 0; } },
   stab: { rng: 2.3, on: [.665, .75], dmg: 15, track: .60, lun: [.60, .72, 1.4], front: .5, reach: .85, arc: .8, cls: 'blue' },

@@ -72,8 +72,9 @@ export class Quest extends Game {
   get D2() { const L = this.diff === 'lethal', n = this.wears('night') ? .82 : 1; return L ? { eye: 1, spot: 1.05 * n } : { eye: .86, spot: .74 * n }; }
   has(k) { return !!this.sv?.up[k]; } wears(k) { return !!this.sv && this.sv.wear.includes(k); } owns(a) { return !this.story ? a === 'katana' : this.sv.arms.includes(a); }
   knows(s) { return this.story ? this.sv.st.includes(s) : super.knows(s); }
-  /** Everything an upgrade changes on Bluebeary. */
-  fit() { const P = this.player, U = this.sv.up; P.max = 100 + 15 * ((U.hp1 | 0) + (U.hp2 | 0) + (U.hp3 | 0)); P.winK = U.quick ? 1.22 : 1; P.saveK = U.thread ? .75 : 1; P.zeal = U.heart ? 1.33 : 1; P.tough = this.wears('loose') ? 1.2 : 1; P.pipM = 5 + (this.wears('magpie') ? 3 : 0) + (this.cuts() >> 1); P.pips = Math.min(P.pips, P.pipM); dyeSash(this.sv.sash); hat(P.bear, this.sv.hat); this.slots = 2 + (U.pocket ? 1 : 0); if (this.sv.wear.length > this.slots) this.sv.wear.length = this.slots; P.rack(); }
+  isPlace(k) { return !!(CAMPS[k] || BOSSES[k]); }
+  /** Everything an upgrade changes on Bluebeary. Health and the like: stuffing.js. */
+  fit() { const P = this.player, U = this.sv.up; P.tough = this.wears('loose') ? 1.2 : 1; P.pipM = 5 + (this.wears('magpie') ? 3 : 0) + (this.cuts() >> 1); P.pips = Math.min(P.pips, P.pipM); dyeSash(this.sv.sash); hat(P.bear, this.sv.hat); this.slots = 2 + (U.pocket ? 1 : 0); if (this.sv.wear.length > this.slots) this.sv.wear.length = this.slots; P.rack(); }
   start(...a) { this.hush(); this.story = false; this.world.hour = null; this.waysSee(false); this.pkQ = []; this.bigs = []; this.breathT = this.rushT = this.ynT = 0; this.pkFit(true); this.field = this.open = null; this.fx.gnd = null; super.start(...a); this.hud.story?.(false); dyeSash(); hat(this.player.bear); }
   /** Drops whatever small thing was going on. */
   hush() { if (this.cut) { this.cut = null; this.cutShow(); } if (this.muse) this.museEnd(false); }

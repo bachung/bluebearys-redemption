@@ -24,7 +24,7 @@ Choose Normal or Lethal on the title screen for either one.
 
 ## Fighting
 
-- **Blue star:** parry only. It follows any dodge.
+- **Blue star:** parry it for a big opening. You can dodge it too, but that opens no counter. Some of these attacks come in strings, with a small extra star for every blow still to come. A parry stops the whole string.
 - **Red cross:** dodge only.
 - **Turns:** every bear goes round its moves in a fixed order, and stands open for a moment when its turn is over. Lights do not stop a swing. Heavies do.
 - **No glint:** parry it for a big opening, or guard. A dodge works too, but it has to be late (bears follow an early one), and the opening is smaller.
@@ -48,7 +48,9 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Crouch to be quiet. Tall grass and heaps of yarn hide you.
 - An eye over a bear fills as they notice you. Break line of sight before it does.
 - Drop from a ledge onto the bear below, or shoot a button at a wall to draw one away.
-- Buttons from freed bears buy skills at any sewing kit. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
+- **Stuffing** decides how you fight. Choose one of five at any sewing kit once the first camp is free, and change it whenever you like: buckwheat (parry, then hit back hard), goose down (dodge and drift round behind them), loose buttons (buttons fly at the next bear), lavender (drowsy bears and quiet hugs) or cinnamon (the more you hit, the faster you get). Each one costs you something, and each has two seams where you pick one thing or the other.
+- Buttons from freed bears open seams and buy skills. The Quiet branch is all sneaking: chained hugs, pulling bears off ledges, lavender that puts them to sleep.
+- Health, quicker paws and stronger thread come by themselves as you free places.
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
 - **Night watch:** hold a freed camp through seven waves, with its tricks laid out again and an odd upgrade after each wave. The last visitor is somebody you know.

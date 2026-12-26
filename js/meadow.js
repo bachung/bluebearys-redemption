@@ -39,7 +39,7 @@ Object.assign(MOVES, {
   jab: { rng: 3.0, on: [.585, 1.13], hits: [[.585, .67, 1.0], [1.025, 1.12, 1.3]], flow: .24, dmg: 11, track: .52, front: .7, reach: 1.15, arc: .75 },
   reap: { ...MOVES.sweep, dmg: 16, rng: 2.1, reach: 1.45 },
   /** Hand on the hilt. The wind drops. When it picks up again he has already gone past. */
-  iai: { rng: 6.6, min: 1.4, on: [1.425, 1.51], dmg: 23, track: 1.37, lun: [1.32, 1.485, 5.2], reach: 1.05, arc: .9, cls: 'blue', run(e, t, dt) {
+  iai: { rng: 6.6, min: 1.4, on: [1.425, 1.51], dmg: 23, track: 1.37, lun: [1.32, 1.485, 5.2], reach: 1.05, arc: .9, cls: 'blue', str: 'dash', more: 1, run(e, t, dt) {
     const G = e.g; if (t < .1) e.hsh = 0; if (t > .22 && !e.hsh) { e.hsh = 1; G.audio.play('sheath', .9, e.pos); } G.still = t > .3 && t < 1.40 ? 1 : 0; if (t > 1.28 && e.hsh === 1) { e.hsh = 2; e.bear.bones.handR.getWorldPosition(m1); G.fx.star(m1, 1.5, [2.6, 2.2, 1.6], .22); G.audio.play('ready', .7); }
     if (t > 1.42 && e.hsh === 2) { e.hsh = 3; G.audio.play('iai', 1, e.pos); G.gustNow = 1; for (let i = 0; i < 16; i++) { m1.copy(e.pos).addScaledVector(fwd(e.yaw, m2), rand(-.6, 2.4)); m1.y += rand(.1, 1.2); G.fx.fluff(m1, m2, 1, i % 3 ? [.80, .16, .08] : [.90, .55, .18], .07); } } } }
 });
