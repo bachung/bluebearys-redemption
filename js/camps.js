@@ -3,7 +3,7 @@ const PI = Math.PI;
 /** Every camp: middle, size, who keeps it, and what comes back with it. p: [x, z], y: floor to look for. way: patrol points, with an optional way to face. */
 export const CAMPS = {
   till: { name: 'The Till', at: [18, 0, 38], r: 10, rest: [9.7, 0, 27.6, 0], gain: { arms: 'sling', stance: 'ribbon', buttons: 6 }, say: 'Free the bears at the Till', back: 'The shop is open again.', tell: ['Shopkeeper', 'It was all over Big Red’s paws. He only wanted to come in and sit down.'], squad: [
-    { t: 'brawler', p: [11.4, 36.0], way: [[11.4, 36.0, 0], [16.6, 36.9], [20.6, 32.4, -.6], [15.4, 28.6]] }, { t: 'brawler', p: [17.4, 40.6], yaw: PI, turn: .7 }, { t: 'brawler', p: [21.2, 42.6], doze: true, yaw: 2.4 }, { t: 'thrower', p: [12.6, 47.4], y: 5, yaw: PI, turn: .5 } ] },
+    { t: 'brawler', p: [13.2, 37.4], way: [[13.2, 37.4, 0], [16.6, 36.9], [20.6, 32.4, -.6], [17.0, 31.8], [15.4, 28.6], [16.0, 34.5]] }, { t: 'brawler', p: [17.4, 40.6], yaw: PI, turn: .7 }, { t: 'brawler', p: [21.2, 42.6], doze: true, yaw: 2.4 }, { t: 'thrower', p: [12.6, 47.4], y: 5, yaw: PI, turn: .5 } ] },
   loft: { name: 'The High Shelf', at: [-23.2, 7, 49], r: 8.5, rest: [-28, 7, 45, 2.2], gain: { arms: 'twin', buttons: 8 }, say: 'Climb to the High Shelf', back: 'Books in order. Mostly.', tell: ['Shelf bear', 'The girl upstairs was knitting him a scarf, you know. Red wool. She had not finished it.'], squad: [
     { t: 'blade', p: [-22.8, 49.4], y: 7, yaw: .4, turn: 1.1 }, { t: 'brawler', p: [-20, 50.0], y: 7, way: [[-19.6, 49.0, 1.5], [-25.8, 49.9], [-26.0, 47.6, -2.6]] }, { t: 'gun', p: [-21.0, 51.0], y: 7, yaw: -2.1, turn: .5 }, { t: 'cub', p: [-20.3, 47.6], y: 7, way: [[-20.8, 47.0], [-24.6, 47.2]] }, { t: 'cub', p: [-20.9, 46.6], y: 7, way: [[-21.6, 47.4], [-25.2, 48.4]] }, { t: 'cub', p: [-26.0, 52.9], y: 7, doze: true },
     { t: 'brawler', p: [-16.2, 40.8], y: 0, way: [[-16.2, 40.8, PI], [-19.0, 41.0, PI]] }, { t: 'thrower', p: [-21.6, 40.4], y: 0, yaw: PI, turn: .8 } ] },
@@ -36,16 +36,16 @@ export const MAIN = Object.keys(CAMPS).filter(k => !CAMPS[k].side);
 export const STRAYS = {
   first: { at: [-.8, 0, 22.4], squad: [{ t: 'brawler', p: [-.8, 22.4], yaw: .1 }] },
   toys: { at: [-6.4, 0, 37.4], squad: [{ t: 'thrower', p: [-6.0, 37.0], yaw: 2.6, turn: .8 }, { t: 'brawler', p: [-9.6, 41.4], way: [[-9.6, 41.2], [-2.6, 42.8], [-3.6, 38.0]] }] },
-  drip: { at: [-41, -.4, 27.6], squad: [{ t: 'brawler', p: [-41, 27.4], way: [[-41.0, 27.4], [-41.2, 34.0, -1.5]] }] },
-  suds: { at: [-52, -.4, 27.4], squad: [{ t: 'cub', p: [-52, 27.4], way: [[-51.8, 27.2], [-47.0, 24.6]] }, { t: 'cub', p: [-53, 26.4], way: [[-52.8, 26.4], [-48.2, 26.1]] }, { t: 'thrower', p: [-55.6, 28.6], yaw: 1.6, turn: .6 }] },
+  drip: { at: [-41, -.4, 27.6], squad: [{ t: 'brawler', p: [-42.4, 27.6], way: [[-42.4, 27.6], [-42.4, 33.2, -1.5]] }] },
+  suds: { at: [-52, -.4, 27.4], squad: [{ t: 'cub', p: [-52, 27.4], way: [[-51.8, 27.2], [-49.4, 25.6]] }, { t: 'cub', p: [-53, 26.4], way: [[-52.8, 26.4], [-48.2, 26.1]] }, { t: 'thrower', p: [-55.6, 28.6], yaw: 1.6, turn: .6 }] },
   path: { at: [47, 0, 30.6], squad: [{ t: 'brawler', p: [47, 30.6], way: [[47, 30.8], [55.6, 35.6, .4]] }] },
   chat: { at: [66.6, 0, 28.8], squad: [{ t: 'brawler', p: [66.0, 28.8], yaw: 1.5 }, { t: 'shield', p: [67.3, 28.8], yaw: -1.6 }] },
   gift: { at: [86, 0, 36], squad: [{ t: 'jest', p: [86, 36], box: true, yaw: -2 }, { t: 'cub', p: [88, 33.6], yaw: 1 }] },
-  gate: { at: [70, 0, -3], squad: [{ t: 'gun', p: [70.4, -4.2], yaw: .2, turn: .8 }, { t: 'brawler', p: [77.0, -1.6], way: [[77, -1.6], [69.6, -3.2, 0]] }] },
+  gate: { at: [70, 0, -3], squad: [{ t: 'gun', p: [70.4, -4.2], yaw: .2, turn: .8 }, { t: 'brawler', p: [77.0, -1.6], way: [[77, -1.6], [76.8, -4.3], [71.0, -3.9, 0], [76.8, -4.4]] }] },
   hollow: { at: [-22, 0, -4], squad: [{ t: 'gun', p: [-17.6, -6.0], y: 4.75, yaw: -1.6, turn: .5 }, { t: 'brawler', p: [-28.6, -1.0], way: [[-28.6, -1.0], [-25.4, 3.6], [-17, 2, 1.5]] }, { t: 'thrower', p: [-19.6, -4.4], yaw: 2.6, turn: .8 }, { t: 'cub', p: [-24.4, -9.0], doze: true }, { t: 'cub', p: [-16.4, -11.2], way: [[-16.2, -11.0], [-28.0, -9.4]] }] },
   studs: { at: [3, 0, -14], squad: [{ t: 'shield', p: [-4, -14], way: [[-4.2, -14.0], [11.4, -14.0]] }, { t: 'brawler', p: [6.6, -13.8], yaw: 1.6, turn: .8 }] },
   flue: { at: [23, -2.6, -20], squad: [{ t: 'hammer', p: [23.2, -17.6], y: -2.6, yaw: PI, turn: .9 }, { t: 'cub', p: [21.2, -20.8], y: -2.6, doze: true, yaw: 1.5 }, { t: 'cub', p: [25.0, -21.6], y: -2.6, doze: true, yaw: -1 }, { t: 'thrower', p: [30, -15], way: [[30, -15.0], [30, -22.6, -1.6]] }] },
-  crumbs: { at: [-65, 5.2, -17.6], squad: [{ t: 'brawler', p: [-69.4, -17.5], y: 5.2, way: [[-69.4, -17.5], [-61.6, -17.4]] }, { t: 'cub', p: [-61, -16.0], y: 5.2, doze: true }] },
+  crumbs: { at: [-65, 5.2, -17.6], squad: [{ t: 'brawler', p: [-70.0, -14.6], y: 5.2, way: [[-70.0, -14.6], [-64.6, -14.2]] }, { t: 'cub', p: [-60.2, -17.6], y: 5.2, doze: true }] },
   mop: { at: [-58, 0, -6], squad: [{ t: 'thrower', p: [-58.4, -5.6], yaw: .4, turn: .9 }, { t: 'shield', p: [-54.0, -10.4], way: [[-54.0, -10.4], [-54.6, -22.0], [-61.0, -26.6]] }] },
   platform: { at: [-43.4, 1.2, -44], squad: [{ t: 'brawler', p: [-42.5, -46.6], y: 1.2, way: [[-42.5, -46.6], [-42.6, -40.4, 1.6]] }, { t: 'blade', p: [-36.4, -27.0], yaw: 2.6, turn: 1 }] },
   hill: { at: [-28, 5, -57.6], squad: [{ t: 'gun', p: [-29.6, -58.4], y: 5, yaw: .4, turn: .9 }, { t: 'cub', p: [-24.0, -56.4], y: 5, way: [[-24.0, -56.4], [-31.6, -55.8]] }] },

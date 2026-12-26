@@ -7,6 +7,11 @@ def mv(x=0,y=0,z=0):m=np.eye(4);m[:3,3]=(x,y,z);return m
 def sc(x,y=None,z=None):y=x if y is None else y;z=x if z is None else z;return np.diag([x,y,z,1.])
 def srgb(h):
     v=np.array([int(h[i:i+2],16) for i in(1,3,5)])/255;return np.where(v<.04045,v/12.92,((v+.055)/1.055)**2.4)
+def soft(P,n=2):
+    """round the corners off a profile"""
+    P=[np.array(p,float) for p in P]
+    for _ in range(n):P=[P[0]]+[q for a,b in zip(P,P[1:]) for q in(a*.75+b*.25,a*.25+b*.75)]+[P[-1]]
+    return [tuple(p) for p in P]
 class Geo:
     def __init__(s):s.v=[];s.f=[];s.uv=[];s.c=[];s.sm=[];s.n=0;s.M=[np.eye(4)]
     def push(s,m):s.M.append(s.M[-1]@m);return s
@@ -57,12 +62,12 @@ class Geo:
     def lathe(s,prof,col,M=None,seg=24,us=.5,smooth=True,cap=True,a0=0,a1=2*math.pi):
         prof=np.array(prof,float);full=abs(a1-a0-2*math.pi)<1e-6;V=[];F=[];U=[];n=len(prof)
         L=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(prof,axis=0).T))]);rm=prof[:,0].max()
-        for k in range(seg+1):
+        for k in range(seg if full else seg+1):   # a full turn meets itself, so light runs round without a seam
             a=a0+(a1-a0)*k/seg
             for r,z in prof:V.append((r*math.cos(a),r*math.sin(a),z))
         for k in range(seg):
             for i in range(n-1):
-                q=[k*n+i,(k+1)*n+i,(k+1)*n+i+1,k*n+i+1];u=[(L[i],k),(L[i],k+1),(L[i+1],k+1),(L[i+1],k)]
+                e=(k+1)%seg if full else k+1;ix=lambda k,i:i if prof[i,0]<1e-6 else k*n+i;q=[ix(k,i),ix(e,i),ix(e,i+1),ix(k,i+1)];u=[(L[i],k),(L[i],k+1),(L[i+1],k+1),(L[i+1],k)]
                 if prof[i,0]<1e-6:q=[q[0],q[2],q[3]];u=[u[0],u[2],u[3]]
                 elif prof[i+1,0]<1e-6:q=q[:3];u=u[:3]
                 F.append(q);U.append([(a*us,b/seg*max(1,round(6.28*rm*us))) for a,b in u])

@@ -4,7 +4,7 @@ import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 A,WK,RN,MODE=sys.argv[1:5];sys.argv=sys.argv[:1]+['.']
-from geo import *;import wkit;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
+from geo import *;import wkit,lightmap;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
 bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene;LMAX=6.
 def img(n):i=bpy.data.images.load(os.path.abspath(f'{A}/{n}'));return i
 IM={}
@@ -173,12 +173,7 @@ elif MODE=='export':
             nw=(~good)&(cn>0);A_[nw]=acc[nw]/cn[nw][:,None];good|=nw
         v=A_.reshape(-1,7);c=np.sqrt(np.clip(v[:,:3]/LMAX,0,1))*255;parts.append(('vol',dict(a=('u8',np.round(np.c_[c,v[:,6]*255])),b=('u8',np.round(np.c_[np.clip(v[:,3:6]*.5+.5,0,1)*255,np.full(len(v),255)]))),{}));print('volume mean',avg.mean(0),'max',avg.max())
         for k,n in(('g','ground'),('t','struct')):
-            L=Z[k];h,w_=L.shape[:2];al=(L[...,3]>.01).astype(np.float32);s=Z[k+'s'];sig=1.0 if k=='g' else .8
-            ix=ndi.distance_transform_edt(al<.5,return_distances=False,return_indices=True);c=L[...,:3][ix[0],ix[1]]   # tame single bright specks: nothing may be much brighter than the middle of its neighbours
-            for n in(5,7,5):
-                lu=c@np.array([.3,.55,.15]);md=ndi.median_filter(lu,n);c=c*np.minimum(1,(md*1.12+.0008)/np.maximum(lu,1e-6))[...,None]
-            L=np.concatenate([np.where(al[...,None]>.5,c,L[...,:3]),L[...,3:]],2)
-            nb=ndi.gaussian_filter(L[...,:3]*al[...,None],(sig,sig,0));dd=ndi.gaussian_filter(al,sig)[...,None];rgb=np.where(dd>.02,nb/np.maximum(dd,.02),L[...,:3]);sm=ndi.gaussian_filter(s*al,.6)/np.maximum(ndi.gaussian_filter(al,.6),.02);print(k,'p50',np.percentile(rgb[al>0],50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
+            L=Z[k];h,w_=L.shape[:2];rgb,sm=lightmap.tidy(L,Z[k+'s'],*((None,None,1.0) if k=='g' else (Tm,uvT,.8)));print(k,'p50',np.percentile(rgb,50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
             Image.fromarray(np.uint8(np.sqrt(np.clip(rgb/LMAX,0,1))[::-1]*255+.5)).save(f'{A}/w_{RN}_{k}.webp',quality=90,method=6);Image.fromarray(np.uint8(np.clip(sm,0,1)[::-1]*255+.5)).resize((w_,h)).save(f'{A}/w_{RN}_{k}s.webp',quality=82,method=6)
     head=dict(name=RN,b=r.b,lmax=LMAX,sun=r.sun,sky=r.sky,col=[[c[0],*[round(float(v),3) for v in c[1:]]] for c in r.col],marks=r.marks,hide=[[round(float(v),2) for v in h] for h in r.hide],glows=[[round(float(v),2) for v in(x,h,z)]+[round(float(v),2) for v in c]+[round(float(p),2)] for x,z,h,c,p in r.lights],vol=dict(min=[x0,Y0,z0],step=[VS[0],VS[2],VS[1]],dim=[nx,ny,nz] if not ok else [int(v) for v in Z['dim']],baked=bool(ok)),water=getattr(r,'water',None))
     if hasattr(r,'terrain'):t=r.terrain;h=t['h'];head['terrain']=dict(x0=t['x0'],z0=t['z0'],step=t['step'],nx=h.shape[1],nz=h.shape[0]);parts.append(('terrain',dict(h=('q16',h.reshape(-1,1))),{}));parts.append(('grass',dict(d=('u8',np.round(r.grass[0]*255).reshape(-1,1)),t=('u8',np.round(r.grass[1]*255).reshape(-1,1))),{}))
