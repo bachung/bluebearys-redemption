@@ -15,7 +15,7 @@ export const Turns = {
   /** Nobody lands anything new for a moment. They still close in. */
   rest(t) { this.breath = Math.max(this.breath || 0, t); },
   turns(dt, live, hot) {
-    this.breath = Math.max(0, (this.breath || 0) - dt); let used = 0; const P = this.player, D = this.D, busy = P.st === 'riposte' || P.st === 'knock' || P.st === 'gbreak';
+    this.breath = Math.max(0, (this.breath || 0) - dt); let used = 0; const P = this.player, D = this.D, busy = P.st === 'riposte' || P.st === 'pair' || P.st === 'knock' || P.st === 'gbreak';
     for (const e of live) { if (e.st !== 'stalk' && e.st !== 'attack') e.token = false; e.seen_ = e.boss || this.inView(e); if (e.token) { used++; e.idle_ = 0; } else e.idle_ = (e.idle_ || 0) + dt; }
     if (this.state !== 'play' || this.sf) return; const max = Math.min(hot.length > 1 ? 2 : 1, D.crowd) + (hot.length > 3 && this.diff === 'lethal' ? 1 : 0) + (this.loop > 1 ? 1 : 0), clear = hot.some(e => e.seen_ && !e.dead);
     // in view first, then whoever you are looking at, then whoever is near and has waited longest

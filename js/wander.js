@@ -61,7 +61,7 @@ Object.assign(Hero.prototype, {
 // ------------------------------------------------------------------ mixed into the story game
 export const Wander = {
   stockW(n) { if (n === 'shop' && !this.train) this.train = new Train(this); },
-  wildOff() { for (const o of this.gifts || []) this.giftOff(o); this.gifts = []; this.wild = []; this.wdr = null; if (this.player.st === 'ridet') this.player.ride = false; },
+  wildOff() { this.escOff?.(); for (const o of this.gifts || []) this.giftOff(o); this.gifts = []; this.wild = []; this.wdr = null; if (this.player.st === 'ridet') this.player.ride = false; },
   /** Nothing else is going on. */
   idleNow(t = 6) { const P = this.player; return this.sv.done.till && this.peaceT > t && !this.trial && !this.talk && !this.cut && !this.muse && !this.duo && !this.bossId && !this.sf && !P.dead && !P.fell && !this.friends.dot?.follow && this.nav && !this.squads.some(s => s.camp && s.left.size && dist(s.at, P.pos) < s.c.r + 11); },
   /** A place on the map between a and b metres away that nobody is looking at. */
@@ -85,7 +85,7 @@ export const Wander = {
   poof(e) { v1.copy(e.pos).lift(.5); if (dist(e.pos, this.player.pos) < 24) { this.fx.fluff(v1, UP, 16); this.fx.dust(e.pos, 8, 1); } const i = this.foes.indexOf(e); if (i >= 0) this.foes.splice(i, 1); const j = this.wild.indexOf(e); if (j >= 0) this.wild.splice(j, 1); if (this.lockT === e) this.lockT = null; e.dispose(); },
   accept() { const w = this.wdr; if (!w || w.e.dead) return; this.talk = null; this.hud.talk(null); w.e.err = null; w.on = true; w.t = 0; this.challenge(w.s); },
   duelTick(dt) {
-    const w = this.wdr; if (!w) { this.wdT = (this.wdT ?? 50) - dt * (this.idleNow() ? 1 : 0); if (this.wdT > 0) return; this.wdT = 12; if (!this.idleNow(8)) return; const p = this.spot(11, 17, .5, true); if (!p) return; const L = DUELISTS.map((_, i) => i).filter(i => !this.sv.got['w' + i]), i = L.length ? L[0] : Math.random() * 5 | 0; this.duelist(i, p); return; }
+    const w = this.wdr; if (!w) { if (this.esc) return; this.wdT = (this.wdT ?? 50) - dt * (this.idleNow() ? 1 : 0); if (this.wdT > 0) return; this.wdT = 12; if (!this.idleNow(8)) return; const p = this.spot(11, 17, .5, true); if (!p) return; const L = DUELISTS.map((_, i) => i).filter(i => !this.sv.got['w' + i]), i = L.length ? L[0] : Math.random() * 5 | 0; this.duelist(i, p); return; }
     const e = w.e; if (e.dead && !w.paid) { w.paid = true; w.t = 0; const first = !this.sv.got['w' + w.i]; this.sv.got['w' + w.i] = 1; const n = DUELISTS.filter((_, i) => this.sv.got['w' + i]).length; this.wdT = rand(130, 200); this.after_(2.6, () => { this.say2('duel', [[w.D[0], w.D[2]]]); this.earn(first ? 4 + w.i : 3); this.after_(2.4, () => { if (first && n === 5) { this.earn(20); this.hud.gift('Five duels won', 'Nobody left to ask', 'Twenty buttons, and a certain reputation.'); } else this.hud.gift('Duel won', w.D[0], first ? `${n} of 5 wandering duelists. ${4 + w.i} buttons.` : 'Three buttons, same as last time.'); this.save(); }); }); this.wdr = null; return; }
     if (e.dead || !this.foes.includes(e)) { this.wdr = null; this.wdT = 60; return; } if (!w.on && !e.calm) w.on = true; if (w.on && (e.calm && dist(e.pos, this.player.pos) > 18 || dist(e.pos, this.player.pos) > 45)) { this.poof(e); this.wdr = null; this.wdT = 120; }
   },
@@ -107,6 +107,6 @@ export const Wander = {
   trainAsk(see) { const T = this.train; if (!T) return; const P = this.player, a = T.cars[1].p, b = T.st; see(a, 1.55, 'Hop on', () => P.hopOn()); if (T.full && this.peaceT > 2) { const f = Math.cos(yawTo(b.p, P.pos) - b.yaw) >= 0 ? 0 : Math.PI; v1.copy(b.p).addScaledVector(fwd(b.yaw + f, v2), .86); if (!this.field.solid(v1.x, v1.z, .26, .5, 1)) see(b.p, 1.7, 'Rob the strongbox', () => this.rob()); } },
   // -------------------------------------------------------------- every frame
   wanderTick(dt) {
-    this.train?.update(dt); this.duelTick(dt); this.giftTick(dt); if (this.wild) for (const e of [...this.wild]) if (!this.foes.includes(e)) this.wild.splice(this.wild.indexOf(e), 1); else if (!e.dead && e !== this.wdr?.e && dist(e.pos, this.player.pos) > 46) this.poof(e);
+    this.train?.update(dt); this.duelTick(dt); this.giftTick(dt); if (this.wild) for (const e of [...this.wild]) if (!this.foes.includes(e)) this.wild.splice(this.wild.indexOf(e), 1); else if (!e.dead && e !== this.wdr?.e && !e.esc && dist(e.pos, this.player.pos) > 46) this.poof(e);
   }
 };

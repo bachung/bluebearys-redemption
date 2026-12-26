@@ -74,7 +74,7 @@ export class Bear {
     this.vel = V(); this.last = null; this.headScale = 1.12; this.tuck = 0; this.lod = 0; this.handR = V(); this.wq = Q(); this.breath = Math.random() * 9;
   }
   setFace(f) {
-    const p = this.parts, on = { hero: ['eyes', 'browAngry', 'mouthSmile'], angry: ['eyes', 'browAngry', 'mouthFrown'], calm: ['eyes', 'browCalm', 'mouthSmile'], sleep: ['eyesClosed', 'browCalm', 'mouthSmile'], hurt: ['eyesClosed', 'browAngry', 'mouthFrown'] }[f];
+    const p = this.parts, on = { hero: ['eyes', 'browAngry', 'mouthSmile'], angry: ['eyes', 'browAngry', 'mouthFrown'], sad: ['eyes', 'browCalm', 'mouthFrown'], calm: ['eyes', 'browCalm', 'mouthSmile'], sleep: ['eyesClosed', 'browCalm', 'mouthSmile'], hurt: ['eyesClosed', 'browAngry', 'mouthFrown'] }[f];
     for (const k in p) p[k].visible = on.includes(k); this.faceName = f;
   }
   setLod(dist, q) {   // q: shells at close range

@@ -452,6 +452,7 @@ export const FOE = {
     { t: 0, ch: [.05, 0, 0], hd: [0, .2, 0], rh: [-.17, .38, .25], sd: [.50, .84, .10], se: [0, 0, 1], lg: [1] }, { t: .30, rh: [-.19, .32, .24], sd: [.30, .75, .58], se: [0, -.6, .8], ch: [.12, .08, 0], sq: [-.05] }, { t: .56, e: 'out', rh: [-.17, .52, .20], sd: [.36, .92, -.10], ch: [-.08, -.05, 0], hd: [-.10, .2, 0], sq: [.05] },
     { t: .78, e: 'in', rh: [-.17, .35, .25], sd: [.52, .84, .12], ch: [.10, 0, 0], sq: [-.05] }, { t: 1.0, rh: [-.17, .39, .25], sd: [.50, .84, .10], hd: [-.05, .15, .10], sq: [.01] }, { t: 1.5, ch: [.05, 0, 0], hd: [0, .2, 0], sq: [0] }]),
   sit: clip(2.6, [{ t: 0, ...SITP, hd: [.05, .1, .10], sq: [0] }, { t: 1.3, ...SITP, hd: [.0, -.12, -.10], sq: [.015] }, { t: 2.6, ...SITP, hd: [.05, .1, .10], sq: [0] }], { loop: true }),
+  huddle: clip(1.1, [{ t: 0, ...SITP, rh: [-.10, .80, .22], lh: [.10, .80, .22], ch: [.30, 0, 0], hd: [.46, 0, 0], sq: [-.04] }, { t: .55, ...SITP, rh: [-.10, .79, .23], lh: [.10, .79, .23], ch: [.33, 0, .02], hd: [.50, 0, .04], sq: [-.06] }, { t: 1.1, ...SITP, rh: [-.10, .80, .22], lh: [.10, .80, .22], ch: [.30, 0, 0], hd: [.46, 0, 0], sq: [-.04] }], { loop: true }),
   clap: clip(.34, [{ t: 0, ...SITP, rh: [-.22, .44, .30], lh: [.22, .44, .30], hd: [-.12, 0, .06], sq: [.03] }, { t: .17, ...SITP, rh: [-.045, .47, .37], lh: [.045, .47, .37], hd: [-.05, 0, .0], sq: [-.03] }, { t: .34, ...SITP, rh: [-.22, .44, .30], lh: [.22, .44, .30], hd: [-.12, 0, .06], sq: [.03] }], { loop: true }),
   roar: clip(1.9, [
     { t: 0, ...HAMMER }, { t: .4, hp: [0, -.12, 0], sq: [-.14], ch: [.3, 0, 0], hd: [.3, 0, 0], rh: [-.30, .40, .16], lh: [.30, .40, .16], lg: [0], sd: [-.6, .6, .4], se: [0, 0, 1] },
@@ -475,13 +476,15 @@ const PORT = { ...GUN, hp: [0, -.05, 0], rh: [-.17, .38, .28], lh: [.17, .58, .3
 const JEST = { ...FISTS, hp: [0, -.05, 0], hr: [.16, .2, .06], hd: [-.14, -.2, -.12], rh: [-.36, .62, .12], lh: [.34, .36, .24], fl: [.05, 0, .08, 0, .5], fr: [-.05, 0, -.06, 0, -.6] };
 const CUB = { ...FISTS, hr: [.14, 0, 0], hd: [-.16, 0, 0], rh: [-.27, .58, .30], lh: [.27, .58, .30], fl: [.02, 0, .02, 0, .1], fr: [-.02, 0, -.02, 0, -.1] };
 const CUB2 = { ...CUB, hp: [0, -.06, 0], hr: [.24, 0, 0] };
-export const STYLE = { fists: [FISTS, COVER], hammer: [HAMMER, BAR], shield: [SHIELD, WALL], blade: [BLADE_, CROSS], gun: [GUN, PORT], jest: [JEST, COVER], cub: [CUB, CUB2] };
+const TIED = { ...FISTS, hp: [0, -.03, 0], hr: [.10, 0, 0], ch: [.10, 0, 0], hd: [.24, 0, 0], rh: [-.075, .40, .27], lh: [.075, .40, .27], fl: [0, 0, .02, 0, .05], fr: [0, 0, -.02, 0, -.05] };
+export const STYLE = { tied: [TIED, TIED], fists: [FISTS, COVER], hammer: [HAMMER, BAR], shield: [SHIELD, WALL], blade: [BLADE_, CROSS], gun: [GUN, PORT], jest: [JEST, COVER], cub: [CUB, CUB2] };
 const EASY = {
+  tied: TIED,
   fists: { hr: [0, 0, 0], ch: [.02, 0, 0], hd: [.02, 0, 0] }, hammer: { hr: [.02, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.24, .40, .16], lg: [0], lh: [.35, .34, .06], sd: [.10, .84, -.52], se: [0, .5, .84] },
   shield: { hr: [0, 0, 0], hd: [0, 0, 0], rh: [-.32, .32, .10], lh: [.27, .38, .24], sd: [-.2, -.35, .9] }, blade: { hr: [.02, 0, 0], hd: [.03, 0, 0], rh: [-.23, .44, .12], lh: [.33, .34, .08], lg: [0], sd: [.12, .83, -.54], se: [0, .5, .84] },
   gun: { hr: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.21, .40, .16], lh: [.33, .34, .06], lg: [0], sd: [.05, .93, -.34], se: [0, .34, .93] }, jest: { hr: [.04, 0, 0], hd: [0, 0, .06], rh: [-.36, .40, .10], lh: [.36, .40, .10] }, cub: { hr: [.03, 0, 0], hd: [0, 0, 0], rh: [-.33, .38, .10], lh: [.33, .38, .10] }
 };
-const HELD = new Set(['hammer', 'shield', 'blade', 'gun']);   // these keep hold of something, so their arms do not swing
+const HELD = new Set(['hammer', 'shield', 'blade', 'gun', 'tied']);   // these keep hold of something, so their arms do not swing
 /** Procedural idle / walk / run layered under the clips. style: hero, fists, hammer, calm */
 export function loco(p, s) {
   const { phase, run, fx, fz, guard, time, style } = s, mv = clamp(run * 3.2), idle = 1 - mv, { st, duty } = gait(run), br = Math.sin(time * 2.3), swayT = Math.sin(time * 1.15), si = Math.cos(phase), co = -Math.sin(phase);

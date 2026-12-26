@@ -64,7 +64,7 @@ Object.assign(HERO, {
     { t: .62, rh: [-.32, .40, 0], sq: [.02] }, { t: .95, ...LEAN, rh: [-.35, .36, .08], lh: [.35, .36, .08], fl: [.03, 0, .05, 0, .2], fr: [-.03, 0, -.05, 0, -.2] }])
 });
 /** One thread between two points: three plies twisted together, with a little slack and a wave that runs along it. */
-class Strand {
+export class Strand {
   constructor(scene) {
     const N = this.N = 30, R = 5, P = this.P = new THREE.BufferAttribute(new Float32Array(N * R * 3), 3), U = new Float32Array(N * R * 2), ix = []; for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { U.set([i / (N - 1), j / R], (i * R + j) * 2); if (i < N - 1) { const a = i * R + j, b = i * R + (j + 1) % R; ix.push(a, b, a + R, b, b + R, a + R); } }
     const g = new THREE.BufferGeometry(); P.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', P); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(ix); this.m = new THREE.ShaderMaterial({ uniforms: { uL: { value: 1 }, uC: { value: new THREE.Color(BLUE) }, uK: { value: 1 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float uL,uK; uniform vec3 uC; void main(){ float s=fract(vU.x*uL*9.+vU.y*2.); float k=.55+.55*sin(s*3.1416); gl_FragColor=vec4(uC*k*uK,1.); }' });

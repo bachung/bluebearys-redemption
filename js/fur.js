@@ -59,7 +59,7 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
       ${a2c ? 'if (uHard > .5) { if (vShell > .001 && a < .5) discard; a = 1.; }' : 'if (vShell>.001 && a<.5) discard; a=1.;'}
       vec3 body = uBody, pat = uPatch; float isPad = smoothstep(.03,.02,vRest.y)+(1.-smoothstep(.045,.050,distance(vec3(abs(vRest.x),vRest.yz),vec3(.535,.523,.0))));
       float drain = smoothstep(-.12,.12, uDye*1.4-.2 - (1.05-vRest.y) + (mid.b-.5)*.35 );   // dye runs out from the feet up
-      drain = uDye>.999 ? 1. : drain;
+      drain = uDye>.999 ? 1. : uDye<.001 ? 0. : drain;
       body = mix(uTan, body, drain); pat = mix(mix(uTan*1.25+.05, uTanPad, clamp(isPad,0.,1.)), pat, drain);
       vec3 col = mix(body, pat, gReg.x); col = mix(col, uNose, gReg.y);
       col *= mix(.93,1.08,st.g) * mix(.84,1.13,mid.b) * mix(.92,1.07,lo.b);
