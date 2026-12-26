@@ -28,7 +28,7 @@ vec4 regions(vec3 p, vec3 n){
 export function furMaterial(look, { shells = true, a2c = true, share = null } = {}) {
   const u = share || {
     ...furShared, uLen: { value: look.len ?? .015 }, uBody: { value: new THREE.Color(look.body) }, uPatch: { value: new THREE.Color(look.patch) }, uNose: { value: new THREE.Color(look.nose) },
-    uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uHit: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uTan: { value: new THREE.Color(look.tan ?? '#c08a4e') }, uTanPad: { value: new THREE.Color(look.tanPad ?? '#b3241f') }, uDye: { value: 1 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uLag: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uHit: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoak: { value: new THREE.Vector4(0, 0, 0, 0) },
     uRim: { value: new THREE.Color(0, 0, 0) }, uAO: { value: 1 }, uEnvT: { value: new THREE.Color(1, 1, 1) }, uSunK: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) },
     uFade: { value: 1 }, uCut: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uCutT: { value: new THREE.Vector3() }, uCutN: { value: 0 }, uCutC: { value: new THREE.Color(.4, 1.6, 3) }
   };
@@ -37,15 +37,15 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float aShell; attribute vec4 ao; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo; uniform float uLen; uniform vec3 uLag,uWind; uniform vec4 uHit; uniform float uTime;
+      attribute float aShell; attribute vec4 ao; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo; uniform float uLen; uniform vec3 uLag,uWind; uniform vec4 uHit,uSoak; uniform float uTime;
       ${REST}`).replace('#include <skinning_vertex>', `#include <skinning_vertex>
       vRest = position; vRestN = normal; vShell = aShell; vAo = ao.x;
-      { float L = uLen * regions(position, normal).z; vec3 N = normalize(objectNormal);
-        vec3 droop = vec3(0.,-.30,0.) - uLag + uWind*(.55+.45*sin(uTime*13.+position.y*19.+position.x*11.)); { float hd=distance(position,uHit.xyz); float hk=exp(-hd*hd*46.)*uHit.w; transformed -= N*hk; droop += normalize(position-uHit.xyz+vec3(1e-4))*clamp(hk*26.,-1.,1.)*exp(-hd*3.); } droop -= N*min(0.,dot(droop,N)+.0)*.9;
+      { float wt = uSoak.y*(1.-smoothstep(uSoak.x-.05,uSoak.x+.05,position.y)); float L = uLen * regions(position, normal).z * (1.-.38*wt); vec3 N = normalize(objectNormal);
+        vec3 droop = vec3(0.,-.30,0.) - uLag + uWind*(.55+.45*sin(uTime*13.+position.y*19.+position.x*11.)); { float hd=distance(position,uHit.xyz); float hk=exp(-hd*hd*46.)*uHit.w; transformed -= N*hk; droop += normalize(position-uHit.xyz+vec3(1e-4))*clamp(hk*26.,-1.,1.)*exp(-hd*3.); } droop.y -= .9*wt; droop -= N*min(0.,dot(droop,N)+.0)*.9;
         transformed += (N*aShell + droop*aShell*aShell*.55) * L; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler3D; uniform sampler3D uNoise; varying vec3 vRest; varying vec3 vRestN; varying float vShell; varying float vAo;
-      uniform vec3 uBody,uPatch,uNose,uTan,uTanPad,uFlash,uRim,uSunDir,uGlow,uKey; uniform vec3 uEnvT; uniform float uSunK; uniform float uDye,uAO,uTime,uFade,uCutN,uHard; uniform vec4 uCut[3]; uniform vec3 uCutT,uCutC; vec4 gReg; vec3 gN2; float gSlit, gHot;
+      uniform vec3 uBody,uPatch,uNose,uTan,uTanPad,uFlash,uRim,uSunDir,uGlow,uKey; uniform vec3 uEnvT; uniform float uSunK; uniform float uDye,uAO,uTime,uFade,uCutN,uHard; uniform vec4 uSoak; float gWet, gSnow; uniform vec4 uCut[3]; uniform vec3 uCutT,uCutC; vec4 gReg; vec3 gN2; float gSlit, gHot;
       // sword cuts live on the resting bear: x = open slit, y = still glowing
       vec2 cuts(vec3 p, float n){ vec2 o = vec2(0.); for(int i=0;i<3;i++){ vec4 c = uCut[i]; float L = abs(c.w); if (L < .01 || p.z*c.w < 0.) continue; vec2 d = p.xy-c.xy; float cs = cos(c.z), sn = sin(c.z); vec2 q = vec2(d.x*cs+d.y*sn, -d.x*sn+d.y*cs); float u = q.x/L; if (abs(u) > 1.) continue; float w = .0135*(1.-u*u); float k = smoothstep(w, w*.45, abs(q.y+(n-.5)*.012)); o = max(o, vec2(k, k*exp(-uCutT[i]*3.2))); } return o; }
       ${REST}`).replace('#include <color_fragment>', `
@@ -64,6 +64,8 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
       vec3 col = mix(body, pat, gReg.x); col = mix(col, uNose, gReg.y);
       col *= mix(.93,1.08,st.g) * mix(.84,1.13,mid.b) * mix(.92,1.07,lo.b);
       col *= mix(1.,.45,gReg.w*(1.-vShell*.4));
+      gWet = uSoak.y <= 0. ? 0. : uSoak.y*(1.-smoothstep(uSoak.x-.05,uSoak.x+.04, vRest.y+(mid.b-.5)*.14+(lo.r-.5)*.10)); col *= mix(vec3(1.), vec3(.50,.55,.62), gWet);
+      gSnow = 0.; if (uSoak.z > 0.) { float up = dot(normalize(vNormal), viewMatrix[1].xyz); gSnow = smoothstep(.98-uSoak.z*.72, 1.24-uSoak.z*.72, up+(mid.b-.5)*.55+(st.g-.5)*.22)*smoothstep(0.,.12,uSoak.z); col = mix(col, vec3(.84,.89,.97), gSnow); }
       col += edgeWet(uDye, drain, uTanPad);
       float depthAO = mix(.48,1.16, pow(vShell,.8)); if (vShell<.001) depthAO=.44;
       ${shells ? '' : 'depthAO = .98;'}
@@ -77,7 +79,8 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
       { vec3 V = normalize(vViewPosition); float ndv = saturate(dot(normalize(vNormal), V)); float f = pow(1.-ndv, 2.6);
         { vec3 nv = normalize(normal), K = normalize(vec3(.42,.62,.70)); float w = saturate(dot(nv,K)*.62+.38); w *= w;   // soft key that follows the camera, so faces always read
           outgoingLight += diffuseColor.rgb*uKey*w*mix(.35,1.,vAo); }
-        vec3 fuzz = reflectedLight.indirectDiffuse*f*1.9 + diffuseColor.rgb*uKey*pow(1.-ndv,1.8)*(.10+.45*vShell); vec3 Lv = normalize((viewMatrix*vec4(uSunDir,0.)).xyz);
+        if (gWet > .01) { vec3 H = normalize(normalize(vec3(.42,.62,.70))+V); float sp = pow(saturate(dot(normalize(mix(normalize(vNormal),normalize(normal),.6)),H)),26.); outgoingLight += uKey*sp*gWet*(.10+.35*st.g)*(.3+.7*vAo); }
+        vec3 fuzz = reflectedLight.indirectDiffuse*f*1.9*(1.-.5*gWet) + diffuseColor.rgb*uKey*pow(1.-ndv,1.8)*(.10+.45*vShell); vec3 Lv = normalize((viewMatrix*vec4(uSunDir,0.)).xyz);
         float back = pow(saturate(dot(-V,Lv)*.6+.4),2.); float lit = saturate(dot(normalize(vNormal),Lv)*.8+.45);
         fuzz += uRim*back*lit*pow(1.-ndv,1.7)*(.30+.95*vShell)*mix(vec3(1.),col*2.2,.65)*smoothstep(-.01,.14,vRest.y);
         outgoingLight += fuzz*(vAo) + uFlash*(.35+f*1.6) + uGlow*f + uCutC*gHot*1.4; }

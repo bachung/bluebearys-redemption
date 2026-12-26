@@ -391,3 +391,166 @@ def snowbear(g):   # built by somebody with mittens
     g.of(GLOSS)
     for s in(-1,1):blob(g,(s*.14,-.38,1.20),.045,W(.02),1,0,8,5)
     blob(g,(0,-.44,1.06),.07,W(.03),1,0,8,5,(1.2,1,.8));g.of(CLOTH);g.tube(ring(18,.36,.84),.085,CRIM,7,closed=True);g.tube([(.30,-.24,.84),(.36,-.34,.6),(.34,-.36,.38)],[.08,.09,.07],CRIM,6)
+# ---- small things that bears leave lying about
+def dot(g,x,y,z,r,c,sx=1,sy=1,n=12,M=None,a=0):
+    t=np.linspace(0,2*pi,n,endpoint=False);X=r*sx*np.cos(t);Y=r*sy*np.sin(t);g.add(np.c_[x+X*cos(a)-Y*sin(a),y+X*sin(a)+Y*cos(a),0*t+z],[list(range(n))],[[(0,0)]*n],c,False,M)
+def sheet(g,w,h,c,M=None,curl=.03,z=0,back=True):
+    f=lambda a,b:(((a-.5)*w,(b-.5)*h,z+.015+curl*((2*a-1)**4+(2*b-1)**4)*.5),(a*w,b*h));g.of(CLOTH).grid(f,5,5,c,M)
+    if back:g.grid(lambda a,b:((lambda p:((p[0],p[1],p[2]-.004)))(f(1-a,b)[0]),(a,b)),5,5,c*.8,M)
+def face(g,x,y,z,s,c,mad=False,M=None):   # a bear, as drawn with crayons
+    g.of(CLOTH);dot(g,x,y-.62*s,z,.52*s,c,.85,1.05,14,M)
+    for k in(-1,1):dot(g,x+k*.36*s,y+.36*s,z+.001,.19*s,c*.9,M=M);dot(g,x+k*.30*s,y-1.18*s,z+.001,.17*s,c*.95,1,1.3,M=M)
+    dot(g,x,y,z+.002,.46*s,c*1.05,1.05,1,16,M);dot(g,x,y-.12*s,z+.003,.19*s,CREAM,1.2,1,M=M);dot(g,x,y-.06*s,z+.004,.07*s,INK,1.3,1,8,M)
+    for k in(-1,1):dot(g,x+k*.18*s,y+.10*s,z+.004,.055*s,INK,1.6 if mad else 1,.5 if mad else 1,8,M,-k*.5 if mad else 0)
+@part([])
+def drawing(g):   # him and me
+    sheet(g,1.7,1.25,CREAM*1.02);z=.034;face(g,-.36,.12,z,.36,BLUE*1.2);face(g,.36,.12,z,.36,CRIM*1.1);g.of(CLOTH)
+    dot(g,0,-.13,z,.17,BLUE*1.1,1,.28);dot(g,.05,-.13,z+.002,.10,CRIM,1,.4);dot(g,-.08,.40,z,.07,PINK);dot(g,.06,.40,z,.07,PINK);dot(g,-.01,.33,z+.001,.075,PINK,1.2,1.1,4)
+    dot(g,.66,.44,z,.11,GOLD*1.3)
+    for k in range(13):dot(g,-.72+k*.12,-.47,z,.075,GREEN,.3,1,5,a=.25*sin(k*2.))
+@part([])
+def poster(g):   # lost: one bear
+    sheet(g,1.15,1.6,CREAM*.95,curl=.05);z=.052;g.of(CLOTH);dot(g,0,.18,z-.004,.46,W(.72),1,1,20);face(g,0,.30,z,.30,CRIM*1.05)
+    for k,w in enumerate((.78,.9,.6)):g.box((0,-.36-k*.14,z),(w,.045 if k else .10,.004),INK*(1.6 if k else 1),bev=.001)
+    g.box((0,.68,z),(.8,.11,.004),CRIM*.8,bev=.001);g.of(METAL).cyl(.04,.05,GOLD,mv(0,.74,z),8)
+@part([])
+def note(g):
+    sheet(g,.8,1.05,CREAM,curl=.06);g.of(CLOTH)
+    for k in range(6):g.box((-.03+.05*sin(k*3),.34-k*.13,.045),(.56-.12*(k%3==2),.022,.004),INK*1.8,bev=.001)
+@part([])
+def envelope(g):   # sealed, never sent
+    g.of(CLOTH).box((0,0,.03),(1.0,.66,.05),CREAM*.95,bev=.01);g.prism([(-.49,.32),(0,-.06),(.49,.32)],.012,CREAM*.82,mv(0,0,.052),bev=.002);g.of(GLOSS).cyl(.10,.03,CRIM,mv(0,-.04,.058),12)
+@part([])
+def crumple(g):g.of(CLOTH);blob(g,(0,0,.17),.2,CREAM*.95,9,.55,9,7)
+@part([])
+def marble(g):
+    g.of(GLOSS+T_);blob(g,(0,0,.15),.15,ONE,1,0,14,9);g.of(GLOSS).tube([(.151*cos(a),.151*sin(a)*.5,.15+.151*sin(a)*.86) for a in np.linspace(0,2*pi,16,endpoint=False)],.012,CREAM,4,closed=True)
+@part([])
+def die(g):
+    g.of(GLOSS+T_).box((0,0,.2),(.4,.4,.4),ONE,bev=.05);g.of(GLOSS)
+    for x,y in((-.1,-.1),(.1,.1),(0,0),(-.1,.1),(.1,-.1)):g.cyl(.036,.006,W(.03),mv(x,y,.398),8,bev=.001)
+    for q,L in((0,((0,.2),)),(pi/2,((-.1,.1),(.1,.3))),(pi,((-.1,.1),(0,.2),(.1,.3))),(-pi/2,((-.1,.1),(.1,.3),(-.1,.3),(.1,.1)))):
+        for x,h in L:g.cyl(.036,.006,W(.03),rot('z',q)@mv(x,-.198,h)@rot('x',pi/2),8,bev=.001)
+@part([])
+def crayon(g):
+    M=mv(0,0,.09)@rot('x',pi/2);g.of(CLOTH+T_).cyl(.09,.95,ONE,M@mv(0,0,-.5),12,bev=.01);g.of(GLOSS+T_).lathe([(.085,.44),(.075,.46),(.028,.64),(0,.65)],ONE*.8,M,12);g.of(CLOTH)
+    for z in(-.40,.33):g.lathe([(.092,z),(.092,z+.04)],INK,M,12)
+@part([])
+def jig(g):
+    a=lambda x,y,b,n=7:[(x+.085*cos(b+t),y+.085*sin(b+t)) for t in np.linspace(-2.2,2.2,n)]
+    g.of(CLOTH+T_).prism([(-.3,-.3),(.3,-.3),(.3,-.06)]+a(.37,0,0)+[(.3,.06),(.3,.3),(.06,.3)]+a(0,.37,pi/2)+[(-.06,.3),(-.3,.3)],.06,ONE,bev=.008)
+def card_(g,M,c,s=0):
+    g.of(GLOSS).box((0,0,0),(.62,.018,.9),CREAM,M,bev=.004);g.of(GLOSS)
+    for k in(-1,1):
+        m=M@rot('z',0 if k<0 else pi)
+        if k<0:
+            for x,z in((-.2,.32),(.2,-.32),(0,0),(0,.2),(0,-.2)):g.box((x,-.011,z),(.08,.004,.08),c,m@mv(x,0,z)@rot('y',pi/4)@mv(-x,0,-z),bev=.001)
+        else:g.box((0,-.011,0),(.5,.004,.78),NAVY,m,bev=.001);g.box((0,-.014,0),(.3,.004,.55),CREAM*.7,m,bev=.001)
+@part([])
+def card(g):card_(g,mv(0,0,.012)@rot('x',-pi/2),CRIM)
+@part([('b',0,0,.95,.36,0,2.35)])
+def cardhouse(g):
+    q=0
+    for f,n in((0,3),(1,2),(2,1)):
+        z=f*.80
+        for k in range(n):
+            x=(k-(n-1)/2)*.62
+            for s in(-1,1):card_(g,mv(x+s*.145,0,z+.40)@rot('z',pi/2)@rot('x',s*.36),CRIM if q%3 else INK);q+=1
+        for k in range(n-1):card_(g,mv((k-(n-2)/2)*.62,0,z+.80)@rot('x',-pi/2)@rot('y',pi/2),INK)
+@part([])
+def boardgame(g):   # snakes, ladders, and whose turn it is
+    g.of(CLOTH).box((0,0,.03),(2.6,2.6,.06),NAVY,bev=.01);C=[CREAM,GOLD,MINT,PINK,SKY]
+    for i in range(6):
+        for j in range(6):g.box((-1.+.4*i,-1.+.4*j,.062),(.37,.37,.008),C[(i*2+j*3)%5]*.95,bev=.002)
+    g.of(GLOSS)
+    for x,y,b,c in((-.6,-1.,1.1,OAK),(.6,-.6,1.4,OAK)):
+        for s in(-.09,.09):g.box((x+s,y+b/2,.075),(.03,b,.014),DARK,bev=.003)
+        for k in range(int(b/.16)):g.box((x,y+.08+k*.16,.075),(.18,.03,.012),DARK,bev=.003)
+    g.tube(curve([(.2,1.0,.08),(-.1,.7,.08),(.25,.4,.08),(-.05,.1,.08),(.15,-.3,.08)],16),[.06]*13+[.045,.03,.015],GREEN,6);dot(g,.2,1.02,.145,.03,INK)
+    for x,y,c in((-1.,-.95,CRIM),(-.55,.25,BLUE),(.95,.6,GOLD),(1.05,1.0,GREEN)):g.lathe([(0,.06),(.10,.06),(.11,.10),(.045,.17),(.035,.26),(.075,.31),(.075,.37),(0,.43)],c,mv(x,y,0),12)
+@part([])
+def curl(g):t=np.linspace(0,1,40);g.of(CLOTH+T_).tube(np.stack([(.10+.55*t)*np.cos(t*15),(.10+.55*t)*np.sin(t*15)*.8,.035+0*t],1),.032,ONE,5)
+@part([])
+def sock(g):
+    g.of(CLOTH+T_);P=curve([(-.1,.55,.10),(-.06,.2,.10),(0,-.12,.10),(.2,-.34,.10),(.42,-.42,.09)],14)
+    n=8;V=[];r=[.17]*9+[.18,.18,.16,.12,.05];T=np.gradient(P,axis=0)
+    for i in range(14):
+        s=np.cross(T[i],[0,0,1]);s/=np.linalg.norm(s)
+        for k in range(n):a=2*pi*k/n;V.append(P[i]+s*r[i]*1.15*cos(a)+np.array([0,0,.5*r[i]*sin(a)]))
+    g.add(V,[[i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k][::-1] for i in range(13) for k in range(n)],[[(0,0),(.1,0),(.1,.1),(0,.1)]]*(13*n),ONE,True);g.of(CLOTH).box((-.10,.52,.10),(.42,.09,.19),CREAM,bev=.04);g.box((-.08,.34,.10),(.41,.05,.185),CREAM,bev=.03)
+@part([])
+def pebbles(g):
+    for k,(x,y,s) in enumerate(((0,0,.2),(.34,.12,.14),(-.28,.22,.16),(.1,-.34,.11),(-.3,-.2,.09))):g.of(STONE);blob(g,(x,y,s*.4),s,W(.42+.09*(k%3)),k,.18,9,6,(1.15,1,.65))
+@part([('c',0,0,.5,0,1.4)])
+def cairn(g):
+    z=0
+    for k,s in enumerate((.52,.42,.34,.24,.15)):h=s*.58;g.of(STONE);blob(g,(.05*sin(k*2.3),.05*cos(k*1.7),z+h*.5),s,W(.36+.07*(k*2%3)),k+3,.10,12,8,(1.1,1,.55));z+=h*.98
+@part([])
+def sweet(g):
+    g.of(GLOSS+T_);blob(g,(0,0,.13),.15,ONE,2,0,10,7,(1.25,1,.9))
+    for s in(-1,1):g.of(GLOSS+T_).lathe([(.03,0),(.14,.16),(.11,.15),(0,.02)],ONE*.8,mv(s*.17,0,.13)@rot('y',s*pi/2),8,smooth=False)
+@part([])
+def thimble(g):g.of(METAL).lathe([(.26,0),(.27,.03),(.24,.06),(.20,.42),(.15,.50),(0,.52)],GOLD*.8,None,18);[g.lathe([(.245-.01*k,.10+.07*k),(.252-.01*k,.115+.07*k),(.243-.01*k,.13+.07*k)],GOLD*.55,None,18) for k in range(4)]
+@part([])
+def matchbox(g):
+    g.of(CLOTH).box((0,0,.13),(1.0,.62,.26),GOLD*.9,bev=.015);g.box((0,-.02,.262),(.7,.4,.004),CRIM,bev=.001);g.box((.2,0,.12),(.95,.56,.19),CREAM*.7,bev=.01);g.of(WOOD)
+    for k in range(4):g.box((.72+.02*k,-.18+.12*k,.24),(.62,.045,.045),PALE,rot('z',.1*sin(k*4)),bev=.004);
+@part([])
+def ticket(g):g.of(CLOTH).box((0,0,.015),(.8,.42,.02),GOLD*1.15,bev=.004);g.box((-.08,0,.027),(.44,.28,.004),CREAM,bev=.001);g.box((-.08,.05,.031),(.34,.05,.004),CRIM,bev=.001);g.box((.28,0,.027),(.015,.36,.004),INK,bev=.001)
+@part([('b',0,0,.75,.32,0,1.25)])
+def suitcase(g):
+    g.of(CLOTH+T_).box((0,0,.55),(1.5,.6,1.05),ONE,bev=.09);g.of(METAL)
+    for x in(-.42,.42):g.of(CLOTH).box((x,0,.55),(.12,.64,1.09),DARK*.8,bev=.02);g.of(METAL).box((x,-.325,.86),(.15,.03,.11),GOLD,bev=.01)
+    g.of(CLOTH).tube([(-.2,0,1.07),(-.18,0,1.24),(.18,0,1.24),(.2,0,1.07)],.04,DARK*.8,6);g.box((.1,-.302,.5),(.32,.01,.2),CREAM,rot('y',.2),bev=.003);g.box((-.12,-.303,.62),(.24,.01,.24),CRIM,rot('y',-.15),bev=.003)
+@part([])
+def cake(g):
+    g.of(GLOSS).lathe([(0,0),(.42,0),(.62,.07),(.60,.09),(0,.06)],CREAM,None,22);g.of(CLOTH).lathe([(.44,.08),(.44,.30)],DARK*1.3,None,22);g.of(GLOSS).lathe([(.45,.28),(.47,.33),(.45,.46),(.38,.50),(0,.50)],PINK*1.1,None,22)
+    for k in range(9):a=k*.7;blob(g,(.46*cos(a),.46*sin(a),.27-.05*(k%2)),.06,PINK*1.1,k,0,6,5)
+    for k in range(6):a=k*1.05;blob(g,(.28*cos(a),.28*sin(a),.54),.06,CRIM,k,0,8,6)
+@part([])
+def biscuit(g):   # gingerbread, in our image
+    g.of(CLOTH);c=srgb('#a8652f')
+    for x,y,r,h in((0,.30,.24,.10),(0,-.08,.22,.10),(0,-.22,.19,.10)):g.cyl(r,h,c,mv(x,y,0),16,bev=.03)
+    for s in(-1,1):g.cyl(.10,.09,c,mv(s*.20,.48,0),12,bev=.03);g.cyl(.11,.09,c,mv(s*.28,.02,0),12,bev=.03);g.cyl(.12,.09,c,mv(s*.15,-.42,0),12,bev=.03)
+    g.of(GLOSS)
+    for s in(-1,1):dot(g,s*.09,.34,.103,.028,CREAM,n=8)
+    for y in(.02,-.1,-.22):dot(g,0,y,.103,.03,CRIM,n=8)
+    g.tube([(-.08,.22,.10),(0,.19,.10),(.08,.22,.10)],.012,CREAM,4)
+@part([('b',0,0,1.5,1.05,0,.18)])
+def album(g):   # an open photo album
+    g.of(CLOTH).box((0,0,.05),(3.0,2.1,.08),CRIM*.55,bev=.02)
+    for s in(-1,1):g.of(CLOTH).grid(lambda a,b,s=s:((s*(1.42-1.40*(1-a if s<0 else a)) if False else (-1.42+1.40*a if s<0 else .02+1.40*a),-.98+1.96*b,.10+.07*sin(pi*(a if s>0 else 1-a))**.6),(a,b)),8,2,INK*1.6)
+    for x,y,a,c in((-1.05,.45,.08,GREEN),(-.40,.42,-.06,SKY),(-.72,-.42,.03,GOLD),(.40,.45,-.05,PINK),(1.05,.42,.07,MINT),(.72,-.45,-.04,CREAM)):
+        m=mv(x,y,.185)@rot('z',a);g.of(CLOTH).box((0,0,0),(.60,.72,.012),CREAM,m,bev=.002);g.box((0,.05,.008),(.50,.50,.006),c*.6,m,bev=.001);face(g,-.11,.12,.014,.15,BLUE*1.1,M=m);face(g,.12,.12,.014,.15,CRIM,M=m)
+@part([('c',0,0,.42,0,2.3)])
+def dummy(g):   # for practising on: somebody has drawn whiskers on it
+    g.of(WOOD).cyl(.6,.14,DARK,seg=16,bev=.03);g.cyl(.09,2.2,OAK,None,10);g.box((0,0,1.35),(1.7,.13,.13),OAK*.9,bev=.03);S_=srgb('#b99a68');g.of(CLOTH)
+    blob(g,(0,0,1.18),.44,S_,4,.10,16,10,(1,.8,1.15));blob(g,(0,0,2.0),.36,S_*1.05,6,.08,16,10)
+    for s in(-1,1):blob(g,(s*.27,0,2.28),.13,S_,s+4,.05,9,7);blob(g,(s*.8,0,1.35),.17,S_*.9,s+8,.1,9,7);g.tube([(s*.06-.05,-.36,2.12),(s*.06+.05+s*.05,-.33,2.02)],.018,INK,4);g.tube([(s*.06+.05+s*.05,-.33,2.12),(s*.06-.05,-.36,2.02)],.018,INK,4)
+    for z in(.86,1.62):g.tube(ring(14,.36 if z<1 else .30,z)*np.array([1,.85,1]),.035,DARK,5,closed=True)
+    for r,c in((.26,CRIM),(.17,CREAM),(.08,CRIM)):g.lathe([(0,0),(r,0),(r,.02),(0,.02)],c,mv(0,-.33-.012*(.3-r)*10,1.18)@rot('x',pi/2+.0),16)
+    q=np.random.default_rng(3)
+    for k in range(9):a=q.uniform(0,6.28);g.tube([(.1*cos(a),.1*sin(a),.70),(.22*cos(a),.22*sin(a),.55)],.012,GOLD*.8,3)
+@part([('b',0,0,1.05,.3,0,2.1)])
+def rack(g):   # needles, blunt and otherwise
+    for x in(-.95,.95):g.of(WOOD).box((x,0,1.0),(.14,.16,2.0),DARK,bev=.03);g.box((x,0,.05),(.18,.62,.10),DARK,bev=.03)
+    for z in(.55,1.6):g.box((0,.02,z),(1.9,.10,.14),OAK,bev=.03)
+    for k in range(5):
+        M=mv(-.68+.34*k,-.10,.05)@rot('x',-.07);h=1.9-.12*(k%3);g.of(METAL).lathe([(0,0),(.02,.12),(.028,h-.2),(.035,h-.05),(.02,h),(0,h)],W(.55),M,7)
+        if k%2==0:g.of(CLOTH).lathe([(.03,h-.62),(.05,h-.6),(.05,h-.32),(.03,h-.30)],[CRIM,BLUE,GOLD][k//2],M,8)
+@part([('b',0,0,.62,.36,0,.42)])
+def sandbag(g):
+    g.of(CLOTH);blob(g,(0,0,.20),.40,srgb('#a98f64'),5,.14,14,8,(1.55,.92,.58));g.tube([(-.52,-.1,.24),(-.2,-.20,.36),(.2,-.18,.37),(.52,-.08,.24)],.014,DARK,4)
+@part([('b',0,0,.55,.10,0,2.0)])
+def tally(g):   # somebody has been counting the days
+    M=rot('x',-.12);g.of(WOOD).box((0,.05,1.0),(1.1,.09,2.0),PALE*.9,M,bev=.03);g.of(CLOTH)
+    for r_ in range(5):
+        for c in range(2 if r_<4 else 1):
+            x=-.36+c*.46;z=1.72-r_*.34
+            for k in range(4):g.box((x+k*.075,-.0,z),(.022,.006,.22),INK,M@mv(x+k*.075,0,z)@rot('y',.06*sin(k*5+r_))@mv(-x-k*.075,0,-z),bev=.001)
+            if r_*2+c<8:g.box((x+.11,-.003,z),(.36,.006,.024),INK,M@mv(x+.11,0,z)@rot('y',-.35)@mv(-x-.11,0,-z),bev=.001)
+@part([])
+def ghostpaw(g):   # floury footprints, one stride of them
+    for s in(-1,1):
+        x,y=s*.24,s*.34;g.of(CLOTH);dot(g,x,y,.008,.15,W(.80),.9,1.1,12)
+        for k in(-1,0,1):dot(g,x+k*.11,y+.21-.03*abs(k),.008,.05,W(.76),n=7)

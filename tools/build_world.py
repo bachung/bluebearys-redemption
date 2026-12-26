@@ -54,6 +54,7 @@ conv=lambda a:np.stack([a[:,0],a[:,2],-a[:,1]],1)
 def extract(m,uv1=None):
     m.calc_loop_triangles();nt=len(m.loop_triangles);T3=np.zeros(nt*3,int);m.loop_triangles.foreach_get('loops',T3);T3=T3.reshape(-1,3);mt=np.zeros(nt,int);m.loop_triangles.foreach_get('material_index',mt);n=len(m.loops)
     vi=np.zeros(n,int);m.loops.foreach_get('vertex_index',vi);P=np.zeros(len(m.vertices)*3,np.float32);m.vertices.foreach_get('co',P);P=P.reshape(-1,3)[vi];Nn=np.zeros(n*3,np.float32);m.corner_normals.foreach_get('vector',Nn);Nn=Nn.reshape(-1,3);UV=np.zeros(n*2,np.float32);m.uv_layers['uv'].data.foreach_get('uv',UV);UV=UV.reshape(-1,2);c=np.zeros(n*4,np.float32);m.color_attributes['tint'].data.foreach_get('color',c);c=c.reshape(-1,4)[:,:3]
+    bad=np.linalg.norm(Nn,axis=1)<.5;Nn[bad]=P[bad]/(np.linalg.norm(P[bad],axis=1)[:,None]+1e-6)+[0,0,.01]
     sid=np.zeros(n,int);S_=np.array(list(m['sid']));sid[T3.ravel()]=np.repeat(S_[mt],3);emi=(sid%32)==EMIT;c=np.where(emi[:,None],np.clip(c/8.,0,1),np.clip(c,0,1))   # light sources are stored at an eighth
     key=[np.round(P*2e4),np.round(Nn*60),np.round(UV*4096),np.round(np.sqrt(c)*255),sid[:,None]]
     if uv1 is not None:key.append(np.round(uv1*16384))
@@ -69,8 +70,10 @@ if RN=='kit':
     parts=[]
     for n,(g,cs,me) in PARTS.items():
         m=mesh(n,g);at,nv,nt=extract(m);parts.append((n,at,{}))
+        if nt>600:   # and a plainer one for far away
+            o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(160/nt,.24);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
-import regions,regions2,regions3;r=regions.RG[RN]
+import regions,regions2,regions3,dress;r=regions.RG[RN];dress.run(r)
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
 G=obj(Gm);St=obj(Tm);Eo=obj(Em) if Em else None
 if Eo:

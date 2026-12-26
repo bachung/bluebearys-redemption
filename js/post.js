@@ -62,6 +62,8 @@ export class Post {
     const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.q.samples, depthTexture: dt });
     this.ar?.dispose(); this.a2?.dispose(); this.ar = this.a2 = null; if (this.q.ao) { const a = { ...o, type: THREE.HalfFloatType, format: THREE.RGFormat, minFilter: THREE.LinearFilter }; this.ar = new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), a); this.a2 = this.ar.clone(); } this.hasPv = false; this.dr?.dispose(); this.dr = new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o); this.hr = new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), o); this.mips = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 6; i++) { this.mips.push(new THREE.WebGLRenderTarget(Math.max(2, a), Math.max(2, b), o)); a >>= 1; b >>= 1; }
   }
+  /** Compiles the passes that only turn up now and then. */
+  warm() { this.vg ??= airPass(); for (const m of [this.vg, this.dof, this.down, this.up, this.sh]) { this.quad.material = m; this.r.setRenderTarget(this.hr); this.r.compile(this.sc, this.cam); } this.r.setRenderTarget(null); }
   draw(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
   render(scene, cam, dt, bears = []) {
     const r = this.r, sun = this.world.sun, Mi = this.world.mirror; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true; if (Mi.on && Mi.use) { r.autoClear = true; cam.updateMatrixWorld(); Mi.render(r, scene, cam, this.world.hide, bears); } r.setRenderTarget(this.rt); r.autoClear = true; r.render(scene, cam); r.autoClear = false; this.f = ((this.f || 0) + 1) % 64;
@@ -70,7 +72,7 @@ export class Post {
       if (this.sh.defines.STEPS !== this.q.shafts) { this.sh.defines.STEPS = this.q.shafts; this.sh.needsUpdate = true; }
       s.tD.value = this.rt.depthTexture; s.tC.value = sun.map; s.tS.value = shadowTex; s.uIP.value.copy(cam.projectionMatrixInverse); s.uIV.value.copy(cam.matrixWorld); s.uM.value = sun.shadow.matrix; s.uCam.value.setFromMatrixPosition(cam.matrixWorld); s.uSun.value.copy(this.world.sunDir); s.uT.value += dt; s.uF.value = 0; this.draw(this.sh, this.hr);
     } else if (this.q.shafts && this.world.pl && this.air?.air && this.air.airK > .02) {
-      const m = this.vg ??= airPass(), n = Math.max(8, Math.round(this.q.shafts * .8)); if (m.defines.STEPS !== n) { m.defines.STEPS = n; m.needsUpdate = true; } const u = m.uniforms; aimAir(m, this.air.air); u.tD.value = this.rt.depthTexture; u.uIP.value.copy(cam.projectionMatrixInverse); u.uIV.value.copy(cam.matrixWorld); u.uCam.value.setFromMatrixPosition(cam.matrixWorld); u.uK.value = this.airQ * (this.air.air.place.air ?? 1) * this.air.airK; this.draw(m, this.hr);
+      const m = this.vg, u = m.uniforms; u.uN.value = Math.max(8, Math.round(this.q.shafts * .8)); aimAir(m, this.air.air); u.tD.value = this.rt.depthTexture; u.uIP.value.copy(cam.projectionMatrixInverse); u.uIV.value.copy(cam.matrixWorld); u.uCam.value.setFromMatrixPosition(cam.matrixWorld); u.uK.value = this.airQ * (this.air.air.place.air ?? 1) * this.air.airK; this.draw(m, this.hr);
     } else { r.setRenderTarget(this.hr); r.clear(); }
     if (this.q.bloom) {
       const d = this.down.uniforms, u = this.up.uniforms; let src = this.rt; for (let i = 0; i < this.mips.length; i++) { d.t.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.th.value = i ? 0 : 1.5; this.draw(this.down, this.mips[i]); src = this.mips[i]; }
