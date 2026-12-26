@@ -131,7 +131,7 @@ export class Player extends Actor {
   }
   attack(n, power = 0) {
     const w = this.want(), A = ATK[n], t = this.target(A.max + 1.9, w); this.atk = A; this.power = power; if (t) { this.aim = yawTo(this.pos, t.pos); this.lunge = clamp(dist(this.pos, t.pos) - .55 - t.r, 0, A.max); } else { this.aim = w ? Math.atan2(w.x, w.z) : this.yaw; this.lunge = w ? .75 : .35; }
-    this.atkName = A.clip || n; this.broke = false; this.set('attack', this.atkName, { fade: .055 }); this.g.audio.play(A.heavy || A.slam ? 'heavy' : 'swing', 1, null, Math.max(0, A.on[0] - .10));   // the whoosh peaks as the blade gets there
+    this.atkName = A.clip || n; this.broke = false; this.set('attack', this.atkName, { fade: .055 }); this.g.audio.swing(this.stance, A.heavy || A.slam, Math.max(0, A.on[0] - .10));   // the whoosh peaks as the blade gets there
     this.waved = false;
   }
   /** One clean cut through an opening made by a perfect parry or dodge. */

@@ -46,7 +46,7 @@ punchM = [hit(load(f'impact_punch_medium_{i:03d}')) for i in range(5)]; punchH =
 plank = [hit(load(f'impact_plank_medium_{i:03d}')) for i in range(5)]; woodL = [hit(load(f'impact_wood_light_{i:03d}')) for i in range(5)]; woodH = [hit(load(f'impact_wood_heavy_{i:03d}')) for i in range(5)]
 tin = [hit(load(f'impact_tin_medium_{i:03d}')) for i in range(5)]; plateL = [hit(load(f'impact_plate_light_{i:03d}')) for i in range(5)]; plateM = [hit(load(f'impact_plate_medium_{i:03d}')) for i in range(5)]; plateH = [hit(load(f'impact_plate_heavy_{i:03d}')) for i in range(5)]
 metL = [hit(load(f'impact_metal_light_{i:03d}')) for i in range(5)]; metM = [hit(load(f'impact_metal_medium_{i:03d}')) for i in range(5)]; metH = [hit(load(f'impact_metal_heavy_{i:03d}')) for i in range(5)]
-slice2 = hit(load('knife_slice_2')); slice1 = load('knife_slice'); chop = hit(load('chop')); cloth = [load(f'cloth_{i}') for i in (1, 2, 3, 4)]
+slice2 = hit(load('knife_slice_2')); chop = hit(load('chop')); cloth = [load(f'cloth_{i}') for i in (1, 2, 3, 4)]
 
 for i in range(5):
     r = [1, 1.12, .92, 1.2, .97][i]
@@ -59,10 +59,13 @@ for i in range(5):
     put('clang', mix(.34, (nrm(dec(metL[i], .07)), .60, 0), (nrm(plateL[i]), .8, 0), (nrm(dec(metM[i], .05)), .5, 0)))
     put('pot', mix(.40, (nrm(plateH[i]), .7, 0), (nrm(plateM[i]), .8, 0), (nrm(hp(tin[i], 700)), .6, .002)))
     put('chop', mix(.18, (nrm(dec(hp(metH[i], 600), .03)), .8, 0), (nrm(dec(hp(ptc(slice2, .8), 2500), .02)), .7, .018), (nrm(hp(woodL[i], 1000)), .7, .018)))   # two blades closing
+def air(s, lo, hi, top, peak=.45):
+    """A sleeve through the air: soft noise that swells and fades, brightest in the middle of the swing. No blade in it, since it plays on every swing."""
+    n = int(s * FS); x = lp(np.cumsum(rng.standard_normal(n)) * .02 + rng.standard_normal(n) * .35, top, 4); u = np.linspace(0, 1, n); w = np.where(u < peak, u / peak, (1 - u) / (1 - peak)); e = np.sin(w * np.pi / 2) ** 2
+    low, high = bp(x, lo * .6, lo * 1.5), bp(x, lo, hi); y = nrm(low) * e * .75 + nrm(high) * e ** 2.2 * .7; return lp(y, top, 2)
+for i in range(5):
+    put('whoosh', air(.24, 260, 800, 1500)); put('gale', air(.40, 150, 480, 950, .5))
 for i in range(3):
-    s = ptc(slice1, [1, .86, 1.15][i]); k = int(np.argmax(np.convolve(np.abs(s), np.ones(400) / 400, 'same'))); a = max(0, k - int(.085 * FS)); w = s[a:a + int(.24 * FS)]; n = len(w); e = np.sin(np.pi * np.linspace(0, 1, n) ** .8) ** 1.6
-    air = bp(rng.standard_normal(n), 350, 1500); put('whoosh', mix(.26, (nrm(lp(w, 6500) * e), .55, 0), (nrm(air * e), .8, 0)))
-    big = int(.36 * FS); e2 = np.sin(np.pi * np.linspace(0, 1, big) ** .75) ** 2; put('gale', mix(.38, (nrm(bp(rng.standard_normal(big), 140, 700) * e2), 1, 0), (nrm(bp(rng.standard_normal(big), 900, 3200) * e2 ** 1.6), .30, .02)))
     put('smash', mix(.62, (sat(nrm(plateH[i]), 1.8), .7, 0), (sat(nrm(punchH[i + 1]), 3), .9, 0), (nrm(plank[i]), .6, .012), (nrm(dec(bp(plank[i + 1], 400, 5000), .05)), .5, .05), (crackle(.5, 110, 900, 6000, .12), .6, .01), (nrm(hp(woodL[i], 800)), .4, .11), (nrm(hp(woodL[i + 1], 800)), .3, .19)))
 for g, n in (('grass', 'footstep_grass'), ('wood', 'footstep_wood'), ('stone', 'footstep_concrete'), ('rug', 'footstep_carpet')):
     for i in range(4): put('st_' + g, fit(hit(load(f'{n}_{i:03d}'), .004), .20))

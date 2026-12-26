@@ -3,11 +3,11 @@ import { SFX } from './sfxmap.js';
 const R = Math.random, LEVEL = .85;
 /** What each weapon sounds like when it lands: [piece, loudness, pitch, delay]. */
 const BLOW = {
-  needle: [['snick', 1.25, 1.05, 0], ['thwack', .95, 1.06, .002], ['whump', .42, 1.12, .004], ['tear', .30, 1.05, .016]],
-  ribbon: [['snick', .95, .92, 0], ['thwack', .85, 1.14, .002], ['whump', .40, 1.18, .004], ['tear', .55, .92, .010]],
-  twin: [['snick', 1.20, 1.22, 0], ['thwack', .85, 1.28, .001], ['whump', .30, 1.30, .003], ['tear', .28, 1.25, .012]],
+  needle: [['snick', .95, 1.05, 0], ['thwack', .95, 1.06, .002], ['whump', .42, 1.12, .004], ['tear', .30, 1.05, .016]],
+  ribbon: [['snick', .75, .92, 0], ['thwack', .85, 1.14, .002], ['whump', .40, 1.18, .004], ['tear', .55, .92, .010]],
+  twin: [['snick', .85, 1.22, 0], ['thwack', .85, 1.28, .001], ['whump', .30, 1.30, .003], ['tear', .28, 1.25, .012]],
   thimble: [['knock', .80, 1.0, 0], ['thwack', 1.0, .88, .001], ['whump', .72, .90, .002]],
-  snip: [['chop', 1.15, .95, 0], ['thwack', .95, .88, .012], ['whump', .62, .92, .014], ['tear', .60, .84, .030]],
+  snip: [['chop', .95, .95, 0], ['thwack', .95, .88, .012], ['whump', .62, .92, .014], ['tear', .60, .84, .030]],
 };
 export class Audio {
   constructor() { this.ctx = null; this.intensity = 0; this.mode = 'title'; this.muted = false; this.vol = { sfx: 1, mus: 1 }; this.last = {}; this.ear = null; this.hitT = -1; this.hitN = 0; this.floor = 'wood'; }
@@ -49,6 +49,8 @@ export class Audio {
     else if (!many && (H > .5 || R() < .38)) this.oof(t + .035, big, .5 + .5 * Math.min(1, H));
     this.sfx = keep; this.duck(down ? .30 : H > .5 ? .42 : .60, down ? .34 : H > .5 ? .2 : .1);
   }
+  /** Bluebeary's own swing. Quiet on purpose: it plays on every press, and the blow is what should be heard. big: a heavy or a finisher. */
+  swing(arm, big, at = 0) { const c = this.ctx; if (!c || c.state !== 'running') return; const r = { needle: 1, ribbon: .92, twin: 1.3, thimble: .74, snip: .68 }[arm] || 1; this.smp(c.currentTime + .001 + at, big ? 'gale' : 'whoosh', { g: big ? .24 : arm === 'twin' ? .13 : .17, r: r * (.9 + R() * .2), rev: .04 }); }
   /** The air going out of a stuffed bear: a small squeak, lower for a bigger bear. */
   oof(t, big = 1, g = 1) { const f = (430 + R() * 130) / big; this.tn(t, { f: f * 1.25, f2: f * .72, ty: 'triangle', a: .008, d: .13, g: .20 * g, rev: .2 }); this.tn(t, { f: f * 2.5, f2: f * 1.5, a: .008, d: .10, g: .07 * g, rev: .2 }); this.nz(t, { f: 1100 / big, f2: 600 / big, q: 1.4, a: .012, d: .12, g: .20 * g }); }
   env(g, t, a, p, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -59,8 +61,8 @@ export class Audio {
   play_(n, k, at) {
     const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + .001 + at, v = .94 + R() * .12, B = this.bank;
     switch (n) {
-      case 'swing': this.smp(t, 'whoosh', { g: .24 * k, r: 1.1 * v }); this.nz(t, { f: 700 * v, f2: 3200 * v, q: 1.4, a: .04, d: .11, g: .26 * k }); break;
-      case 'heavy': this.smp(t, 'gale', { g: .28 * k, r: v }); this.smp(t + .02, 'whoosh', { g: .14 * k, r: .8 * v }); this.nz(t, { f: 260, f2: 1900, q: 1.1, a: .09, d: .2, g: .36 * k }); break;
+      case 'swing': this.smp(t, 'whoosh', { g: .17 * k, r: .85 + R() * .3, rev: .04 }); break;
+      case 'heavy': this.smp(t, 'gale', { g: .24 * k, r: .88 + R() * .24, rev: .06 }); break;
       case 'hit': this.blow({ w: .7 + .5 * k }); break;
       case 'thud': this.smp(t, 'whump', { g: .55, r: .8 }); this.smp(t, 'knock', { g: .3, r: .8, lp: 1800 }); this.duck(.5, .12); this.tn(t, { f: 110 * v, f2: 36, a: .002, d: .28 * k, g: .85, rev: .12 }); this.nz(t, { f: 300, f2: 90, ty: 'lowpass', a: .002, d: .22, g: .8 }); break;
       case 'boom': this.smp(t, 'smash', { g: .4 * k, r: .8, rev: .3 }); this.smp(t, 'thwack', { g: .9 * k, r: .7, rev: .2 }); this.duck(.25, .4); this.tn(t, { f: 90, f2: 26, a: .003, d: .7, g: .75, rev: .25 }); this.nz(t, { f: 700, f2: 70, ty: 'lowpass', a: .003, d: .55, g: 1, rev: .35 }); for (let i = 0; i < 5; i++) this.nz(t + .05 + R() * .25, { f: 900 + R() * 1500, q: 7, a: .001, d: .05, g: .16 }); break;
