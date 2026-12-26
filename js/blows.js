@@ -10,7 +10,7 @@ const OUT = { ...GUARD, sq: [0], rt: Z, sp: Z }, HOME = { hp: Z, hr: Z, ch: Z, h
 /** Every ordinary bear answers a blow in kind. Bosses stand their ground, and cubs are too small to do anything but bounce. */
 export const suits = (P, e) => !!e && !e.boss && !e.T.small && e.T.style !== 'calm' && e.T.style !== 'tied';
 /** Tables the rest of the arms are added to, in answers.js. */
-export const OPEN = { needle: { first: 'l1', F: 'nF', B: 'nB', U: 'nU', C: 'nC' } }, PARRY = { needle: ['parryHit', 'parryHitR', 'parryHitT'] };
+export const OPEN = { needle: { first: 'l1', F: 'nF', B: 'nB', U: 'nU', C: 'nC' } }, PARRY = { needle: ['parryHit', 'parryHitR', 'parryHitT'] }, BIND = {};
 
 // ------------------------------------------------------------------ opening cuts, all with the timing of the first one
 Object.assign(HERO, {
@@ -116,7 +116,7 @@ Object.assign(FOE, {
 export const TURN = { swipe: ['R', 'prP', -1.5, 2.1], swipe2: ['L', 'prQ', 1.5, 2.1], lunge: ['T', 'prL', 3.2, 4.0], cutA: ['R', 'prS', -1.4, 2.6], dash: ['R', 'prS', -1.6, 2.2], cutB: ['L', 'prD', .9, 2.6] };
 export const turned = (P, e) => TURN[e.mvN] || null;
 /** Bluebeary's half of it, for the weapon in paw. */
-export const guardOf = (P, e) => { const q = TURN[e.mvN]; return q && (PARRY[P.stance] || PARRY.needle)['RLT'.indexOf(q[0])]; };
+export const guardOf = (P, e) => { const q = TURN[e.mvN]; return q && BIND.on?.(P, e) ? BIND[q[0]] : q && (PARRY[P.stance] || PARRY.needle)['RLT'.indexOf(q[0])]; };
 /** A boss only gives a little, but it gives in the right direction. */
 export function jolt(P, e, name) { const q = TURN[name]; if (!q) return false; e.anim.play(q[1], { fade: .03, speed: 1.25 }); return true; }
 /** After the guard has gone: the stagger is the one this parry earned, and it runs on into the ordinary one. */
@@ -137,9 +137,9 @@ const shift = (B, k, w, x) => { M.copy(B.inner.matrixWorld).invert(); const m = 
 /** After both bears are posed: for the instant of contact, steel is on steel and a cut is on the body. */
 export function late(G) {
   const P = G.player, q = P.met; if (!q) return; const e = q.e, t = P.t; if (P.st !== q.st || (e.dead && q.st !== 'attack') || t < q.t || t > q.t + q.d) { P.met = null; return; }
-  const w = 1 - smooth(.25, 1, (t - q.t) / q.d); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true);
+  const w = 1 - smooth(q.hold || .25, 1, (t - q.t) / q.d); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true);
   if (q.st === 'parryHit') { for (let i = 0; i < 3; i++) { if (nearest(P, e, a, b, q.mv) < .02) break; c.subVectors(b, a); const l = c.length(); c.multiplyScalar((l - N.r - .01) / l); const k = e.boss ? .7 : .5; shift(P.bear, N.p, d.copy(c).multiplyScalar(k), w); shift(e.bear, N.e, d.copy(c).multiplyScalar(k - 1), w); P.bear.update(0, G.time); e.bear.update(0, G.time); P.bear.group.updateMatrixWorld(true); e.bear.group.updateMatrixWorld(true); } return; }
-  const g = P.bear.pose, y = yawTo(P.pos, e.pos); e.bear.bones.chest.getWorldPosition(b); b.addScaledVector(fwd(y, c), -.10 * e.bear.scale); M.copy(P.bear.inner.matrixWorld).invert(); b.applyMatrix4(M); b.set(b.x - g.rh[0], b.y - g.rh[1], b.z - g.rh[2]); if (b.lengthSq() < .01) return; b.normalize(); const v = g.sd; if (v[0] * b.x + v[1] * b.y + v[2] * b.z < .2) return; for (let i = 0; i < 3; i++) v[i] = lerp(v[i], b.getComponent(i), w * .7); P.bear.update(0, G.time);
+  const g = P.bear.pose, y = yawTo(P.pos, e.pos); if (q.g) { if (e.type === 'blade') e.bear.tip(b, .30); else { e.bear.bones.handR.getWorldPosition(b); e.bear.bones.handL.getWorldPosition(a); b.lerp(a, .5); } } else { e.bear.bones[q.low ? 'spine' : 'chest'].getWorldPosition(b); b.addScaledVector(fwd(y, c), -.10 * e.bear.scale); } M.copy(P.bear.inner.matrixWorld).invert(); b.applyMatrix4(M); b.set(b.x - g.rh[0], b.y - g.rh[1], b.z - g.rh[2]); if (b.lengthSq() < .01) return; b.normalize(); const v = g.sd; if (v[0] * b.x + v[1] * b.y + v[2] * b.z < .2) return; for (let i = 0; i < 3; i++) v[i] = lerp(v[i], b.getComponent(i), w * .7); P.bear.update(0, G.time);
 }
 /** Holds the moment of contact for d seconds of game time, which the freeze on a hit stretches out. */
 export const meet = (P, e, st, dur) => { P.met = { e, st, mv: e.mvN, t: P.t - 1e-4, d: dur }; };

@@ -26,6 +26,7 @@ Choose Normal or Lethal on the title screen for either one.
 
 - **Blue star:** parry it for a big opening. You can dodge it too, but that opens no counter. Some of these attacks come in strings, with a small extra star for every blow still to come. A parry stops the whole string.
 - **Red cross:** dodge only.
+- **Two parries:** right on the beat, a parry breaks their guard and slows time for a big counter. A little early, it turns the blow aside: you take no damage, their guard cracks by a third, and you have time for one free cut.
 - **Turns:** every bear goes round its moves in a fixed order, and stands open for a moment when its turn is over. Lights do not stop a swing. Heavies do.
 - **No glint:** parry it for a big opening, or guard. A dodge works too, but it has to be late (bears follow an early one), and the opening is smaller.
 - **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights.

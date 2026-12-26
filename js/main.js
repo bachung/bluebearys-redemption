@@ -21,6 +21,7 @@ import './pairs2.js';
 import './loose.js';
 import './jump.js';
 import './stuffing.js';
+import './trade.js';
 import { ROCKS } from './world.js';
 import { katana, scabbard, mallet, orb, orbMat } from './weapons.js';
 import { sash } from './outfit.js';
