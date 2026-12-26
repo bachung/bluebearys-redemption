@@ -145,7 +145,7 @@ export class Bear {
       if (k > .001) { S.position.lerp(t1.copy(this.handR).addScaledVector(d, this.scS), k); S.quaternion.slerp(this.wq, k); }
     }
     // -- face: blinks, a squint for effort, eyes screwed shut on a blow
-    if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w + (n === 'browAngry' ? this.brow : 0); } if (this.brow > 0) this.brow = Math.max(0, this.brow - dt * .55);
+    if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : this.lid ?? 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w + (n === 'browAngry' ? this.brow : 0); } if (this.brow > 0) this.brow = Math.max(0, this.brow - dt * .55);
   }
   /** World position of a point on the weapon axis. */
   tipL(out, y) { return out.set(0, y, 0).applyMatrix4(this.off.matrixWorld); }

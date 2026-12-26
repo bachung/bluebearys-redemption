@@ -74,7 +74,7 @@ export const Rail = {
   carry(a, o, c, me) {
     const dy = angDiff(o.yaw, c.yaw), s = Math.sin(dy), k = Math.cos(dy), f = v => { const x = v.x - o.x, z = v.z - o.z; v.x = c.x + x * k + z * s; v.z = c.z - x * s + z * k; }, near = v => v && Math.abs(v.x - o.x) < 5 && Math.abs(v.z - o.z) < 5; const X = a.pos.x, Z = a.pos.z; f(a.pos); a.yaw += dy; a.py = (a.py ?? a.yaw) + dy; if (near(a.safe)) f(a.safe); if (a.homeYaw !== undefined) a.homeYaw += dy;
     const l = { x: a.lx ?? a.pos.x, z: a.lz ?? a.pos.z }; f(l); a.lx = l.x; a.lz = l.z; if (a.ox !== undefined) { const q = { x: a.ox, z: a.oz }; f(q); a.ox = q.x; a.oz = q.z; } for (const n of ['ca', 'cb', 'za', 'zb', 'zc', 'va', 'vb', 'la', 'lb', 'cutP', 'spotP']) if (near(a[n])) f(a[n]); for (const q of a.feet?.f || []) { f(q); q.yaw += dy; const w = { x: q.fx, z: q.fz }; f(w); q.fx = w.x; q.fz = w.z; q.fy += dy; }
-    const v = a.vel, x = v.x; v.x = x * k + v.z * s; v.z = -x * s + v.z * k; if (a.pv) { const p = a.pv[0]; a.pv[0] = p * k + a.pv[1] * s; a.pv[1] = -p * s + a.pv[1] * k; } if (me) this.cam.carry?.(a.pos.x - X, a.pos.z - Z, dy);
+    const v = a.vel, x = v.x; v.x = x * k + v.z * s; v.z = -x * s + v.z * k; if (a.pv) { const p = a.pv[0]; a.pv[0] = p * k + a.pv[1] * s; a.pv[1] = -p * s + a.pv[1] * k; } if (me) this.pr?.carry(f, dy); if (me) this.cam.carry?.(a.pos.x - X, a.pos.z - Z, dy);
   },
   /** A post on a wagon, turned into a place in the world for right now. */
   carJob(d) { if (d.car === undefined) return d; if (!this.rl) return d; const c = this.rl.cars[d.car], w = ([x, z, y]) => [c.x + x * c.co + z * c.si, c.z - x * c.si + z * c.co, ...(y === undefined ? [] : [y + c.yaw])]; return { ...d, p: w(d.p), y: d.y ?? DECK, yaw: (d.yaw ?? 0) + c.yaw, way: d.way?.map(w), loc: d }; },

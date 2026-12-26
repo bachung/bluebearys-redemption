@@ -9,6 +9,7 @@ import { collide, BOUNDS } from './world.js';
 import { STEP, CLIMB } from './field.js';
 import { sash, cape } from './outfit.js';
 import { Turns } from './turns.js';
+import { Pair, PAIRS, choose, touch } from './pairs.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a1 = V(), a2 = V(), a3 = V(), a4 = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1), UP = V(0, 1, 0);
 export const fwd = (yaw, out = V()) => out.set(Math.sin(yaw), 0, Math.cos(yaw)), yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // ------------------------------------------------------------------ rules
@@ -134,9 +135,11 @@ export class Player extends Actor {
     this.atkName = A.clip || n; this.broke = false; this.set('attack', this.atkName, { fade: .055 }); this.g.audio.swing(this.stance, A.heavy || A.slam, Math.max(0, A.on[0] - .10));   // the whoosh peaks as the blade gets there
     this.waved = false;
   }
+  /** Would this very cut finish a bear whose guard is broken? Then it is worth doing properly. */
+  ending(w) { const G = this.g, e = this.target(2.3, w); if (!e || e.st !== 'broken' || e.boss || e.dead || G.sf || G.time < (this.finT || 0)) return null; const A = ATK[STANCE[this.stance].chain[0]]; if (e.hp > A.dmg * G.D.me * 2) return null; const q = choose(G, e); if (!q) return null; this.finT = G.time + (q.alone ? 0 : 7); q.e = e; return q; }
   /** One clean cut through an opening made by a perfect parry or dodge. */
   riposte() {
-    const e = this.ctr, R = this.R = RIP[this.stance], G = this.g; this.ctrT = 0; this.set('riposte', R.clip, { fade: .04 }); this.cut = this.rel = false; this.held = null; this.yaw = yawTo(this.pos, e.pos); this.inv = R.end; G.audio.play('heavy');
+    const e = this.ctr, R = this.R = RIP[this.stance], G = this.g, q = this.ctrBig && !e.boss && choose(G, e); this.ctrT = 0; if (q) return G.duet(q, e); this.set('riposte', R.clip, { fade: .04 }); this.cut = this.rel = false; this.held = null; this.yaw = yawTo(this.pos, e.pos); this.inv = R.end; G.audio.play('heavy');
     if (this.ctrBig && !e.boss && !G.queue?.length && !G.foes.some(f => f !== e && !f.dead)) G.cam.film(this, e, R.rel + .75); else G.cam.close(R.rel + .25); return true;
   }
   /** The moment a counter lands, and the moment the bear gives way: usually not the same moment. */
@@ -153,10 +156,10 @@ export class Player extends Actor {
   act(a) { const ok = this.act_(a); if (ok && this.sh && this.st !== 'step' && this.st !== 'roll' && this.st !== 'free' && this.st !== 'crush') this.sheath(false); return ok; }
   act_(a) {   // returns true when the input was consumed
     const free = this.st === 'free' || this.st === 'noto', at = this.st === 'attack', t = this.t, late = at && t > (this.broke ? Math.min(this.atk.cut, this.atk.on[1] + .07) : this.atk.cut), w = this.want();
-    const soft = free || late || (this.st === 'parry' && t > .10) || (this.st === 'parryHit' && t > .10) || (this.st === 'step' && t > .20) || (this.st === 'roll' && t > .36) || (this.st === 'rip' && t > .82) || (this.st === 'crush' && t > 1.05) || (this.st === 'riposte' && t > this.R.free);
+    const soft = free || late || (this.st === 'parry' && t > .10) || (this.st === 'parryHit' && t > .10) || (this.st === 'step' && t > .20) || (this.st === 'roll' && t > .36) || (this.st === 'rip' && t > .82) || (this.st === 'crush' && t > 1.05) || (this.st === 'riposte' && t > this.R.free) || (this.st === 'pair' && this.ready);
     const canRoll = soft || (at && (this.atk.heavy ? t > this.atk.cut - .10 : t < this.atk.on[0] * .8 || t > this.atk.on[1])) || this.st === 'charge' || (this.st === 'step' && t > .10) || (this.st === 'hit' && t > .22);
     switch (a) {
-      case 'light': if (this.st === 'charge' && this.rip >= 100) return this.special('rip'); if (soft) { if (this.ctrT > 0 && this.ctr && !this.ctr.dead && dist(this.ctr.pos, this.pos) < 3.4) return this.riposte(); if (this.bncT > 0) break; const C = STANCE[this.stance].chain, i = (late && !this.atk.heavy) || this.comboT > 0 ? this.ci % C.length : 0; this.attack(C[i]); this.ci = i + 1; return true; } break;
+      case 'light': if (this.st === 'charge' && this.rip >= 100) return this.special('rip'); if (soft) { if (this.ctrT > 0 && this.ctr && !this.ctr.dead && dist(this.ctr.pos, this.pos) < 3.4) return this.riposte(); if (this.bncT > 0) break; if (this.st === 'pair') this.g.pr?.leave(); const fin = this.ending(w); if (fin) return this.g.duet(fin, fin.e, true); const C = STANCE[this.stance].chain, i = (late && !this.atk.heavy) || this.comboT > 0 ? this.ci % C.length : 0; this.attack(C[i]); this.ci = i + 1; return true; } break;
       case 'heavy': if (soft) { this.set('charge', { twin: 'chargeT', snip: 'chargeS' }[this.stance] || 'charge', { fade: .08 }); this.full = false; this.g.audio.play('charge'); return true; } break;
       case 'dodge': if (canRoll) {
         const d = w ? Math.atan2(w.x, w.z) : this.yaw + Math.PI, near = this.st !== 'step' && this.target(4.5); this.perfect = false; this.g.audio.play('dodge');
@@ -204,6 +207,7 @@ export class Player extends Actor {
         if (A.slam && !this.waved && t > A.on[1] - .035) { this.waved = true; const f = fwd(this.yaw, a1), p = a2.copy(this.pos).addScaledVector(f, .95); G.audio.play('thud', A.heavy ? 1.6 : 1); G.fx.dust(p, 10, .8); G.fx.cut(p, this.yaw, A.heavy ? 1.15 : .75); G.shake(A.heavy ? .34 : .2); if (A.heavy) { if (this.power >= 1) this.wave(); else G.fx.ring(p, { r: 1.1, life: .35 }); } }
         if (t > HERO[n].dur - .02) { this.set('free'); this.comboT = .28; } else if (w && t > A.cut + .10 && !this.buf) { this.set('free'); this.comboT = .3; this.anim.play(null, { fade: .16 }); } break;
       }
+      case 'pair': { const p = G.pr; if (!p) { this.y = 0; this.set('free'); break; } trail = p.hero(dt); if (this.ready && w && this.st === 'pair') { p.leave(); this.anim.play(null, { fade: .16 }); } break; }
       case 'riposte': {
         const t = this.t, e = this.ctr, R = this.R; if (t < R.slide) { const y = yawTo(this.pos, e.pos); this.face(y, 30, dt); if (t > .05) { const d = dist(this.pos, e.pos) - (R.past ? .52 : .60) - e.r; const k = clamp(d / Math.max(.03, R.slide - t), 0, 20); this.vel.set(Math.sin(y) * k, 0, Math.cos(y) * k); } } else if (R.past && t < R.past) { const f = fwd(this.yaw + .5, a1); this.vel.set(f.x * 4.2, 0, f.z * 4.2); } else this.move(0, 0, dt, 16);
         trail = R.past ? (t > .08 && t < .26 ? 1.7 : 0) : R.clip === 'ripN' ? (t > .10 && t < .24 ? 1.3 : t > .54 && t < .72 ? 1.4 : 0) : t > .40 && t < .56 ? 1.8 : 0;
@@ -290,17 +294,18 @@ export class Foe extends Actor {
   soon(n) { return !this.boss && this.g.clash(this, n, MOVES); }   // two bears never talk over each other
   begin(name) { this.past = false; this.chs = null; this.gls = null; this.streak = 0; this.prov = 0; const D = this.g.D, S = (this.boss ? (this.phase > 1 ? 1.16 : 1.0) : 1 + Math.min(.25, (this.g.loop || 0) * .08)) * D.tempo; this.set('attack', name, { fade: name === 'swipe2' ? .08 : .13, speed: S }); this.mvN = name; this.mv = MOVES[name]; this.S = S; this.hitP = false; this.warned = false; this.fired = false; if (name === 'throw' && this.hand) this.hand.visible = true; if (this.type === 'boss' && name === 'throw' && this.mal) this.mal.visible = false; }
   /** Returns 'block' (stopped by the guard), 'break' (guard shattered), 'hit', or null when nothing happened. */
-  hurt(d, from, { kb = 2, launch = false, heavy = false, gd = 8, stance = null, pierce = false, exec = false, full = false, clip = '' } = {}) {
+  hurt(d, from, { kb = 2, launch = false, heavy = false, gd = 8, stance = null, pierce = false, exec = false, full = false, clip = '', pair = false } = {}) {
+    if (this.pr && !pair) return null;
     const bit = CUTS[clip];   // the body answers every blow, whatever the rules make of it
     if (this.dead || this.st === 'drop' || this.st === 'duel') return null; if (this.calm) { d *= 2.4; this.startle?.(from); } const G = this.g, D = G.D, dir = yawTo(from.pos, this.pos), open = this.st === 'broken'; this.barT = 4; this.gdT = 2.4;
     const facing = Math.abs(angDiff(this.yaw, yawTo(this.pos, from.pos))) < 1.7, up = this.st === 'stalk' || this.st === 'blk', push = k => { const s = bit ? bit[0] : 0, L = fwd(dir + Math.PI / 2, a2); a1.set(Math.sin(dir), 0, Math.cos(dir)).addScaledVector(L, s * .8); this.bear.impact(a1.x, a1.z, k * (this.boss ? .55 : 1), s || rand(-.5, .5)); this.vibK = (heavy ? .030 : .020) * this.bear.scale; }, g = gd * (stance ? ((STANCE[stance].as || stance) === this.weak ? 1.6 : .5) : 1), posture = heavy && !open && !pierce && !exec; if (posture) { d *= HEAVY_CHIP; this.gdP = .2; }
     if (up && facing && !pierce && !exec) {
       push(heavy ? .8 : .4);
-      this.gd -= g; if (heavy) { this.hp -= d * (this.boss ? D.boss : D.me); if (this.hp <= 0) { this.free(dir); return 'hit'; } } if (this.gd <= 0) { this.shatter(dir); return 'break'; }
+      this.gd -= g; if (heavy) { this.hp -= d * (this.boss ? D.boss : D.me); if (this.hp <= 0) { if (!G.curtain(this)) this.free(dir); return 'hit'; } } if (this.gd <= 0) { this.shatter(dir); return 'break'; }
       this.kb.copy(fwd(dir, a1)).multiplyScalar((heavy ? 3.4 : 1.6) * (this.boss ? .3 : 1)); if (++this.prov >= D.prov + (this.boss ? 1 : 0) && !heavy) { this.prov = 0; this.punish = true; this.cool = 0; } this.set('blk', 'blk', { fade: .02 }); this.guard = 1; return 'block';
     }
     const wind = this.st === 'attack' && !this.boss && !heavy && !exec && !pierce && this.mv && !this.T.small && !this.T.frail && this.t * this.S < (this.mv.hits ? this.mv.hits[this.mv.hits.length - 1][1] : this.mv.on[1]); if (this.st === 'spent' && !exec) { d *= 2; this.streak = -1; } if (wind) { d *= D.brace; G.hud.teach('brace'); }   // braced behind its own swing: trading cuts with it is a poor deal
-    d *= this.boss ? D.boss * (this.st === 'roar' ? .3 : 1) : D.me; if (open) d *= exec ? 1.6 : heavy ? 1.15 : 2; this.hp -= d; this.flash = .55; push(heavy ? 1.3 : .95); this.bear.winceT = .22; if (bit && !posture && !exec) this.wound(clip, stance ? STANCE[stance].tr : BLUE); if (this.boss) kb *= .12; this.kb.copy(fwd(dir, a1)).multiplyScalar(kb); this.bear.kick(-1.6); if (this.hp <= 0) { this.free(dir, exec, launch || heavy ? 0 : bit ? bit[0] || .5 : 0); return 'hit'; }
+    d *= this.boss ? D.boss * (this.st === 'roar' ? .3 : 1) : D.me; if (open) d *= exec ? 1.6 : heavy ? 1.15 : 2; this.hp -= d; this.flash = .55; push(heavy ? 1.3 : .95); this.bear.winceT = .22; if (bit && !posture && !exec) this.wound(clip, stance ? STANCE[stance].tr : BLUE); if (this.boss) kb *= .12; this.kb.copy(fwd(dir, a1)).multiplyScalar(kb); this.bear.kick(-1.6); if (this.hp <= 0) { if (pair || !G.curtain(this)) this.free(dir, exec, launch || heavy ? 0 : bit ? bit[0] || .5 : 0); return 'hit'; }
     if (this.type === 'boss') { const f = this.hp / this.max; if ((f < .66 && this.phase === 0) || (f < .33 && this.phase === 1)) { this.phase++; this.weak = ['thimble', 'needle', 'ribbon'][this.phase]; this.gd = this.gdM; this.set('roar', 'roar', { speed: 1.35 }); G.bossPhase(this); return 'hit'; } } if (this.boss) { if (this.newPhase?.(dir)) return 'hit'; if (!open) { this.gd -= g * .6; if (this.gd <= 0) this.shatter(dir); } return 'hit'; }
     if (this.st === 'knock' && this.t < .9) return 'hit'; const m = this.mv; if (posture) { this.gd -= g; if (this.gd <= 0) { this.shatter(dir); return 'break'; } }
     if (m && !exec && !full && (this.T.poise || wind || (m.cls && !heavy))) return 'hit';   // light cuts do not stop a swing, heavies do, and only a full charge or a break stops a mallet
@@ -317,8 +322,8 @@ export class Foe extends Actor {
   shatter(dir, soft) { const G = this.g, S = this.bear.scale; G.rest(.35); this.y = 0; this.air = false; this.token = false; this.set('broken', 'broken', { fade: .04, speed: this.boss ? .72 : 1 }); this.gd = 0; this.kb.copy(fwd(dir, a1)).multiplyScalar(this.boss ? .8 : 3.2); if (this.mal) this.mal.visible = true; this.flash = .4; a1.copy(this.pos).lift(.66 * S).addScaledVector(fwd(this.yaw, a2), .3 * S); if (!soft) { G.audio.play('break', 1, this.pos); G.fx.star(a1, 1.0 * Math.sqrt(S), [2.2, 1.3, .5], .16); G.fx.shards(a1, fwd(dir, a2).setY(.5), 16); G.fx.sparks(a1, null, 18, [3.4, 2, .7], 6); G.stop(.13); G.shake(.38); G.cam.punch(-6); G.input.rumble(.9, 150, 1); G.stats.breaks++; } }
   /** clean: a counter or a duel, so the bear folds where it stands. side: spun round by a wide cut. */
   free(dir, clean, side = 0) {
-    const G = this.g; this.dead = true; const fall = clean || this.boss || (side && Math.random() < .35) ? 'freedK' : side > 0 ? 'freedS' : side < 0 ? 'freedSR' : 'freed'; this.set('freed', fall, { fade: fall === 'freedK' ? .12 : .05, speed: this.boss ? .75 : 1 }); G.fx.litter(a1.copy(this.pos).lift(.5 * this.bear.scale), fwd(dir, a2), this.boss ? 40 : 12); G.fx.gust(this.pos, null, 1.6, 2); this.yaw = dir + Math.PI; this.kb.copy(fwd(dir, a1)).multiplyScalar(this.boss ? 1.5 : fall === 'freedK' ? .8 : side ? 3 : 4.5); this.bear.setFace('hurt'); G.audio.play('free', 1, null, .13); a1.copy(this.pos).lift(.6 * this.bear.scale); G.fx.dye(a1, UP, this.boss ? 60 : 24); G.fx.star(a1, 1.2 * this.bear.scale, [1.6, .5, .3], .28); G.fx.ring(this.pos, { r: 1.7 * this.bear.scale, life: .6, c: [2.4, .5, .35] });
-    G.freed(this); this.drops?.(); if (this.mal) { G.dropProp(this.mal, this.boss); this.mal = null; } if (this.boss) G.cam.film?.(G.player, this, 3.4); this.trail?.update(G.time + 9, a1, a1, 0);
+    const G = this.g; this.dead = true; const fall = clean || this.boss || (side && Math.random() < .35) ? 'freedK' : side > 0 ? 'freedS' : side < 0 ? 'freedSR' : 'freed'; if (this.pr) { this.st = 'freed'; this.t = 0; this.mv = null; } else this.set('freed', fall, { fade: fall === 'freedK' ? .12 : .05, speed: this.boss ? .75 : 1 }); G.fx.litter(a1.copy(this.pos).lift(.5 * this.bear.scale), fwd(dir, a2), this.boss ? 40 : 12); G.fx.gust(this.pos, null, 1.6, 2); if (!this.pr) this.yaw = dir + Math.PI; this.kb.copy(fwd(dir, a1)).multiplyScalar(this.pr ? 0 : this.boss ? 1.5 : fall === 'freedK' ? .8 : side ? 3 : 4.5); this.bear.setFace('hurt'); G.audio.play('free', 1, null, .13); a1.copy(this.pos).lift(.6 * this.bear.scale); G.fx.dye(a1, UP, this.boss ? 60 : 24); G.fx.star(a1, 1.2 * this.bear.scale, [1.6, .5, .3], .28); G.fx.ring(this.pos, { r: 1.7 * this.bear.scale, life: .6, c: [2.4, .5, .35] });
+    G.freed(this); this.drops?.(); if (this.mal) { G.dropProp(this.mal, this.boss); this.mal = null; } if (this.boss && !this.pr) G.cam.film?.(G.player, this, 3.4); this.trail?.update(G.time + 9, a1, a1, 0);
   }
   strike() {   // resolve the attack against the player
     const G = this.g, P = G.player, m = this.mv; if (this.flowT > 0) return; const S = this.bear.scale; a3.copy(this.pos); if (m.front) a3.addScaledVector(fwd(this.yaw, a1), m.front * S); const d = dist(a3, P.pos), late = !m.shoot && m.cls !== 'blue' && (P.st === 'step' || P.st === 'roll') && P.inv > 0 && P.t < (m.cls === 'red' ? G.D.evR : G.D.ev) && dist(a3, P.dgP) < m.reach * S + P.r * .7 && Math.abs(angDiff(this.yaw, yawTo(this.pos, P.dgP))) < m.arc && Math.abs(P.gy - this.gy) < 1;   // late: they left the spot at the last moment, which is a perfect dodge whichever way they went
@@ -356,6 +361,7 @@ export class Foe extends Actor {
         if (this.anim.done || this.anim.name !== this.mvN) { this.y = 0; this.air = false; this.token = false; this.chk = false; const far = this.mvN === 'throw' || m.shoot; if (this.boss || far) this.set('stalk', undefined); else { this.set('spent', 'spent', { fade: .12 }); G.rest(D.beat); } this.cool = (this.boss ? rand(.35, .9) - this.phase * .12 : rand(...D.cool)) * (this.T.rest || 1); } break;
       }
       case 'spent': if (this.t < .02 + dt) { G.fx.fluff(a1.copy(p).lift(.95 * S), null, 3, [.95, .93, .9], .05); if (d < 2.6) G.hud.teach('spent'); }  this.move(0, 0, dt, 9); this.face(to, 2.5, dt); if (this.t > D.spent * (this.T.poise ? 1.2 : 1)) { this.set('stalk', undefined); if (this.anim.name === 'spent') this.anim.play(null, { fade: .18 }); } break;   // it has had its turn: guard down, out of puff, yours for the taking
+      case 'paired': if (!this.pr) this.set('stalk', undefined); break;
       case 'held': this.move(0, 0, dt, 20); if (this.t > 1.5) this.set('stalk', undefined); break;
       case 'flinch': this.y = damp(this.y, 0, 20, dt); this.move(0, 0, dt, 9); this.air = false; if (this.t > .40) { this.set('stalk', undefined); this.cool = Math.max(this.cool, .3); } break;
       case 'hop': { this.air = false; const u = clamp(this.t / .46); this.y = 4 * u * (1 - u) * .28; const k = this.t < .46 ? 5.2 : 0; this.move(Math.sin(this.hopD) * k, Math.cos(this.hopD) * k, dt, 30); this.face(to, 10, dt); if (this.t > .54) { this.y = 0; this.set('stalk', undefined); this.cool = rand(0, .3); } break; }
@@ -369,7 +375,7 @@ export class Foe extends Actor {
       case 'leave': { const q = this.seat, e = dist(p, q), y = yawTo(p, q); if (e > .15 && this.t < 9) { this.face(y, 6, dt); this.move(Math.sin(this.yaw) * 2.3, Math.cos(this.yaw) * 2.3, dt, 6); } else { this.move(0, 0, dt, 10); this.face(yawTo(p, V()), 5, dt); if (Math.abs(angDiff(this.yaw, yawTo(p, V()))) < .15) this.set('sit', 'sit', { fade: .45 }); } break; }
       case 'sit': this.move(0, 0, dt, 9); if (this.clapT > 0) { this.clapT -= dt; if (this.anim.name !== 'clap') this.anim.play('clap', { fade: .2, speed: rand(.9, 1.15) }); } else if (this.anim.name === 'clap') this.anim.play('sit', { fade: .4 }); break;
     }
-    const cover = this.st === 'blk' || (this.st === 'stalk' && !this.token && d < 3.2 && !G.sf); this.guard = damp(this.guard, cover ? 1 : 0, cover ? 12 : 7, dt); if (this.st === 'freed' || this.st === 'sit') this.bear.spr.sq.t = 0; this.post(dt);
+    const cover = this.st === 'blk' || (this.st === 'stalk' && !this.token && d < 3.2 && !G.sf); this.guard = damp(this.guard, cover ? 1 : 0, cover ? 12 : 7, dt); if (this.st === 'freed' || this.st === 'sit') this.bear.spr.sq.t = 0; this.pr?.foe(dt); this.post(dt);
     if (this.trail && this.mal) { const q = this.T.edge || [.30, .74]; this.bear.group.updateMatrixWorld(); if (!this.dead && this.y < .02) this.bear.rest_(q[1], this.pos.y + (this.T.style === 'blade' ? .03 : .17 * S)); this.bear.tip(a1, q[0]); this.bear.tip(a2, q[1]); this.trail.update(G.time, a1, a2, trail, .13); } if (this.dead && this.trail) { this.trail.o.visible = false; }
   }
 }
@@ -447,6 +453,16 @@ export class Game {
     this.combo++; this.comboT = 2.4; this.stats.best = Math.max(this.stats.best, this.combo); this.hud.combo(this.combo);
   }
   /** Freeze a frame or two after contact, so the picture that is held is the bear already folding round the blow. A sweep through several bears catches on each, but only truly stops on the first. */
+  /** Bluebeary and one other bear, together, until it is done. */
+  duet(q, e, fin = false) {
+    const d = PAIRS[q.id], P = this.player; this.pr?.leave(); const sp = q.alone || d.big ? 1 : 1.12; this.pr = new Pair(this, q.id, e, { fin, speed: sp }); this.audio.play('heavy', .8); this.rest(.3);
+    if (q.alone || d.big) this.cam.film?.(P, e, d.free / sp + (d.big ? 1.6 : .55), d.cam || { R: 1 }); else this.cam.close(d.free / sp); return true;
+  }
+  /** A boss is beaten. If there is room for it, the last word is a scene of its own. */
+  curtain(e) {
+    if (!e.boss || e.pr) return false; if (e.ending) return true; const P = this.player; if (P.dead || this.sf) return false; const q = choose(this, e, { boss: true }); if (!q) return false; e.ending = true; e.hp = .01; e.y = 0; e.hold(); e.gls = null;
+    this.toCome = () => { if (P.dead || e.dead || e.pr) { if (!e.dead && !e.pr) e.free(yawTo(P.pos, e.pos), true); return; } P.y = 0; this.duet(q, e, true); }; return true;
+  }
   hold(t) { if (this.stopT > -.16) t *= .4; this.holdT = Math.max(this.holdT || 0, t); this.holdD = this.holdD > 0 ? this.holdD : .024; }
   /** Steel stopped by a raised guard. */
   clank(e, heavy) { a1.copy(e.pos).lift(.60 * e.bear.scale).addScaledVector(fwd(yawTo(e.pos, this.player.pos), a2), e.r * 1.15); const d = fwd(yawTo(e.pos, this.player.pos), a3).setY(.5); this.fx.star(a1, heavy ? .8 : .5, [2.2, 1.6, .8], .12); this.fx.sparks(a1, d, heavy ? 22 : 11, [3.2, 2.0, .8], 5.5); this.audio.play(e.type === 'shield' ? 'pot' : 'clank', heavy ? 1.3 : 1, a1); this.stop(heavy ? .07 : .045); this.shake(heavy ? .24 : .13); this.cam.nudge?.(-d.x, -d.z, heavy ? .3 : -.5); this.input.rumble(heavy ? .5 : .15, heavy ? 90 : 45, heavy ? .8 : .9); this.hud.teach('guard'); }
@@ -490,7 +506,8 @@ export class Game {
     if (this.pals.length > 10) { const o = this.pals[0]; if (o.st === 'sit' && a1.copy(o.pos).lift(.5).sub(this.cam.eye()).normalize().dot(this.cam.dir()) < .3) { this.pals.shift(); o.dispose(); } }
     this.turns(dt, live, hot);
     if (this.sf) this.duel(dt); P.update(dt); for (const e of this.foes) e.update(dt); for (const e of this.pals) if (!this.foes.includes(e)) e.update(dt);
-    const all = [P, ...live]; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.y > .5 || b.y > .5 || a.ride || b.ride || Math.abs(a.gy - b.gy) > 1 || a.st === 'rip' || a.st === 'iai' || a.st === 'drop' || b.st === 'drop') continue; const m = (a.r + b.r) * (i ? 1.15 : .95), d = dist(a.pos, b.pos); if (d < m && d > .001) { const k = (m - d) / d * .5, x = (b.pos.x - a.pos.x) * k, z = (b.pos.z - a.pos.z) * k, wa = b.boss ? 2 : a.boss ? 0 : 1, wb = 2 - wa; a.pos.x -= x * wa; a.pos.z -= z * wa; b.pos.x += x * wb; b.pos.z += z * wb; } }
+    if (this.pr) { if (P.st !== 'pair') this.pr.leave(); else this.pr.late(); } else if (P.st === 'sneak' && P.hg?.on && P.anim.name !== 'hugQ' && P.vic) touch(P.hg.on, P.t, P, P.vic, this.time); if (this.toCome) { const f = this.toCome; this.toCome = null; f(); }
+    const all = [P, ...live]; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.y > .5 || b.y > .5 || a.ride || b.ride || Math.abs(a.gy - b.gy) > 1 || a.st === 'pair' || a.pr || b.pr || a.st === 'rip' || a.st === 'iai' || a.st === 'drop' || b.st === 'drop') continue; const m = (a.r + b.r) * (i ? 1.15 : .95), d = dist(a.pos, b.pos); if (d < m && d > .001) { const k = (m - d) / d * .5, x = (b.pos.x - a.pos.x) * k, z = (b.pos.z - a.pos.z) * k, wa = b.boss ? 2 : a.boss ? 0 : 1, wb = 2 - wa; a.pos.x -= x * wa; a.pos.z -= z * wa; b.pos.x += x * wb; b.pos.z += z * wb; } }
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const o = this.orbs[i], p = o.o.position; o.t += dt; let kill = o.t > 5;
       if (o.gift) { if (o.t < .55) { o.v.y -= 9 * dt; p.addScaledVector(o.v, dt); const fl = this.floor(p) + .1; if (p.y < fl) { p.y = fl; o.v.y *= -.5; } } else { const d = a1.copy(P.pos).lift(.55).sub(p), L = d.length(); o.v.lerp(d.multiplyScalar((6 + o.t * 7) / (L || 1)), 1 - Math.exp(-9 * dt)); p.addScaledVector(o.v, dt); if (L < .32) { kill = true; if (!P.dead) { P.heal(this.D.orb); P.gain(4); this.audio.play('orb', rand(.95, 1.2)); this.fx.star(p, .5, [2.6, .9, .6], .2); } } } }
