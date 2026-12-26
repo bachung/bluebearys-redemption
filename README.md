@@ -66,6 +66,7 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - **The bear market** opens in the Hollow, inside the walls. A stall sets up as you free more bears, selling hats, sashes, honey buns and rumours of where golden buttons are hidden.
 - **Freed camps are lived in.** Come back later and the bears are dancing, napping, sweeping and throwing snowballs. Say hello: it is a hug, a high five or a twirl, depending on the bear.
 - **Tell it again:** after the ending, start the story over at dawn with everything you have learned. The bears have been practising.
+- **The notice board** in the workshop has six posters, each for a red bear with a name and a trick: one who steps back from quick cuts, two who swing in turn, one who only pretends to give up. Take a poster down, then go and find them. Bring all six home for a hat.
 - **Quiet spots** are cushions with a view, one in each part of the house. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
 - **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
 - **Photo mode** is in the pause menu, with poses and faces.

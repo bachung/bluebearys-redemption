@@ -61,7 +61,7 @@ Object.assign(Hero.prototype, {
 // ------------------------------------------------------------------ mixed into the story game
 export const Wander = {
   stockW(n) { if (n === 'shop' && !this.train) this.train = new Train(this); },
-  wildOff() { this.escOff?.(); for (const o of this.gifts || []) this.giftOff(o); this.gifts = []; this.wild = []; this.wdr = null; if (this.player.st === 'ridet') this.player.ride = false; },
+  wildOff() { this.escOff?.(); this.bountyOff?.(); for (const o of this.gifts || []) this.giftOff(o); this.gifts = []; this.wild = []; this.wdr = null; if (this.player.st === 'ridet') this.player.ride = false; },
   /** Nothing else is going on. */
   idleNow(t = 6) { const P = this.player; return this.sv.done.till && this.peaceT > t && !this.trial && !this.talk && !this.cut && !this.muse && !this.duo && !this.bossId && !this.sf && !P.dead && !P.fell && !this.friends.dot?.follow && this.nav && !this.squads.some(s => s.camp && s.left.size && dist(s.at, P.pos) < s.c.r + 11); },
   /** A place on the map between a and b metres away that nobody is looking at. */
