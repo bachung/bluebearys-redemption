@@ -1,20 +1,48 @@
 // Everything the bears of the open world carry. Built once as merged, vertex-coloured shapes, then shared.
 import * as THREE from 'three';
 import { propMat } from './weapons.js';
+import { wearAt } from './wear.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = new THREE.Color();
 /** Collects coloured shapes into one matte and one polished mesh. */
 export class Mold {
-  constructor() { this.p = { matte: [], shine: [] }; }
-  add(g, col, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, shine = false, order = 'XYZ' } = {}) {
-    g = g.index ? g.toNonIndexed() : g; const m = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, order)), typeof s === 'number' ? V(s, s, s) : V(...s)); g.applyMatrix4(m); if (m.determinant() < 0) { const p = g.attributes; for (const k in p) { const a = p[k], n = a.itemSize; for (let i = 0; i < a.count; i += 3) for (let c = 0; c < n; c++) { const t = a.array[(i + 1) * n + c]; a.array[(i + 1) * n + c] = a.array[(i + 2) * n + c]; a.array[(i + 2) * n + c] = t; } } }
-    const n = g.attributes.position.count, c = new Float32Array(n * 3); if (typeof col === 'function') { const P = g.attributes.position, v = V(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i); C.set(col(v)); c.set([C.r, C.g, C.b], i * 3); } } else { C.set(col); for (let i = 0; i < n; i++) c.set([C.r, C.g, C.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); this.p[shine ? 'shine' : 'matte'].push(g); return this;
+  constructor(fab = 0) { this.p = { matte: [], shine: [] }; this.fab = fab; }
+  add(g, col, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, shine = false, order = 'XYZ', tex, fab, uv: at } = {}) {
+    fab ??= g.userData.fab ?? this.fab; g = g.index ? g.toNonIndexed() : g; const m = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, order)), typeof s === 'number' ? V(s, s, s) : V(...s)); g.applyMatrix4(m); if (m.determinant() < 0) { const p = g.attributes; for (const k in p) { const a = p[k], n = a.itemSize; for (let i = 0; i < a.count; i += 3) for (let c = 0; c < n; c++) { const t = a.array[(i + 1) * n + c]; a.array[(i + 1) * n + c] = a.array[(i + 2) * n + c]; a.array[(i + 2) * n + c] = t; } } }
+    const n = g.attributes.position.count, c = new Float32Array(n * 3); if (typeof col === 'function') { const P = g.attributes.position, v = V(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i); C.set(col(v)); c.set([C.r, C.g, C.b], i * 3); } } else { C.set(col); for (let i = 0; i < n; i++) c.set([C.r, C.g, C.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const U = g.attributes.uv, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) if (tex && (U || at)) { const [u, v] = at ? at(V().fromBufferAttribute(g.attributes.position, i)) : [U.getX(i), U.getY(i)], q = wearAt(tex, u, v); a.set([q[0], q[1], 16 + fab], i * 3); } else a[i * 3 + 2] = fab; g.setAttribute('art', new THREE.BufferAttribute(a, 3)); this.p[shine ? 'shine' : 'matte'].push(g); return this;
   }
   /** Geometry pairs, ready to be turned into any number of meshes. */
-  cast() { const o = {}; for (const k in this.p) { const L = this.p[k]; if (!L.length) continue; const n = L.reduce((a, g) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), K = new Float32Array(n * 3); let i = 0; for (const g of L) { P.set(g.attributes.position.array, i * 3); N.set(g.attributes.normal.array, i * 3); K.set(g.attributes.color.array, i * 3); i += g.attributes.position.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); o[k] = g; } return o; }
+  cast() { const o = {}; for (const k in this.p) { const L = this.p[k]; if (!L.length) continue; const n = L.reduce((a, g) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), K = new Float32Array(n * 3), A = new Float32Array(n * 3); let i = 0; for (const g of L) { P.set(g.attributes.position.array, i * 3); N.set(g.attributes.normal.array, i * 3); K.set(g.attributes.color.array, i * 3); A.set(g.attributes.art.array, i * 3); i += g.attributes.position.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setAttribute('art', new THREE.BufferAttribute(A, 3)); o[k] = g; } return o; }
 }
-let MT = null; export const moldMats = () => MT ??= { matte: propMat({ vertexColors: true, roughness: .82, side: THREE.DoubleSide }), shine: propMat({ vertexColors: true, roughness: .30, metalness: .55, side: THREE.DoubleSide }) };
+const art = { on: { value: 0 }, a: { value: null }, m: { value: null } };
+/** The painted clothes. Until they arrive everyone wears plain cloth. */
+function wardrobe() { const L = new THREE.TextureLoader(); let n = 0; for (const [k, f, s] of [['a', 'wear.webp', 1], ['m', 'wear_m.webp', 0]]) art[k].value = L.load('assets/' + f, t => { t.anisotropy = 8; if (s) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; if (++n === 2) art.on.value = 1; }); }
+/** What things are made of, seen close: 1 woven, 2 knitted, 3 leather, 4 felt, 5 straw, 6 paper. The grain runs round the body, as cloth does. */
+function fabric(m) {
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => {
+    f(s, r); s.uniforms.uArt = art.on; s.uniforms.tArt = art.a; s.uniforms.tArtM = art.m;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 art; varying vec3 vArt, vRest; varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArt=art; vRest=position; vRN=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vArt, vRest, vRN; uniform float uArt; uniform sampler2D tArt, tArtM; float fH=0., fR=1., fS=0.;
+float fh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
+float fn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y); }
+`).replace('#include <color_fragment>', `#include <color_fragment>
+{ float K=floor(vArt.z+.5); vec2 ax=dFdx(vArt.xy), ay=dFdy(vArt.xy); if(K>15.5){ K-=16.; if(uArt>.5){ vec3 m=textureGrad(tArtM,vArt.xy,ax,ay).rgb; diffuseColor.rgb=textureGrad(tArt,vArt.xy,ax,ay).rgb*mix(vec3(1.),vColor.rgb,m.r); fR=m.g/.82; fH=(m.b-.25)*.0075; } }
+  if(K>.5){ vec3 an=abs(vRN); vec2 c=an.y>.72?vRest.xz:vec2(atan(vRest.x,vRest.z)*.19,vRest.y); vec2 q=c; float s=max(length(dFdx(vRest)),length(dFdy(vRest))), w, a=1.;
+    float big=fn(c*22.+7.)*.6+fn(c*51.)*.4; diffuseColor.rgb*=.90+.20*big;
+    if(K<1.5){ q=c*620.; w=clamp(1.5-s*900.,0.,1.); float o=mod(floor(q.x)+floor(q.y),2.); vec2 f=fract(q)-.5; float h=o>.5?1.-f.y*f.y*3.4:1.-f.x*f.x*3.4; a=mix(1.,.74+.30*h,w); fH+=h*.00055*w; fS=.35; }
+    else if(K<2.5){ q=c*vec2(120.,95.); w=clamp(1.5-s*150.,0.,1.); float x=fract(q.x)-.5; float y=fract(q.y+abs(x)*1.1); float h=(1.-pow(abs(abs(x)-.25)*4.,2.))*(1.-pow(abs(y-.5)*1.7,2.)); h=max(h,0.); a=mix(1.,.60+.50*h,w); fH+=h*.0032*w; fS=.6; }
+    else if(K<3.5){ w=clamp(1.5-s*260.,0.,1.); float h=fn(c*210.)*.6+fn(c*95.+3.)*.4; a=mix(1.,.80+.36*h,w)*(.88+.24*fn(c*9.)); fH+=h*.0016*w; fR*=.62+.3*h; }
+    else if(K<4.5){ w=clamp(1.5-s*320.,0.,1.); float h=fn(c*vec2(300.,130.))*.5+fn(c*vec2(140.,330.)+9.)*.5; a=mix(1.,.80+.38*h,w); fH+=h*.0010*w; fS=.8; fR=1.15; }
+    else if(K<5.5){ float r=length(vRest.xz), t=atan(vRest.x,vRest.z); q=vec2(t*36.,r*165.); w=clamp(1.5-s*190.,0.,1.); float o=mod(floor(q.x/3.14159*2.)+floor(q.y),2.); vec2 f=vec2(fract(q.x/3.14159*2.),fract(q.y))-.5; float h=o>.5?1.-f.y*f.y*3.6:1.-f.x*f.x*3.; a=mix(1.,.62+.46*h,w)*(.86+.28*fh(floor(vec2(q.x*.6,q.y)))); fH+=h*.0022*w; fR=.86; }
+    else { w=clamp(1.5-s*200.,0.,1.); float h=fn(c*60.); a=.92+.12*fn(c*240.); fH+=h*.0015*w; }
+    diffuseColor.rgb*=a; } }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*fR,.12,1.);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1); vec2 dh=clamp(vec2(dFdx(fH),dFdy(fH)),-.004,.004); float lim=length(px)+length(py); dh=clamp(dh,-lim*.45,lim*.45); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(abs(det)*normal-gr); }`).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*uKey*fS*.55*pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.5);\n#include <opaque_fragment>');
+  }; m.customProgramCacheKey = () => 'mold'; return m;
+}
+let MT = null; export const moldMats = () => { if (!MT) wardrobe(); return MT ??= { matte: fabric(propMat({ vertexColors: true, roughness: .82, side: THREE.DoubleSide })), shine: propMat({ vertexColors: true, roughness: .30, metalness: .55, side: THREE.DoubleSide }) }; };
 export function meshOf(geos) { const g = new THREE.Group(), M = moldMats(); for (const k in geos) { const o = new THREE.Mesh(geos[k], M[k]); o.castShadow = true; g.add(o); } return g; }
-const cache = {}; export const once = (k, f) => meshOf(cache[k] ??= f(new Mold()).cast());
+const cache = {}; export const once = (k, f, fab) => meshOf(cache[k] ??= f(new Mold(fab)).cast());
 const cyl = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), box = (x, y, z) => new THREE.BoxGeometry(x, y, z), tor = (r, t, a = 8, b = 20, arc = 6.2832) => new THREE.TorusGeometry(r, t, a, b, arc);
 /** A flat plate from an outline, with thickness, lying in the plane x = 0: outline points are [z, y]. */
 const plate = (pts, t) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); return new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelThickness: t * .35, bevelSize: t * .35, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -t / 2).rotateY(-Math.PI / 2); };

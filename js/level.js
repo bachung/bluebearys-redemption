@@ -9,6 +9,8 @@ function pieces(P) {
   const { put, plank } = P;
   // ---- the Till: steps up to the counter, and a high road over the rug
   P.at('shop'); put('crate', 10.35, 0, 44.6, .2); put('bigblock', 10.6, 0, 46.9, 0, 1, GOLD); put('crate', 10.75, 2.26, 47.3, .12); put('bigspool', 15.0, 0, 29.5, 0, 1, BLUE); put('bigspool', 21.0, 0, 29.7, 0, 1, RED); plank(15.3, 2.10, 29.5, 20.7, 2.10, 29.7); plank(21.4, 2.10, 30.0, 25.2, 2.26, 33.1); put('bigblock', 26.2, 0, 39.4, .1, 1, BLUE); plank(25.7, 2.26, 34.0, 26.2, 2.26, 38.9); put('drum', 26.2, 0, 42.3, 0, 1); put('book', 8.6, 0, 37.0, .3, 1, RED); put('gift', 13.9, 0, 45.2, .1); put('crate', 24.0, 0, 44.9, .1); put('crate', 24.0, 1.33, 44.9, .3); put('bigblock', 26.0, 0, 44.4, 0, 1, GOLD); put('crate', 26.0, 2.26, 44.7, .3);
+  P.show('till', 17, 4.5, 47.3, Math.PI);
+  P.show('sale', 20.2, 2.35, 45.62, Math.PI + .04, 1, [1, 1, 1], Math.PI / 2);
   P.wall(0, 56.6, 31, .5, -1, 15);   // the far wall is only baked solid up to the skirting
   // ---- the High Shelf
   put('bigblock', -17.3, 7, 47.2, .05, 1, BLUE); put('bigblock', -22.6, 7, 54.2, 0, 1, RED); plank(-19.9, 9.10, 54.4, -22.2, 9.26, 54.3); plank(-23.2, 9.26, 54.2, -27.7, 8.65, 54.2); put('drum', -28.3, 7, 50.7, 0);
@@ -36,6 +38,9 @@ const RESET = {
 /** Moves them before the room is built, drawing and solid shape together. */
 export function resettle(bin, floor) {
   if (bin.head.name === 'roof') { const C = bin.head.col, n = C.length; for (let i = n - 1; i >= 0; i--) if (!C[i][0] && Math.hypot(C[i][1] - 28.6, C[i][2] + 89.6) < .05) C.splice(i, 1); C.push([1, 28.6, -90.4, 3.2, .8, 0, 6, 6.68, 7.5], [1, 28.6, -88.8, 3.2, .8, 0, 6, 7.5, 6.68]); }   // the skylight is a roof to run over, not a kerb to stub a toe on
+  if (bin.head.name === 'shop') {   // the old till was two boxes: folded away, the new one stands in its place
+    const g = bin.geo.struct, P = g.attributes.position, I = g.index.array, hit = i => Math.abs(P.getX(i) - 17) < 1.72 && Math.abs(P.getZ(i) - 47.3) < 1.25 && P.getY(i) > 4.49 && P.getY(i) < 8.05; for (let t = 0; t < I.length; t += 3) if (hit(I[t]) && hit(I[t + 1]) && hit(I[t + 2])) I[t + 1] = I[t + 2] = I[t];
+  }
   for (const [k, x, z, u, w, t = 0, sink = 0] of RESET[bin.head.name] || []) {
     const g = bin.geo['i:' + k], M = g?.attributes.m.array; if (!M) continue; let i = -1, b = .35; for (let q = 0; q < M.length; q += 12) { const d = Math.hypot(M[q + 3] - x, M[q + 11] - z); if (d < b) { b = d; i = q; } } if (i < 0) continue;
     const X = M[i + 3], Y = M[i + 7], Z = M[i + 11], dy = bin.head.name === 'garden' || bin.head.name === 'meadow' ? floor(u, w) - floor(X, Z) : sink, c = Math.cos(t), n = Math.sin(t); for (let q = 0; q < 3; q++) { const a = M[i + q], e = M[i + 8 + q]; M[i + q] = a * c + e * n; M[i + 8 + q] = -a * n + e * c; } M[i + 3] = u; M[i + 7] = Y + dy; M[i + 11] = w;
@@ -73,6 +78,8 @@ export function lay(region, floor, field) {
   const out = []; let cur = ''; const P = {
     at(n) { cur = n; },
     put(k, x, y, z, yaw = 0, s = 1, tint = [1, 1, 1]) { if (cur !== region) return; const S = SOLID[k]; if (y === null) { const R = S.length === 3 ? Math.max(S[0], S[1]) : S[0]; y = Infinity; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) y = Math.min(y, floor(x + a * R * .7, z + b * R * .7)); y -= .03; } const h = S[S.length - 1] * s; if (S.length === 3) field.box(x, z, S[0] * s, S[1] * s, y, y + h, yaw); else field.cyl(x, z, S[0] * s, y, y + h); P.tops.push([x, z, y + h]); const c = Math.cos(yaw) * s, i = Math.sin(yaw) * s; out.push([k, [c, 0, i, x, 0, s, 0, y, -i, 0, c, z], tint]); },
+    /** Something to look at: no solid shape of its own. rx leans it back. */
+    show(k, x, y, z, yaw = 0, s = 1, tint = [1, 1, 1], rx = 0) { if (cur !== region) return; const c = Math.cos(yaw) * s, n = Math.sin(yaw) * s, u = Math.cos(rx), v = Math.sin(rx); out.push([k, [c, n * v, n * u, x, 0, s * u, -s * v, y, -n, c * v, c * u, z], tint]); },
     /** A ruler laid between two points. 'top' rests it on whatever was put there. */
     plank(x0, y0, z0, x1, y1, z1) { if (cur !== region) return; const T = (x, z) => P.tops.filter(t => Math.hypot(t[0] - x, t[1] - z) < 1.6).reduce((a, t) => Math.max(a, t[2]), 0); if (y0 === 'top') y0 = T(x0, z0); if (y1 === 'top') y1 = T(x1, z1); const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) + .5, yaw = Math.atan2(dx, dz), dy = (y1 - y0) * L / (L - .5), D = Math.hypot(L, dy), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (y0 + y1) / 2, w = .58; field.ramp(mx, mz, w, L / 2, yaw, Math.min(y0, y1) - .12, my - dy / 2 + .10, my + dy / 2 + .10); const c = Math.cos(yaw), s = Math.sin(yaw), cp = L / D, sp = dy / D, k = D / 6, q = w / .45; out.push(['ruler', [c * q, -s * sp, s * cp * k, mx, 0, cp, sp * k, my, -s * q, -c * sp, c * cp * k, mz], WOOD]); },
     wall(x, z, hx, hz, y0, y1) { if (cur === region) field.box(x, z, hx, hz, y0, y1); }, tops: []

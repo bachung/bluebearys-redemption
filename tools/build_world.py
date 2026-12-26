@@ -4,14 +4,14 @@ import bpy,sys,os,math,json,struct,base64,time,numpy as np
 from mathutils import Vector,Matrix
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 A,WK,RN,MODE=sys.argv[1:5];sys.argv=sys.argv[:1]+['.']
-from geo import *;import wkit,lightmap;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
+from geo import *;import wkit,toys,lightmap;from wkit import PARTS,T_,WOOD,STONE,CLOTH,GLOSS,METAL,EMIT,LEAF,TILE,SOIL,GLASS,SNOW
 bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene;LMAX=6.
 def img(n):i=bpy.data.images.load(os.path.abspath(f'{A}/{n}'));return i
 IM={}
 def material(sid):
     k=sid%32;m=bpy.data.materials.new(f's{sid}');m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;b=N['Principled BSDF'];b.inputs['Roughness'].default_value=.8;b.inputs['Specular IOR Level'].default_value=.1;c=N.new('ShaderNodeAttribute');c.attribute_name='tint';o=c.outputs['Color']
     def mul(a,q):x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1;L.new(a,x.inputs[6]);L.new(q,x.inputs[7]);return x.outputs[2]
-    t={WOOD:'wood.jpg',STONE:'plaster.jpg',TILE:'tile.jpg',SOIL:'soil.jpg'}.get(k)
+    t={WOOD:'wood.jpg',STONE:'plaster.jpg',TILE:'tile.jpg',SOIL:'soil.jpg',11:'paint.webp',12:'paint.webp'}.get(k)
     if t:
         if t not in IM:IM[t]=img(t)
         x=N.new('ShaderNodeTexImage');x.image=IM[t];v=N.new('ShaderNodeUVMap');v.uv_map='uv';L.new(v.outputs[0],x.inputs[0]);o=mul(o,x.outputs['Color'])
@@ -29,7 +29,9 @@ def mesh(name,g,angle=38,vcol=None):
     for i,k in enumerate(us):
         if k not in MT:MT[k]=material(k)
         m.materials.append(MT[k]);mp[k]=i
-    m.polygons.foreach_set('material_index',[mp[k] for k in sid]);m.polygons.foreach_set('use_smooth',[True]*len(g.f));m.set_sharp_from_angle(angle=math.radians(angle));m.update();m['sid']=[int(k) for k in us]
+    m.polygons.foreach_set('material_index',[mp[k] for k in sid]);m.polygons.foreach_set('use_smooth',[True]*len(g.f));m.set_sharp_from_angle(angle=math.radians(angle));m.update()
+    if getattr(g,'nrm',None):m.normals_split_custom_set([tuple(g.nrm[i]) if i in g.nrm else (0,0,0) for f in g.f for i in f])
+    m['sid']=[int(k) for k in us]
     return m
 def obj(m,M=None,col=None):
     o=bpy.data.objects.new(m.name,m);SC.collection.objects.link(o)
@@ -71,7 +73,7 @@ if RN=='kit':
     for n,(g,cs,me) in PARTS.items():
         m=mesh(n,g);at,nv,nt=extract(m);parts.append((n,at,{}))
         if nt>700:   # and a plainer one for far away
-            o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(340/nt,.30);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
+            o=obj(m);d=o.modifiers.new('d','DECIMATE');d.ratio=max(340/nt,min(.30,1500/nt) if n in toys.MADE else .30);d.use_collapse_triangulate=True;bpy.context.view_layer.update();f=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));f['sid']=list(m['sid']);f.validate(clean_customdata=False);bpy.data.objects.remove(o);at,_,n2=extract(f);parts.append((n+'~',at,{}));print(n,nt,'->',n2)
     pack(f'{A}/w_kit.txt',parts,{});sys.exit()
 import regions,regions2,regions3,regions4,regions5,dress;r=regions.RG[RN];dress.run(r)
 Gm=mesh('ground',r.G,vcol=getattr(r,'vcol',None));Tm=mesh('struct',r.T);Em=mesh('emit',r.E) if r.E.n else None
