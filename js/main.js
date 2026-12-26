@@ -18,6 +18,7 @@ import { WAVES } from './game.js';
 import './answers.js';
 import './pairs2.js';
 import './loose.js';
+import './jump.js';
 import { ROCKS } from './world.js';
 import { katana, scabbard, mallet, orb, orbMat } from './weapons.js';
 import { sash } from './outfit.js';
@@ -155,7 +156,7 @@ function padNote() {
   $('padNote').textContent = desk ? 'Steam is sending your controller as a keyboard and mouse. That works here. If a button does something else, use Set buttons.' : p && !input.padBlocked ? 'Controller found: ' + p.id.replace(/\s*\(.*$/, '').slice(0, 60) : 'No controller found by the browser. Press any button on it to wake it.';
 }
 // ---------------------------------------------------------------- set your own buttons: takes keys, mouse buttons and pad buttons alike
-const ACTS = [['use', 'Hug, talk, use'], ['yarn', 'Throw yarn'], ['crouch', 'Sneak'], ['sling', 'Aim slingshot'], ['armc', 'Change weapon'], ['map', 'Map'], ['light', 'Light attack'], ['heavy', 'Heavy attack'], ['dodge', 'Dodge'], ['parry', 'Parry and guard'], ['stance', 'Change stance'], ['crush', 'Comfort Crush'], ['rip', 'Seam Rip'], ['lock', 'Lock on'], ['swap', 'Switch target'], ['pause', 'Pause']];
+const ACTS = [['jump', 'Jump'], ['use', 'Hug, talk, use'], ['yarn', 'Throw yarn'], ['crouch', 'Sneak'], ['sling', 'Aim slingshot'], ['armc', 'Change weapon'], ['map', 'Map'], ['light', 'Light attack'], ['heavy', 'Heavy attack'], ['dodge', 'Dodge, hold to run'], ['parry', 'Parry and guard'], ['stance', 'Change stance'], ['crush', 'Comfort Crush'], ['rip', 'Seam Rip'], ['lock', 'Lock on'], ['swap', 'Switch target'], ['pause', 'Pause']];
 function rebind() {
   let i = 0, t = 0; const next = {}, used = new Set(), show = () => { $('bStep').textContent = `${i + 1} of ${ACTS.length}`; $('bAct').textContent = ACTS[i][1]; };
   const close = save => { input.capture = input.held = null; clearTimeout(t); $('bind').hidden = true; if (save) { input.custom = { ...input.custom }; for (const [id, a] of Object.entries(next)) for (const k in input.custom) if (input.custom[k] === a && (k[0] === 'g') === (id[0] === 'g')) delete input.custom[k]; Object.assign(input.custom, next); store.set({ binds: input.custom }); hud.device(input.device, input); padNote(); } input.down = {}; input.take(); input.takeNav(); };

@@ -45,6 +45,13 @@ function ik(b1, b2, end, r1, r2, L1, L2, pq, pp, off, target, pole) {
 const UPV = V(0, 1, 0), XV = V(1, 0, 0);
 const EYE_Y = .826, SC_POS = V(.205, -.005, .125), SC_Q = (() => { const y = V(.33, -.24, -.91).normalize(), z = V(0, 1, 0).addScaledVector(y, -y.y).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); })();
 const rA = new THREE.Vector3(), rB = new THREE.Vector3(), rC = new THREE.Vector3(), rQ = new THREE.Quaternion(), rP = new THREE.Quaternion();
+/** How far a thing reaches along its own axis below and above the paw, and how thick it is at the far end. Measured once. */
+const hv = new THREE.Vector3(), hm = new THREE.Matrix4(), hi = new THREE.Matrix4(); function reachOf(o) {
+  let e = o.userData.ext; if (e) return e; e = o.userData.ext = [0, 0, 0]; o.updateWorldMatrix(true, true); o.updateMatrix(); hi.copy(o.matrixWorld).invert().premultiply(o.matrix); const L = [];
+  o.traverse(m => { const P = m.isMesh && m.geometry.attributes.position; if (!P) return; hm.multiplyMatrices(hi, m.matrixWorld); const st = Math.max(1, P.count >> 9); for (let i = 0; i < P.count; i += st) { hv.fromBufferAttribute(P, i).applyMatrix4(hm); L.push(hv.y, Math.abs(hv.x)); e[0] = Math.min(e[0], hv.y); e[1] = Math.max(e[1], hv.y); } });
+  for (let i = 0; i < L.length; i += 2) if (L[i] > e[1] - .25) e[2] = Math.max(e[2], L[i + 1]); return e;
+}
+const BALLS = [['hips', .02, 0, .178], ['chest', .02, -.008, .158], ['head', .197, .034, .238]]; const TWICE = [...BALLS, ...BALLS.slice(1)], kA = new THREE.Vector3(), kB = new THREE.Vector3(), kC = new THREE.Vector3(), kD = new THREE.Vector3(), kN = new THREE.Vector3(), kQ = new THREE.Quaternion();
 /** What a bear wears and holds, seen through: the same look with a fixed scatter of missing pixels. */
 const thins = new WeakMap(); function thinMat(m) {
   let t = thins.get(m); if (t) return t; t = m.clone(); if (m.uniforms) t.uniforms = m.uniforms; const key = m.customProgramCacheKey();
@@ -128,8 +135,7 @@ export class Bear {
     const cq = q3.copy(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion), hs = this._hs ??= V(), cp = this._cp ??= V(), HQ = this._hq ??= Q(), CQ = this._cq ??= Q(); CQ.copy(cq); HQ.copy(B.hips.quaternion);
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
     // -- weapon frame
-    const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const sideV = (this._x ??= V()).crossVectors(d, ed); m1.makeBasis(sideV, d, ed);
-    this.wq.setFromRotationMatrix(m1); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz); const tl = this.tilt || 0, tilt = v => { if (tl) { v.y -= .70; v.applyAxisAngle(XV, tl); v.y += .70; } return v; }; tilt(this.handR);
+    const d = (this._d ??= V()).set(...p.sd).normalize(), ed = (this._e ??= V()).set(...p.se); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); const wx = clamp(s.px.x, -.22, .22), wz = clamp(s.pz.x, -.22, .22); this.handR.set(p.rh[0] + wx, p.rh[1], p.rh[2] + wz); const tl = this.tilt || 0, tilt = v => { if (tl) { v.y -= .70; v.applyAxisAngle(XV, tl); v.y += .70; } return v; }; tilt(this.handR); this.clear(this.weapon, this.handR, d, -1, dt, this.dR ??= V()); ed.addScaledVector(d, -ed.dot(d)); if (ed.lengthSq() < 1e-5) ed.set(0, 0, 1).addScaledVector(d, -d.z); ed.normalize(); m1.makeBasis((this._x ??= V()).crossVectors(d, ed), d, ed); this.wq.setFromRotationMatrix(m1);
     const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
     ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65, -.75, -.35)); this.handR.sub(short);   // whatever is held stays in the paw
     const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.pole ? clamp(.27 - Math.max(0, this.handR.z) * .42, .09, .27) : this.gripOff ?? -.115), g);
@@ -140,7 +146,7 @@ export class Bear {
       ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));
     }
     this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
-    if (this.off) { const o = this.off, e = (this._o ??= V()).set(...p.ld).normalize(); if (tl) e.applyAxisAngle(XV, tl); o.position.copy(lh); if (this.offFace) { const f = this._f ??= V(); f.set(-e.z, 0, e.x); m1.lookAt(t1.copy(e), t2.set(0, 0, 0), UPV); o.quaternion.setFromRotationMatrix(m1); } else o.quaternion.setFromUnitVectors(UPV, e); }
+    if (this.off) { const o = this.off, e = (this._o ??= V()).set(...p.ld).normalize(); if (tl) e.applyAxisAngle(XV, tl); if (!this.offFace) this.clear(o, lh, e, 1, dt, this.dL ??= V()); o.position.copy(lh); if (this.offFace) { const f = this._f ??= V(); f.set(-e.z, 0, e.x); m1.lookAt(t1.copy(e), t2.set(0, 0, 0), UPV); o.quaternion.setFromRotationMatrix(m1); } else o.quaternion.setFromUnitVectors(UPV, e); }
     if (this.blades) { const k = p.op[0]; this.blades[0].rotation.x = k; this.blades[1].rotation.x = -k; }
     if (this.scab) {   // rides the hip; slides on to the blade's own axis whenever the sword is going in or out
       const S = this.scab, k = this.scK, sw = Math.sin(this.breath * 2.3) * .01 + clamp(s.tail.x, -.5, .5) * .25;
@@ -149,6 +155,20 @@ export class Bear {
     }
     // -- face: blinks, a squint for effort, eyes screwed shut on a blow
     if (this.parts.eyes.visible) { this.blinkT -= dt; if (this.blinkT < 0) this.blinkT = Math.random() < .2 ? .24 : rand(1.6, 5); this.winceT -= dt; const c = this.blinkT < .13 ? Math.abs(this.blinkT / .065 - 1) : 1, o = this.winceT > 0 ? .12 : c * (1 - this.squint * .38); this.lid = dt > 0 ? damp(this.lid, o, 45, dt) : this.lid ?? 1; const e = this.parts.eyes; e.scale.y = Math.max(.08, this.lid); e.position.y = EYE_Y * (1 - e.scale.y); const w = this.winceT > 0 ? 1 : this.squint * .5; for (const n of ['browAngry', 'browCalm']) this.parts[n].position.y = -.012 * w + (n === 'browAngry' ? this.brow : 0); } if (this.brow > 0) this.brow = Math.max(0, this.brow - dt * .55);
+  }
+  /** Turns whatever is held at the wrist, so that it goes round its owner and not through, and lies on the floor and not in it. h: the paw, d: which way it points (changed in place), o: the turn so far, eased. */
+  clear(root, h, d, side, dt, o) {
+    if (!root.visible) return; let lo = 0, up = 0, th = 0; for (const c of root.children) if (c.visible) { const e = reachOf(c); lo = Math.min(lo, e[0]); if (e[1] > up) { up = e[1]; th = e[2]; } } const small = up < .3;
+    const B = this.bones, s = kD.copy(d); kC.copy(this._cp); kQ.copy(this._cq);   // the chest, already placed
+    for (const [n, y, z, R0] of TWICE) {
+      const c = kA; if (n === 'head') c.copy(B.head.userData.home).applyQuaternion(kQ).add(kC).add(kB.set(0, y, z).applyQuaternion(B.head.quaternion).applyQuaternion(kQ)); else if (n === 'chest') c.set(0, y, z).applyQuaternion(kQ).add(kC); else c.set(0, y, z).applyQuaternion(this._hq).add(this._hs);
+      c.sub(h); let D = c.length(), R = R0; c.divideScalar(D || 1); if (n === 'head' && D < R + .012) { h.addScaledVector(c, D - R - .012); D = R + .012; } if (small) continue;
+      for (const g of n === 'head' && lo < -.25 ? [1, -1] : [1]) { const L = g > 0 ? up : -lo, a = s.dot(c) * g; if (g > 0 && a * D > up - .24) R = R0 + th * .7; const m = Math.min(1, R / Math.max(D, .01)), k = Math.sqrt(1 - m * m); if (a <= k || L < D - R + .01) continue;   // k: the cosine of the angle that just clears it
+        kB.copy(s).multiplyScalar(g).addScaledVector(c, -a).add(kN.set(side * .10, .06, 0)); kB.addScaledVector(c, -kB.dot(c)).normalize(); s.copy(c).multiplyScalar(k).addScaledVector(kB, m).multiplyScalar(g).normalize(); }
+    }
+    if (small) return; s.sub(d); const back = d.z < .15; if (this.cutting && !back) s.set(0, 0, 0); if (s.length() > .95) s.setLength(.95); if (dt > 0) o.lerp(s, 1 - Math.exp(-(back ? 60 : this.paired ? 13 : 20) * dt)); else o.copy(s); d.add(o).normalize();
+    if (this.floor === undefined || this.stab) return; const W = this.group.position, S = this.scale, I = this.inner.scale; kQ.copy(this.pivot.quaternion).invert(); const n = kN.set(0, 1, 0).applyQuaternion(kQ), hh = W.y + S * (.4 + n.x * h.x * I.x + n.y * (h.y * I.y - .4) + n.z * h.z * I.z) - this.floor, dn = n.dot(d);
+    const need = th * S + .012, tip = hh + S * up * dn; if (tip >= need) return; const k = clamp((need - hh) / (S * up), -.98, .55); if (dn >= k) return; kB.copy(d).addScaledVector(n, -dn); if (kB.lengthSq() < .003) kB.set(side * .3, 0, 1).addScaledVector(n, -n.z); kB.normalize(); d.copy(n).multiplyScalar(k).addScaledVector(kB, Math.sqrt(1 - k * k)).normalize();
   }
   /** World position of a point on the weapon axis. */
   tipL(out, y) { return out.set(0, y, 0).applyMatrix4(this.off.matrixWorld); }

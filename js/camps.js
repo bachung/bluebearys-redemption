@@ -35,7 +35,7 @@ export const MAIN = Object.keys(CAMPS).filter(k => !CAMPS[k].side);
 /** Bears between the camps, on their own or in pairs. */
 export const STRAYS = {
   first: { at: [-.8, 0, 22.4], squad: [{ t: 'brawler', p: [-.8, 22.4], yaw: .1 }] },
-  toys: { at: [-6.4, 0, 37.4], squad: [{ t: 'thrower', p: [-6.0, 37.0], yaw: 2.6, turn: .8 }, { t: 'brawler', p: [-9.6, 41.4], way: [[-9.6, 41.2], [-2.6, 42.8], [-3.6, 38.0]] }] },
+  toys: { at: [-4.4, 0, 41.4], squad: [{ t: 'thrower', p: [-4.6, 40.2], yaw: 2.6, turn: .8 }, { t: 'brawler', p: [-9.6, 41.4], way: [[-9.6, 41.2], [-2.6, 42.8], [-4.2, 38.4]] }] },
   drip: { at: [-41, -.4, 27.6], squad: [{ t: 'brawler', p: [-42.4, 27.6], way: [[-42.4, 27.6], [-42.4, 33.2, -1.5]] }] },
   suds: { at: [-52, -.4, 27.4], squad: [{ t: 'cub', p: [-52, 27.4], way: [[-51.8, 27.2], [-49.4, 25.6]] }, { t: 'cub', p: [-53, 26.4], way: [[-52.8, 26.4], [-48.2, 26.1]] }, { t: 'thrower', p: [-55.6, 28.6], yaw: 1.6, turn: .6 }] },
   path: { at: [47, 0, 30.6], squad: [{ t: 'brawler', p: [47, 30.6], way: [[47, 30.8], [55.6, 35.6, .4]] }] },

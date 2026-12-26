@@ -14,7 +14,7 @@ export const ARMS = ['katana', 'twin', 'snip', 'pin'];
 const LOUD = { run: 5.2, walk: 2.4, swing: 6, clash: 9 };
 export class Hero extends Player {
   constructor(g) {
-    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.hatp = hatpin(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.hatp, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
+    super(g); this.arm = 'katana'; this.lastSt = 'needle'; this.nR = needle(); this.nL = needle(); this.sci = scissors(); this.hatp = hatpin(); this.sl = slingshot(); this.sl.scale.setScalar(1.2); this.sl.userData.ext = [-.13, .20, .03]; this.sl.visible = false; this.bear.hold(this.nL); this.bear.weapon.add(this.nR, this.sci, this.hatp, this.sl); this.back = new THREE.Group(); this.back.position.set(0, .02, -.17); this.bear.bones.chest.add(this.back); this.trailL = new Trail(g.scene, STANCE.twin.tr); this.cr = false; this.crK = 0; this.pips = 5; this.pipM = 5; this.pipT = 0; this.sach = 0; this.wait = 0; this.rack(); this.ready_ = true;
   }
   reset() { super.reset(); if (!this.ready_) return; this.ride = false; this.cr = false; this.cover = false; this.vic = null; this.hitG = false; this.two = null; this.pips = this.pipM; if (this.g.story) { this.gy = this.pos.y; this.fell = false; } this.rack(); }
   get soft() { return this.g.has?.('soft'); }
