@@ -11,6 +11,9 @@ import { BLADE } from './weapons.js';
 import { needle, hatpin, scissors, slingshot, pull } from './arms.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), c1 = V(), c2 = V(), c3 = V(), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const ARMS = ['katana', 'twin', 'snip', 'pin'];
+/** Landing on somebody sends a hat flying: otherwise it ends up through Bluebeary's face. */
+const HATS = /^o_(straw|kasa|toque|shako|topper|cap|cone)$/;
+function hatOff(e, G) { const h = e.bear.bones.head?.children.find(o => HATS.test(o.name)); if (!h) return; e.bear.group.updateMatrixWorld(true); const o = new THREE.Group(); new THREE.Box3().setFromObject(h).getCenter(o.position); G.scene.add(o); o.attach(h); G.props.push({ o, v: V(rand(1.2, 2) * (rand() < .5 ? -1 : 1), 3.6, rand(-1, 1)), w: V(rand(-4, 4), rand(-3, 3), rand(3, 6)), t: 0 }); }
 const LOUD = { run: 5.2, walk: 2.4, swing: 6, clash: 9 };
 export class Hero extends Player {
   constructor(g) {
@@ -102,7 +105,7 @@ export const OWN = {
   },
   drop(dt, I, G) {
     const e = this.vic, u = clamp(this.t / this.dT), a = this.da; this.vel.set(0, 0, 0); if (!this.hitG) { const x = lerp(a.x, e.pos.x, u), z = lerp(a.z, e.pos.z, u), up = 4 * u * (1 - u) * .55 * (1 - u); this.pos.x = x; this.pos.z = z; this.gy = e.gy; this.y = lerp(a.y - e.gy, .42 * e.bear.scale, u * u) + up; e.move(0, 0, dt, 20); }
-    if (u >= 1 && !this.hitG) { this.hitG = true; this.t1 = this.t; e.yaw = this.yaw; e.caught('squash'); this.anim.play('dropL', { fade: .04 }); this.bear.kick(2.2); G.stop(.09); G.slow(.35, .35); G.shake(.42); G.audio.play('thud', 1.4); G.audio.play('flump'); G.fx.dust(e.pos, 22, 1.3); G.fx.fluff(c1.copy(e.pos).lift(.3), null, 24); G.fx.ring(e.pos, { r: 1.6, life: .4, c: [1.6, 1.3, 1.0] }); G.cam.punch(7); G.input.rumble(.8, 140); G.noise(this.pos, G.has('soft') ? 2 : 4, .8); if (this.two && !this.two.dead) { const f = this.two; f.yaw = yawTo(e.pos, f.pos) + Math.PI; f.caught('squash'); f.kb.copy(fwd(yawTo(e.pos, f.pos), c1)).multiplyScalar(2.5); G.after_(.7, () => G.softly(f, 'drop')); } }
+    if (u >= 1 && !this.hitG) { this.hitG = true; this.t1 = this.t; e.yaw = this.yaw; e.caught('squash'); hatOff(e, G); this.anim.play('dropL', { fade: .04 }); this.bear.kick(2.2); G.stop(.09); G.slow(.35, .35); G.shake(.42); G.audio.play('thud', 1.4); G.audio.play('flump'); G.fx.dust(e.pos, 22, 1.3); G.fx.fluff(c1.copy(e.pos).lift(.3), null, 24); G.fx.ring(e.pos, { r: 1.6, life: .4, c: [1.6, 1.3, 1.0] }); G.cam.punch(7); G.input.rumble(.8, 140); G.noise(this.pos, G.has('soft') ? 2 : 4, .8); if (this.two && !this.two.dead) { const f = this.two; f.yaw = yawTo(e.pos, f.pos) + Math.PI; f.caught('squash'); f.kb.copy(fwd(yawTo(e.pos, f.pos), c1)).multiplyScalar(2.5); G.after_(.7, () => G.softly(f, 'drop')); } }
     if (this.hitG) { const q = this.t - this.t1; this.y = lerp(.42 * e.bear.scale, .30 * e.bear.scale, smooth(0, .1, q)) * (1 - smooth(.92, 1.15, q)); if (q > .85) { const k = smooth(.88, 1.2, q), f = fwd(this.yaw, c1); this.pos.x = e.pos.x + f.x * .62 * k; this.pos.z = e.pos.z + f.z * .62 * k; } if (q > .7 && !this.done) { this.done = true; G.softly(e, 'drop'); } if (this.done && G.ask?.chain && this.buf === 'grab') { this.buf = null; this.hitG = false; this.ride = false; this.y = 0; return this.grab(G.ask); } if (q > 1.32) { this.hitG = false; this.y = 0; G.reach(e.pos, this.pos, this.r); this.release(); } }
   },
   tug(dt, I, G) {

@@ -18,7 +18,7 @@ function strap(y0, a0, y1, a1, w, lift = .026) { const P = [], I = [], n = 16; f
 const tail = (an, y1, len, lift, w = .20, cols = 6) => patch(y1 - len, y1, an - w, an + w, lift, { max: .24, rows: 9, cols });
 const at = (an, y, lift = .03, max = .25) => { const R = around(y, max), q = ((an / 6.28318 * N) % N + N) % N, r = R[Math.floor(q)] + lift; return { x: Math.sin(an) * r, y, z: Math.cos(an) * r, ry: an }; };
 /** Pins a shape drawn on the resting bear to one of its bones. */
-function pin(bear, bone, key, f) { const g = once(key, f); g.position.copy(bear.rest[bone]).negate(); bear.bones[bone].add(g); (bear.wear ??= []).push(g); return g; }
+function pin(bear, bone, key, f) { const g = once(key, f); g.name = key; g.position.copy(bear.rest[bone]).negate(); bear.bones[bone].add(g); (bear.wear ??= []).push(g); return g; }
 const TOP = 1.0;   // crown of the head on the resting bear
 const collar = (m, col, y = .612, h = .024) => m.add(waistband(bearSource().geo.bodyA, y, h, undefined, .026, .185).geometry.clone(), col);
 const SPLAT = [[-.07, .47, .040, '#d23a2e'], [.08, .40, .032, '#3b8fd0'], [.02, .34, .028, '#e9b542'], [.10, .50, .020, '#d23a2e'], [-.10, .36, .022, '#3b8fd0'], [-.02, .42, .014, '#d23a2e'], [.05, .52, .012, '#e9b542']];
