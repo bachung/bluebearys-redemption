@@ -82,12 +82,18 @@ OWN.jcut = function (dt, I, G) {
   const G = this.g; if (G.story && this.st === 'free') { const on = G.input.down.dodge && !this.cr && (x || z) && !G.lockT && !(this.wet > .05) && !this.wait && !G.foes.some(e => !e.dead && !e.calm && dist(e.pos, this.pos) < 13); this.spr = damp(this.spr || 0, on ? 1 : 0, on ? 5 : 9, dt); if (this.spr > .01) { const q = 1 + .42 * this.spr; x *= q; z *= q; if (Math.random() < dt * 9 * this.spr) G.fx.dust(this.pos, 1, .5); } } else if (this.st !== 'air' && this.spr) this.spr = damp(this.spr, 0, 6, dt); return m0.call(this, x, z, dt, k); }; }
 ACT.add('jump');
 // ------------------------------------------------------------------ which button means what
+/** On a controller one button is both Seam Rip and yarn. With a bear close enough to fight it is Seam Rip. Yarn is a jump away, or a lock on a bear up on a ledge. */
+Quest.prototype.ripBtn = function (y) {
+  const P = this.player, I = this.input; if (!this.story || I.device !== 'pad' || Object.entries(I.custom).some(([id, a]) => id[0] === 'g' && a === 'rip')) return false;
+  if (P.fell || P.y > .3 || ['air', 'jcut', 'swing', 'zip', 'yank'].includes(P.st) || (y?.t === 'yank' && this.lockT === y.e)) return false;
+  if (!this.foes.some(e => !e.dead && !e.calm && Math.abs(e.gy - P.gy) < 1.6 && dist(e.pos, P.pos) < 8)) return false; return P.rip >= 100 || !y || !!y.mute || y.t === 'zip' || y.t === 'swing';
+};
 { const Q = Quest.prototype, cmd = Q.command; Q.command = function (a) {
   const P = this.player, I = this.input, st = this.story, k = this.ask, T = P.st === 'sneak' || P.st === 'drop' || P.st === 'tug', hot = st && this.foes.some(e => !e.dead && !e.calm && dist(e.pos, P.pos) < 11), pass = b => { const r = cmd.call(this, b); return r === false ? b : r; };
   if (a === 'act') return pass(st && (this.duo || this.cut || this.muse || this.talk || T || P.st === 'ridet' || k && k.k !== 'yarn' && (k.use || k.hot)) ? 'use' : 'crush');
   if (a === 'jump') P.jkey = 'jump'; if (I.glyphs === 'desk') { const was = a; if (a === 'jump') a = 'dodge'; else if (a === 'parry' && st && !hot && !this.cut && !this.sf && !this.talk && !(k && (k.use || k.hot) && k.k !== 'yarn')) a = k?.k === 'yarn' && k.use && !k.mute ? 'yarn' : 'jump'; if (a === 'jump') P.jkey = was; }
   if (a === 'jump') { if (this.duo || this.muse || this.talk && !hot && !P.want()) return pass('use'); if (this.cut) return pass('dodge'); if (T || this.sf) return true; if (P.st === 'ridet') return pass('dodge'); if (P.st === 'swing') { this.yarn_(); return true; } if (P.st === 'aim') { P.unaim(); P.st = 'free'; } P.buf = 'jump'; P.bufT = .20; return true; }
-  if (a === 'yarn') { if (!st) return 'rip'; if (this.duo || this.muse || this.cut || T || P.st === 'swing') return pass(a); if (this.yt && !this.yt.mute) { this.yarn_(); return true; } if (hot && P.rip >= 100) return 'rip'; if (this.sv.flags.yarn && !hot && P.st === 'free') this.audio.play('step', 1.5); return true; }
+  if (a === 'yarn') { if (!st) return 'rip'; if (this.duo || this.muse || this.cut || T || P.st === 'swing') return pass(a); if (this.ripBtn(this.yt)) return 'rip'; if (this.yt && !this.yt.mute) { this.yarn_(); return true; } if (hot && P.rip >= 100) return 'rip'; if (this.sv.flags.yarn && !hot && P.st === 'free') this.audio.play('step', 1.5); return true; }
   if (st && a === 'use' && k?.k === 'yarn' && P.st !== 'swing' && I.device !== 'touch' && I.glyphs !== 'desk') return !hot || P.crK > .5 || P.fell ? true : 'rip';
   if (st && P.jmp && (P.st === 'air' || P.st === 'jcut') && !(k && k.hot)) { if (a === 'light' && P.y > 1.35 && this.has('plunge')) return pass(a); if (a === 'light' || a === 'heavy') { P.buf = a; P.bufT = .25; return true; } if (a === 'dodge' || a === 'parry') { P.buf = a; P.bufT = .16; return true; } if (a === 'rip' || a === 'crush') return true; }
   return pass(a);
