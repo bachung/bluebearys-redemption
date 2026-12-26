@@ -58,8 +58,8 @@ export const Watch = {
   },
   /** The light over a watch: blue by the middle of the night, and warm once it is seen through. */
   nwLight(dt) {
-    const T = this.trial?.nw ? this.trial : null, W = this.world; if (!T && !W.hour) return; const h = W.hour ??= { c: new THREE.Color(1, 1, 1), k: 1, d: 0 }, n = T ? Math.sin(Math.PI * Math.min(1, .16 + T.n / WAVES * .72)) : 0; if (T?.done) h.d = 9; h.d = Math.max(0, h.d - dt);
-    const a = 1 - Math.exp(-(h.d ? 1.1 : .5) * dt); tint.setRGB(1 - .24 * n, 1 - .09 * n, 1 + .20 * n); let k = 1 - .09 * n; if (h.d) { tint.setRGB(1.18, 1.01, .80); k = 1.12; } h.c.lerp(tint, a); h.k += (k - h.k) * a; if (!T && !h.d && Math.abs(h.k - 1) + Math.abs(h.c.r - 1) < .004) W.hour = null;
+    this.skyLight(); const T = this.trial?.nw ? this.trial : null, W = this.world; const B = this.baseLight(), ng = B[0] !== 1; if (!T && !W.hour && !ng) return; const h = W.hour ??= { c: new THREE.Color(1, 1, 1), k: 1, d: 0 }, n = T ? Math.sin(Math.PI * Math.min(1, .16 + T.n / WAVES * .72)) : 0; if (T?.done) h.d = 9; h.d = Math.max(0, h.d - dt);
+    const a = 1 - Math.exp(-(h.d ? 1.1 : .5) * dt); tint.setRGB((1 - .24 * n) * (T ? 1 : B[0]), (1 - .09 * n) * (T ? 1 : B[1]), (1 + .20 * n) * (T ? 1 : B[2])); let k = (1 - .09 * n) * (ng && !T ? 1.05 : 1); if (h.d) { tint.setRGB(1.18, 1.01, .80); k = 1.12; } h.c.lerp(tint, a); h.k += (k - h.k) * a; if (!T && !h.d && !ng && Math.abs(h.k - 1) + Math.abs(h.c.r - 1) < .004) W.hour = null;
   },
   /** Whatever was stitched in comes out again. */
   nwOff() { this.nwS = null; this.pk = {}; this.due = false; this.wave = 0; this.breathT = this.rushT = 0; if (this.bossE?.nw) this.bossE = null; for (const f of this.nwLive()) { f.dispose(); this.foes.splice(this.foes.indexOf(f), 1); } this.lockT = null; for (const f of this.bigs || []) f.o?.removeFromParent(); this.bigs = []; const P = this.player, h = P.hp; P.bear.scale = 1; P.bear.group.scale.setScalar(1); this.fit(); P.hp = clamp(h, P.dead ? 0 : 1, P.max); }
