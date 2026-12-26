@@ -30,7 +30,7 @@ def pencilrow(r,pts,s=1.25,gap=(),hgt=None):
         for i in range(n):
             t=i/n;x,z=a+(c-a)*t,b+(d-b)*t
             if any(math.hypot(x-g[0],z-g[1])<g[2] for g in gap):continue
-            r.put('pencil',x,z,r.h(x,z)-.35*s-.25*q.uniform(),q.uniform(0,6),s*q.uniform(.97,1.05),None,False,rx=q.uniform(-.03,.03));k+=1
+            r.put('pencil',x,z,r.h(x,z)-.35*s-.25*q.uniform(),q.uniform(0,6),s*q.uniform(.97,1.05),C[int(q.integers(0,6))]*q.uniform(.85,1.05),False,rx=q.uniform(-.03,.03));k+=1
 def meadow():
     r=Region('meadow',X0,X1,Z0,Z1);T=r.T;gx=np.arange(X0,X1+.01,ST);gz=np.arange(Z0,Z1+.01,ST);HG=np.array([[mh(x,z) for x in gx] for z in gz]);r.terrain=dict(x0=X0,z0=Z0,step=ST,h=HG);r.top=20;q=r.q
     def h2(x,z):
@@ -74,7 +74,7 @@ def meadow():
         F=T.of(LEAF)
         for a,b in zip(xs,xs[1:]):
             for c,d in zip(zs,zs[1:]):
-                P=[(a,-d),(b,-d),(b,-c),(a,-c)];n=nz(2,(a+b)*.31,(c+d)*.27);col=(GR*.8*(1-n)+DG*.8*n) if n>0 else GR*.85;F.add([(p[0],p[1],far(p[0],-p[1])) for p in P],[[0,1,2,3]],[[(5,5)]*4],col*(.9+.2*q.uniform()),True)
+                P=[(a,-d),(b,-d),(b,-c),(a,-c)];n=nz(2,(a+b)*.31,(c+d)*.27);col=(GR*.8*(1-n)+DG*.8*n) if n>0 else GR*.85;F.add([(p[0],p[1],far(p[0],-p[1])) for p in P],[[0,1,2,3]],[[(5,5)]*4],col*(.97+.06*q.uniform()),True)
     E_=[0,4,10,18,28,42,60,84,112,150,200]
     ix=list(np.linspace(X0,X1,20));iz=list(np.linspace(Z0,Z1,21))
     skirt([X1+e for e in E_],[Z0-e for e in E_[::-1]]+iz[1:-1]+[Z1+e for e in E_]);skirt(ix,[Z1+e for e in E_]);skirt(ix,[Z0-e for e in E_[::-1]])
@@ -115,7 +115,7 @@ def meadow():
         r.cbox(x,LZ,1.0,2.5,lh(x)+3.75,lh(x)+4.15)
     for x,z,s in((122.2,33.2,1.2),(121.9,39.6,1.),(112.6,32.2,1.1),(112.4,40.2,1.2)):r.put('fern',x,z,None,x,s)
     for x,A,s in((107,1.2,.5),(114,1.9,.7),(117,1.0,.55),(111,2.2,.45)):r.put('toadstool',x,LZ+2.7*cos(A),lh(x)+1.35+2.6*sin(A),0,s,ORNG,False)
-    r.light(106.5,LZ,lh(106.5)+3.2,(1.,.62,.3),2.);r.put('lantern',107.4,LZ,lh(107)+3.05,0,.55)
+    r.light(106.5,LZ,lh(106.5)+3.2,(1.,.62,.3),2.);r.put('candle',107.4,LZ+1.75,lh(107)+.35,0,.5);r.put('candle',117.4,LZ-1.7,lh(117)+.35,0,.42);r.light(117.4,LZ-1.2,lh(117)+1.4,(1.,.62,.3),1.)
     # ---- crossings
     def bridge(z,w=2.6):
         x0,x1=bx(z)-5.2,bx(z)+5.2;y0,y1=h2(x0,z),h2(x1,z);N=19
@@ -193,7 +193,7 @@ def meadow():
     for x,z in((X+5.2,Z+8.2),(X+8.,Z+8.8)):
         for k in range(2):r.put('bigspool',x-1.2,z,y+2.05*.92*k,k,.92,[CRIM,TEAL][k])
     r.box(X+5.4,Z+8.5,5.4,2.7,y+3.86,y+4.10,OAK*.85,-.2,WOOD,True,.06);r.ramp(X-3.0,Z+9.2,y,X+2.9,Z+9.0,y+4.1,1.5,PALE)
-    r.put('lantern',X+3.2,Z-10.6,y+3.1,0,.8);r.put('lantern',X-3.2,Z-10.6,y+3.1,0,.8)
+    r.put('gardenlamp',X+3.9,Z-11.0,None,0,.8);r.put('gardenlamp',X-3.9,Z-11.0,None,0,.8);r.put('gardenlamp',X+11.2,Z+1.9,None,0,.8)
     # a boulder outside, tall enough to look over the wall from
     r.put('boulder',X-15.6,Z-3.4,None,.4,1.25);r.put('rock',X-17.6,Z-1.6,None,1.,1.3);r.put('boulder',X+12.8,Z+13.0,None,2.,1.1);r.put('rock',X+14.8,Z+11.6,None,2.,1.2)
     # ---- dominoes, standing where somebody stood them

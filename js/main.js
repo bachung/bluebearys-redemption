@@ -231,7 +231,7 @@ $('glyph').onchange = e => { input.style = e.target.value; store.set({ glyph: in
 const asleep = () => paused; for (const [id, k, f] of [['vSfx', 'vSfx', v => audio.level('sfx', v)], ['vMus', 'vMus', v => audio.level('mus', v)], ['vRum', 'vRum', v => { input.shakeK = v; }]]) { const e = $(id); e.value = store.get()[k] ?? 1; f(+e.value); e.oninput = () => { f(+e.value); store.set({ [k]: +e.value }); }; e.onchange = () => { if (k === 'vSfx') audio.sample(() => audio.blow({ w: 1 }), asleep); if (k === 'vMus') audio.sample(null, asleep, 3); if (k === 'vRum') input.rumble(.7, 160); }; }
 $('snd').checked = store.get().snd !== false; audio.muted = !$('snd').checked; $('snd').onchange = e => { audio.mute(!e.target.checked); store.set({ snd: e.target.checked }); };
 input.onDevice = d => { hud.device(d, input); nav.hint(); if (paused) padNote(); }; hud.device(input.device, input); addEventListener('resize', resize);
-const FLOOR = { garden: 'grass', kitchen: 'stone', laundry: 'stone' }; let last = 0, warm = 0;
+const FLOOR = { garden: 'grass', meadow: 'grass', kitchen: 'stone', laundry: 'stone' }; let last = 0, warm = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (gfx.skip(now)) return; const rdt = Math.min(.05, (now - last) / 1000 || .016), raw = (now - last) / 1000; last = now; if (!DBG.has('manual')) tick(rdt, raw);
 }

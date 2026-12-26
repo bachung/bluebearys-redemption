@@ -199,7 +199,7 @@ const LONG = { twin: .66, snip: .85, pin: 1.28 };
 export function arrived(P, e) { const K = P.swK ||= [], S = e.bear.scale; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, NEAR[P.atkName] || .06); P.bear[f](q1, LONG[P.arm] || .95); if (swept_(K, i, e.pos, S, .27 * S + .07, P.t)) return true; } return false; }
 export function note(P) { const K = P.swK ||= []; for (let i = 0; i < (P.arm === 'twin' ? 2 : 1); i++) { const f = i ? 'tipL' : 'tip'; P.bear[f](q0, NEAR[P.atkName] || .06); P.bear[f](q1, LONG[P.arm] || .95); K[i] ||= { t: -1, a: V(), b: V() }; keep(K, i, P.t); } }
 /** What each blow is struck with: a paw, both, the far end, the near end. The rest are whole bodies, and land as they always did. */
-const WITH = { swipe: 'R', swipe2: 'L', lunge: 'R', nip: 'LR', slap: 'LR', twirl: 'LR', bash: 'lid', butt: 'end', ladle: 'far', swat: 'far', sweep: 'far', poke: 'far', cutA: 'far', cutB: 'far', dash: 'far', stab: 'far', flurry: 'far', drill: 'far' };
+export const WITH = { swipe: 'R', swipe2: 'L', lunge: 'R', nip: 'LR', slap: 'LR', twirl: 'LR', bash: 'lid', butt: 'end', ladle: 'far', swat: 'far', sweep: 'far', poke: 'far', cutA: 'far', cutB: 'far', dash: 'far', stab: 'far', flurry: 'far', drill: 'far' };
 /** A bear's weapon, against Bluebeary. */
 export function lands(e, P) {
   let w = WITH[e.mvN]; if (!w) return true; const B = e.bear, S = B.scale, K = e.swK ||= [], ham = e.T.style === 'hammer', p = P.pos, t = e.t; if (w === 'far' && !e.mal) w = 'LR'; let hit = false; const test = (i, r) => { if (swept_(K, i, p, 1, .27 + r, t)) hit = true; keep(K, i, t); };

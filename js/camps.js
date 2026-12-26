@@ -28,7 +28,14 @@ export const CAMPS = {
   pots: { name: 'The Chimney Pots', side: true, at: [29, 6.2, -87], r: 11, rest: [16.6, 6.2, -92.4, 1.2], gain: { buttons: 14 }, say: 'Clear the Chimney Pots', back: 'Somebody has started a snowbear with everybody’s scarf on it.', tell: ['Tray', 'We only came up to see the snow. Then he handed us trays and pointed at things.'], squad: [
     { t: 'sledger', p: [20.4, -82.6], y: 6.2, way: [[20.4, -82.4, 0], [27.0, -83.0], [21.4, -87.4, -1.6]] }, { t: 'sledger', p: [37.0, -90.6], y: 6.2, way: [[37.0, -91.4, PI], [40.6, -86.4], [34.0, -88.4, 1.6]] }, { t: 'shield', p: [30.0, -82.0], y: 6.2, yaw: 0, turn: 1.3 }, { t: 'gun', p: [42.4, -94.6], y: 6.2, yaw: -.8, turn: .9 }, { t: 'cub', p: [24.6, -85.4], y: 6.2, doze: true, yaw: 1 }, { t: 'cub', p: [32.8, -92.8], y: 6.2, way: [[32.8, -93.2], [25.6, -93.8], [23.6, -90.4]] }, { t: 'jest', p: [16.4, -84.6], y: 6.2, box: true, yaw: 1.4 }] },
   mat: { name: 'The Bath Mat', side: true, at: [-50, .12, 79], r: 9, rest: [-54.4, .12, 82.2, 2.4], gain: { buttons: 14 }, say: 'Clear the Bath Mat', back: 'Somebody has turned the taps off. Mostly.', tell: ['Deckhand', 'We thought if we stayed in the middle it could not get us. It is a bath, it turns out.'], squad: [
-    { t: 'shield', p: [-50.2, 79.4], yaw: PI, turn: 1.2 }, { t: 'brawler', p: [-55.6, 77.0], way: [[-55.6, 76.8, -1.6], [-54.6, 79.4], [-49.4, 81.8, 0], [-46.0, 81.4]] }, { t: 'thrower', p: [-46.0, 76.0], way: [[-46.0, 76.0, PI], [-47.6, 78.6], [-44.8, 78.8, 1.6]] }, { t: 'cub', p: [-51.6, 82.6], doze: true, yaw: 2.4 }, { t: 'diver', p: [-60.4, 73.6], y: -1.2, dive: 0, yaw: 0, way: [[-60.6, 72.8], [-60.6, 80.0], [-54.0, 88.0], [-60.6, 80.0]] }, { t: 'diver', p: [-44, 69.4], y: -1.2, dive: 1, yaw: 0, way: [[-44.4, 69.6], [-54.6, 67.0], [-49, 65.4]] } ] }
+    { t: 'shield', p: [-50.2, 79.4], yaw: PI, turn: 1.2 }, { t: 'brawler', p: [-55.6, 77.0], way: [[-55.6, 76.8, -1.6], [-54.6, 79.4], [-49.4, 81.8, 0], [-46.0, 81.4]] }, { t: 'thrower', p: [-46.0, 76.0], way: [[-46.0, 76.0, PI], [-47.6, 78.6], [-44.8, 78.8, 1.6]] }, { t: 'cub', p: [-51.6, 82.6], doze: true, yaw: 2.4 }, { t: 'diver', p: [-60.4, 73.6], y: -1.2, dive: 0, yaw: 0, way: [[-60.6, 72.8], [-60.6, 80.0], [-54.0, 88.0], [-60.6, 80.0]] }, { t: 'diver', p: [-44, 69.4], y: -1.2, dive: 1, yaw: 0, way: [[-44.4, 69.6], [-54.6, 67.0], [-49, 65.4]] } ] },
+  // out in the open, a long way from any wall
+  picnic: { name: 'The Picnic', side: true, at: [131, .7, 9], r: 10, rest: [126.6, .7, 18.0, .4], gain: { buttons: 14 }, say: 'Clear the Picnic', back: 'There were sandwiches left. There are not now.', tell: ['Picnicker', 'We said we would go home when the food ran out. It is a very big sandwich.'], squad: [
+    { t: 'lance', p: [121.8, 7.2], way: [[121.8, 7.2, -1.5], [121.6, 1.6], [130.6, .6, PI], [121.6, 1.6]] }, { t: 'brawler', p: [130.6, 10.6], doze: true, yaw: 2.2 }, { t: 'thrower', p: [131.6, 5.4], yaw: PI, turn: .9 }, { t: 'cub', p: [128.6, 8.8], way: [[128.6, 8.8], [133.0, 8.0]] }, { t: 'cub', p: [132.6, 9.4], way: [[132.6, 9.4], [128.4, 9.4]] }, { t: 'shield', p: [139.4, 9.6], way: [[139.4, 9.6, 1.5], [138.8, 14.6], [131.4, 15.6, 0]] }, { t: 'cub', p: [130.4, 14.4], doze: true, yaw: 0 } ] },
+  wheels: { name: 'Pinwheel Rise', side: true, at: [177, 3.6, -3], r: 11, rest: [174.0, 2.66, 8.8, 2.9], gain: { buttons: 14 }, say: 'Clear Pinwheel Rise', back: 'They only turn for fun now.', tell: ['Lookout', 'If you stand behind one you are never too warm. If you stand in front of one you are in the next field.'], squad: [
+    { t: 'blade', p: [176.4, -4.4], yaw: 0, turn: 1.3 }, { t: 'lance', p: [172.6, 2.4], way: [[172.6, 2.4, 0], [179.6, 3.0, 0], [182.0, -2.0]] }, { t: 'gun', p: [187.6, -8.4], y: 6.9, yaw: -.7, turn: .9 }, { t: 'brawler', p: [180.6, -7.2], way: [[180.6, -7.2], [174.8, -5.6, PI]] }, { t: 'jest', p: [171.0, -1.6], box: true, yaw: .8 }, { t: 'cub', p: [179.0, -.6], way: [[179.0, -.6], [175.0, .8]] }, { t: 'thrower', p: [174.2, -9.4], yaw: 2.4, turn: .9 } ] },
+  stock: { name: 'The Pencil Stockade', side: true, at: [135, 1.5, 70], r: 13, rest: [131.6, .68, 53.2, 3.0], gain: { buttons: 16 }, say: 'Take the Pencil Stockade', back: 'All sharpened. All friends.', tell: ['Captain', 'They gave me the flag because I was holding it. I have been in charge for a year.'], squad: [
+    { t: 'lance', p: [135.6, 73.4], yaw: PI, turn: 1.2 }, { t: 'lance', p: [131.4, 61.4], way: [[131.4, 61.4, PI], [138.4, 61.4, PI]] }, { t: 'lance', p: [144.2, 66.0], yaw: 1.5, turn: .8 }, { t: 'gun', p: [140.4, 78.5], y: 5.6, yaw: -2.6, turn: 1.0 }, { t: 'shield', p: [128.6, 70.4], way: [[128.6, 70.4, 1.5], [130.0, 76.2, 2.0], [129.4, 65.6]] }, { t: 'cub', p: [138.6, 69.4], way: [[138.6, 69.4], [141.6, 72.4], [137.4, 66.2]] }, { t: 'cub', p: [132.4, 67.0], doze: true, yaw: .6 }, { t: 'hammer', p: [140.8, 73.4], doze: true, yaw: -2.0 } ] }
 };
 /** The six the story asks for. */
 export const MAIN = Object.keys(CAMPS).filter(k => !CAMPS[k].side);
@@ -55,11 +62,17 @@ export const STRAYS = {
   step: { at: [36, 5, -67], squad: [{ t: 'cub', p: [35.6, -67.4], y: 5, yaw: 3 }, { t: 'cub', p: [33.6, -67.0], y: 5, yaw: 1.4 }] },
   shore: { at: [-60, .3, 92.4], squad: [{ t: 'brawler', p: [-58.4, 92.2], y: .3, way: [[-58.4, 92.2], [-49.6, 91.8, PI], [-54, 92.0]] }, { t: 'gun', p: [-66.0, 92.0], y: .3, yaw: 2.4, turn: .8 }] },
   sofa: { at: [-5, 0, 81.4], squad: [{ t: 'brawler', p: [-10.4, 81.4], way: [[-10.4, 81.4, 1.2], [1.6, 82.6, -1.5]] }, { t: 'thrower', p: [-9.0, 76.4], y: 3.4, yaw: .2, turn: .8 }, { t: 'cub', p: [-.6, 80.6], doze: true }] },
+  log: { at: [131, 0, 38], squad: [{ t: 'lance', p: [131.6, 38.0], yaw: 1.4, turn: .9 }] },
+  road: { at: [165, 5.2, 36], squad: [{ t: 'lance', p: [162, 35.6], way: [[160.0, 35.4], [167.4, 36.8], [172.0, 25.0], [167.4, 36.8]] }, { t: 'brawler', p: [160.6, 34.4], way: [[158.8, 34.2], [166.2, 35.4], [171.2, 26.6], [166.2, 35.4]] }] },
+  ford: { at: [158, 0, 65], squad: [{ t: 'thrower', p: [158.6, 63.6], yaw: -1.5, turn: .8 }, { t: 'shield', p: [160.0, 66.4], way: [[160.0, 66.4], [166.0, 61.6]] }] },
+  henge: { at: [209, 4.6, -12], squad: [{ t: 'blade', p: [205.4, -9.4], way: [[205.4, -9.4], [205.8, -14.8], [212.0, -14.6]] }, { t: 'jest', p: [212.4, -10.0], box: true, yaw: -1.8 }, { t: 'cub', p: [207.0, -14.6], doze: true }] },
+  horse: { at: [206, 4.2, 71], squad: [{ t: 'brawler', p: [203.4, 67.6], way: [[203.4, 67.6], [209.6, 69.4, PI]] }, { t: 'cub', p: [206.6, 69.0], doze: true, yaw: 2 }] },
   shelf: { at: [-25, 0, 94], squad: [{ t: 'carol', p: [-22.4, 95.4], yaw: 2.4, turn: .6 }, { t: 'blade', p: [-25.6, 94.4], way: [[-25.6, 94.4, -1.5], [-24.0, 89.4]] }] }
 };
 export const BOSSES = {
   wringer: { t: 'wringer', name: 'Old Wringer', at: [-60, -.4, 19.5], r: 9, need: 'soap', gain: { arms: 'snip', spool: 'teal', buttons: 12 }, say: 'Find Old Wringer in the deep end', intro: ['Old Wringer', 'He has been scrubbing the same red sock for a week.'] },
   lamp: { t: 'lamp', name: 'The Lamplighter', side: true, at: [2, 9, -103], r: 8.4, need: 'pots', gain: { patch: 'lantern', buttons: 16 }, say: 'Climb to the Lamplighter', intro: ['The Lamplighter', 'Every light in this town is mine to look after. All of them. Mine.'] },
+  way: { t: 'way', name: 'The Wayfarer', side: true, at: [188, 10.4, 40], r: 8.4, need: 'picnic', gain: { patch: 'maple', buttons: 16 }, say: 'Meet whoever is under the red tree', intro: ['The Wayfarer', 'He has been going home for so long that he stopped to look at a tree.'] },
   nut: { t: 'nut', name: 'The Nutcracker', side: true, at: [-13, 0, 89.8], r: 8.4, need: 'tree', gain: { patch: 'walnut', buttons: 16 }, say: 'Relieve the Nutcracker', intro: ['The Nutcracker', 'On guard since the first of December. Nobody told him when to stop.'] },
   snow: { t: 'snow', name: 'Snowdrop', at: [97, 2.3, 56], r: 8.4, need: 'ring', gain: { spool: 'white', buttons: 12 }, say: 'Meet Snowdrop at the sundial', intro: ['Snowdrop', 'Swords first. Hugs later, maybe.'] },
   red: { t: 'boss', name: 'Big Red', at: [72, 0, -47], r: 11, need: 'yard', gain: { buttons: 20 }, say: 'Go in to Big Red', intro: ['Big Red', 'The first toy'] }
@@ -67,6 +80,7 @@ export const BOSSES = {
 /** Knots of red yarn: what they close, and what lets you undo them. */
 export const TANGLES = [
   { id: 'west', x: -30.6, z: 30, w: 4.4, h: 4.2, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'east', x: 30.6, z: 24.5, w: 5.4, h: 5.6, yaw: PI / 2, need: ['till'], why: 'Free the Till first' }, { id: 'kitchen', x: -64.6, z: 9.8, w: 4, h: 4.2, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'bath', x: -59.5, z: 49.6, w: 3.6, h: 3.6, yaw: 0, need: ['soap'], why: 'Quiet the Soap Works first' }, { id: 'roof', x: 30, y: 5, z: -62.6, w: 2.8, h: 2.8, yaw: 0, need: ['field'], why: 'Ground the Paper Airfield first' }, { id: 'lounge', x: 26, z: 55.9, w: 3.9, h: 4.2, yaw: 0, need: ['loft'], why: 'Free the High Shelf first' },
+  { id: 'meadow', x: 105.2, z: 36, w: 4.4, h: 4.2, yaw: PI / 2, need: ['bench'], why: 'Clear the Potting Bench first' },
   { id: 'gate', x: 72, z: -12.6, w: 5.2, h: 5.2, yaw: 0, need: ['wringer', 'snow'], knots: 2, why: 'Two knots. Each needs its own spool' }
 ];
 /** Golden buttons: [x, y, z]. */
@@ -74,7 +88,8 @@ export const GOLD = [[15.0, 2.2, 29.5], [26, 3.7, 44.7], [6.5, 3, 53.5], [25.6, 
   [-55.6, 10.2, -43.4], [-79.0, 6.0, -11.5], [-60.0, 5.3, -21.2], [-14.4, 0, -60.4], [-23.4, 7.1, -61.2], [-43.3, 1.3, -52.4], [4.5, 9.0, -60.0], [26, 11.5, -44], [43.6, 5.1, -57.6],
   [-37.6, 6.4, 68.0], [-35.0, 9.1, 78.0], [-75.6, 3.8, 73.4], [-76.4, .4, 92.4],
   [15.6, 6.1, -69.6], [41.8, 11.5, -81.4], [2, 10.2, -67.0], [10.2, 9.1, -111.2], [44.4, 5.1, -64.8],
-  [8.2, 12.85, 91.8], [-8.4, 8.4, 104.2], [-26.6, 3.5, 86.0], [17.4, 3.35, 75.5], [10.5, 0, 94.6]];
+  [8.2, 12.85, 91.8], [-8.4, 8.4, 104.2], [-26.6, 3.5, 86.0], [17.4, 3.35, 75.5], [10.5, 0, 94.6],
+  [134.6, 3.4, 12.2], [156.3, 1.3, 3.0], [172.4, 6.5, -10.8], [187.6, 6.9, -8.4], [142.0, 5.6, 78.2], [119.4, 3.3, 66.6], [215.4, 3, 63.6], [212.0, 5, -21.0]];
 /** Ribbon stands: [x, y, z, yaw]. */
 export const STANDS = [[18.5, 0, 22.5, .4], [-16, 0, 33.5, 1.2], [-64.5, -.4, 40.5, 1.9], [50, 0, 23, 1.0], [93.5, .2, 36, -.5], [54.5, 0, -20, 1.3]];
 /** Patches and keepsakes lying about. */
@@ -84,6 +99,6 @@ export const FINDS = [
 ];
 /** Friends. */
 export const PALS = {
-  patches: { name: 'Patches', p: [3.6, 0, 4.7], yaw: -2.6 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }, bosun: { name: 'Bosun', p: [-52.6, 0, 57.6], yaw: 0 }, wick: { name: 'Wick', p: [28.2, 5, -67.6], yaw: .4 }, nana: { name: 'Nana', p: [-24.2, 3.8, 77.4], yaw: .72 }
+  patches: { name: 'Patches', p: [3.6, 0, 4.7], yaw: -2.6 }, pip: { name: 'Pip', p: [6.9, 0, 19.8], yaw: -2.0 }, dot: { name: 'Dot', p: [-71.2, 2.6, 30.0], yaw: 1.5 }, bosun: { name: 'Bosun', p: [-52.6, 0, 57.6], yaw: 0 }, wick: { name: 'Wick', p: [28.2, 5, -67.6], yaw: .4 }, nana: { name: 'Nana', p: [-24.2, 3.8, 77.4], yaw: .72 }, june: { name: 'June', p: [205.0, 4.2, 74.4], yaw: -2.4 }
 };
 export const HOME = { gate: [72, 0, -9.6, PI], rest: [3.5, 0, 1.4, -1.9], door: [.4, 0, 6.0], box: [-20.2, 0, 18.6] };
