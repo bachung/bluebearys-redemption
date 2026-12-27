@@ -39,6 +39,7 @@ Choose Normal or Lethal on the title screen for either one.
 - **Finishes:** a light cut that frees a bear flows into a short finish: a spin, a kick, a tap on the nose, and others for each weapon. Dodge or parry and it lets go at once. The long scenes are kept for counters that settle it, and now and then for the last bear standing.
 - **No glint:** parry it for a big opening, or guard. A dodge works too, but it has to be late (bears follow an early one), and the opening is smaller.
 - **Heavies** drain the gold guard bar, hardest on the nearest bear (or the one you are locked on to). Once it breaks, switch to lights: they go much deeper, and a fresh bear takes two to four of them (a few more on Normal). Be quick, because it gets its guard back in about two seconds.
+- **Heavies chain:** each stance and weapon has three different heavies that follow on from each other, and you can mix them with lights. If you only swing heavies, the bears beside and behind you start answering them.
 - **Standoffs:** hold light attack, and let go when the bear lunges.
 
 | Stance or weapon | Best against | Feel |
@@ -64,6 +65,7 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
 - **Night watch:** hold a freed camp through seven waves, with its tricks laid out again and an odd upgrade after each wave. The last visitor is somebody you know.
+- **Camps call for help.** Eight or more bears live in most of them, with a few awake at first. If somebody raises the alarm, more come running. In twelve camps a last group turns up when you think it is over. If nobody heard you, they walk in unaware.
 - Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools, the searchlight and the cannon.
 - **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places. It only works on a bear standing on a real ledge, and the yarn takes a few seconds to wind back in.
 - Bluebeary is all smiles until a fight starts.
@@ -118,6 +120,8 @@ Open **Graphics** from the title screen or the pause menu. The picture stays liv
 - **Auto** starts at High (Medium on touch screens) and lowers resolution, then detail, if the frame rate drops.
 - **Low, Medium, High and Ultra** are fixed presets. Changing any single option makes it Custom.
 - If it runs slowly, lower resolution and fur first, then floor reflections.
+
+Camera distance, screen shake and text size are in the pause menu.
 
 ## Run it locally
 
