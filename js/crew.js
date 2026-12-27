@@ -40,11 +40,40 @@ export const CREW = {
   counter: [{ t: 'brawler', p: [-70, -35.5], y: 7, yaw: 5.3, turn: 0.9 }],
   mat: [{ t: 'brawler', p: [-50, 74.5], yaw: 0, turn: 1 }]
 };
-/** These only come if somebody shouts. A camp taken quietly never meets them. */
+/** Out on the road, past the first few lands: enough of them to stand round you. */
+export const ROAD = {
+  flue: [{ t: 'shield', p: [26, -19], y: -2.6, yaw: -0.8, turn: .8 }],
+  crumbs: [{ t: 'thrower', p: [-63.5, -16.5], y: 5.2, yaw: -1.2, turn: .8 }],
+  mop: [{ t: 'blade', p: [-56, -6.5], y: 0, yaw: -1.3, turn: .8 }],
+  platform: [{ t: 'brawler', p: [-40, -41], y: 0, yaw: 1, turn: .8 }, { t: 'thrower', p: [-37.5, -41], y: 0, yaw: -1, turn: .8 }],
+  hill: [{ t: 'shield', p: [-28, -57], y: 5, yaw: 1.4, turn: .8 }, { t: 'cub', p: [-27, -58.5], y: 5, yaw: 0.3, turn: .8 }],
+  dust: [{ t: 'thrower', p: [10, -47], y: 5, yaw: 2.7, turn: .8 }],
+  tub: [{ t: 'shield', p: [-71, 77], y: 3.72, yaw: -1, turn: .8 }],
+  ridge: [{ t: 'brawler', p: [3.5, -76.5], y: 9.33, yaw: -2.9, turn: .8 }, { t: 'shield', p: [4.5, -78.5], y: 8.89, yaw: -1.1, turn: .8 }],
+  step: [{ t: 'blade', p: [33, -70], y: 5, yaw: 0.3, turn: .8 }],
+  shore: [{ t: 'brawler', p: [-63, 93], y: 0.3, yaw: 2.7, turn: .8 }, { t: 'thrower', p: [-61, 92], y: 0.3, yaw: -1.9, turn: .8 }],
+  sofa: [{ t: 'blade', p: [-7, 81.5], y: 0, yaw: 2.6, turn: .8 }],
+  road: [{ t: 'blade', p: [164.5, 37], y: 4.29, yaw: 0, turn: .8 }, { t: 'brawler', p: [166, 38], y: 5.03, yaw: -1.2, turn: .8 }],
+  ford: [{ t: 'cub', p: [158.5, 65.5], y: 0.56, yaw: -2.7, turn: .8 }, { t: 'brawler', p: [160.5, 64], y: 0.67, yaw: -1.5, turn: .8 }],
+  henge: [{ t: 'thrower', p: [207, -11.5], y: 4.6, yaw: 1, turn: .8 }, { t: 'brawler', p: [208, -6.5], y: 4.6, yaw: 2.9, turn: .8 }],
+  horse: [{ t: 'blade', p: [204.5, 70.5], y: 4.19, yaw: 0.6, turn: .8 }, { t: 'cub', p: [206.5, 71], y: 4.2, yaw: -1, turn: .8 }],
+  needle: [{ t: 'thrower', p: [167.5, -46], y: 1.33, yaw: -1.5, turn: .8 }, { t: 'brawler', p: [164.5, -44], y: 1.64, yaw: 2.5, turn: .8 }],
+  bridge: [{ t: 'blade', p: [154, -62], y: 0.93, yaw: 1.6, turn: .8 }, { t: 'brawler', p: [155, -64], y: 1.23, yaw: 0.2, turn: .8 }],
+  spools: [{ t: 'shield', p: [171, -132.5], y: 4.04, yaw: 1.4, turn: .8 }, { t: 'thrower', p: [169.5, -134.5], y: 4.12, yaw: 0.9, turn: .8 }],
+  lane: [{ t: 'shield', p: [164.5, 107], y: 0.12, yaw: -0.1, turn: .8 }, { t: 'thrower', p: [167.5, 109], y: 0.22, yaw: -1.5, turn: .8 }],
+  gourds: [{ t: 'thrower', p: [166, 149.5], y: 1.99, yaw: -0.6, turn: .8 }, { t: 'blade', p: [163.5, 152], y: 1.1, yaw: 2.2, turn: .8 }],
+  stile: [{ t: 'shield', p: [196.5, 166.5], y: 1.35, yaw: -0.6, turn: .8 }],
+  dunes: [{ t: 'shield', p: [240, 56.5], y: 1.91, yaw: -2.5, turn: .8 }, { t: 'blade', p: [238, 57], y: 1.84, yaw: 2.6, turn: .8 }],
+  tide: [{ t: 'shield', p: [284, 42], y: 0.44, yaw: 3.1, turn: .8 }, { t: 'thrower', p: [282, 42], y: 0.54, yaw: 2.2, turn: .8 }],
+  pier: [{ t: 'shield', p: [302, 49], y: 0.55, yaw: 0.1, turn: .8 }],
+  shelf: [{ t: 'shield', p: [-23, 97], y: 0, yaw: -2.7, turn: .8 }]
+};
+/** These only come if somebody blows the horn. A camp taken quietly never meets them. */
 export const HELP = {
   till: ['brawler', 'brawler'], loft: ['brawler', 'blade'], soap: ['shield', 'brawler', 'thrower'], bench: ['brawler', 'blade', 'cub'], ring: ['brawler', 'brawler', 'shield'], tree: ['brawler', 'brawler', 'blade'], counter: ['brawler', 'blade'], field: ['brawler', 'shield'],
   pots: ['brawler', 'sledger', 'brawler'], mat: ['brawler', 'shield'], picnic: ['brawler', 'lance', 'cub'], wheels: ['brawler', 'brawler', 'lance'], stock: ['brawler', 'blade', 'brawler'], mill: ['brawler', 'brawler', 'blade'], cradle: ['brawler', 'snare', 'brawler'],
   lookout: ['brawler', 'blade', 'shield'], crow: ['brawler', 'crow', 'brawler'], barn: ['brawler', 'lance', 'brawler'], sails: ['brawler', 'blade', 'shield'], castle: ['brawler', 'shield', 'blade', 'brawler'], chairs: ['brawler', 'blade', 'brawler'], ship: ['brawler', 'blade', 'shield']
 };
 for (const k in CREW) (CAMPS[k] || STRAYS[k]).squad.push(...CREW[k]);
+for (const k in ROAD) STRAYS[k].squad.push(...ROAD[k]);
 for (const k in HELP) CAMPS[k].help = HELP[k];

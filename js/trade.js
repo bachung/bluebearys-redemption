@@ -148,7 +148,7 @@ Player.prototype.deflect = function (foe, away, src, knock) {
   this.inv = Math.max(this.inv, .30); this.gain(7); this.guardT = 9; this.thread = Math.min(100, this.thread + 4); this.vibK = .008; this.bear.impact(away.x, away.z, knock ? .7 : .4); if (foe) { foe.vibK = .012; foe.bear.impact(-away.x, -away.z, .7); }
   const s = q === 'L' ? -1 : 1, y = yawTo(this.pos, src); this.kb.copy(away).multiplyScalar(knock ? 2.6 : .7); fwd(y + Math.PI / 2, c); if (met && floor(this, a.copy(c).multiplyScalar(s), .3)) this.kb.addScaledVector(c, s * 1.5);
   this.bear.tip(a, .4); const p = met ? where(this, foe, V()).clone() : a.clone(); if (met) { meet(this, foe, 'parryHit', .10); this.met.hold = .45; }
-  G.audio.play('block', 1.15); G.fx.star(p, .5, [2.0, 1.8, 1.4], .13); G.fx.sparks(p, fwd(y - s * Math.PI / 2, b).setY(.35), 18, [3.2, 2.3, 1.1], 6.5); G.fx.dust(this.pos, 3, .5); G.stop(.05); G.shake(.14); G.cam.punch?.(-2.5); G.input.rumble(.5, 80, .7); G.stats.turns = (G.stats.turns || 0) + 1; G.hud.teach('turn'); return 'turn';
+  G.audio.play('block', .95); G.fx.star(p, .34, [1.2, 1.15, 1.1], .10); G.fx.sparks(p, fwd(y - s * Math.PI / 2, b).setY(.35), 9, [1.7, 1.5, 1.2], 5); G.fx.dust(this.pos, 3, .5); G.stop(.05); G.shake(.14); G.cam.punch?.(-2.5); G.input.rumble(.5, 80, .7); G.stats.turns = (G.stats.turns || 0) + 1; G.hud.teach('turn'); return 'turn';
 };
 const hit = Dyed.prototype.strike;
 Dyed.prototype.strike = function (dt) {
@@ -158,10 +158,10 @@ Dyed.prototype.strike = function (dt) {
 };
 /** Its blow has been led aside. */
 Foe.prototype.led = function (P, n) {
-  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 30 : this.gdM * .34; this.gdT = 2.4; this.barT = 4;
+  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 40 : this.gdM * .34; this.gdT = 2.4; this.barT = 4;
   if (this.gd <= 0) { this.shatter(dir); if (q && !this.boss) reel(P, this, n); return; }
   if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); this.opnT = G.time + .5; jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
-  this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = 1; this.opnT = G.time + 1; this.cool = Math.max(this.cool, .5); G.rest(.2);
+  this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = G.D.str > 1 ? 1 : 0; this.opnT = G.time + 1; this.ledT = G.time + 1.6; this.cool = Math.max(this.cool, .5); G.rest(.2);
   const s = q ? (q[0] === 'L' ? 1 : -1) : 0; this.kb.copy(fwd(dir, a)).multiplyScalar(q?.[0] === 'T' ? -1.4 : .5).addScaledVector(fwd(dir + Math.PI / 2, b), s * (q?.[0] === 'T' ? 1.8 : 1.7));
 };
 

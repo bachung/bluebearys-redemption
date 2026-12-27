@@ -21,7 +21,7 @@ export const ACTS = {
   barn: { n: 'Harvest Home', l: 'They were standing there the whole time.', f: [{ t: 'lance', hp: 1.25, gd: 1.1, scale: 1.12, cape: ['#a8752c', '#5e3d12'] }, { t: 'crow', x: -1.9, z: -.4 }, { t: 'crow', x: 1.9, z: -.4 }] },
   castle: { n: 'The King’s Bucket', l: 'It is on his head. Do not mention it.', duel: 14, f: [{ t: 'hammer', scale: 1.28, hp: 1.5, gd: 1.2, cape: ['#6b3fa0', '#d9b25a'] }, { t: 'shield', x: -1.6, z: -1.0 }, { t: 'blade', x: 1.6, z: -1.0 }] }
 };
-for (const k in ACTS) if (CAMPS[k].help) CAMPS[k].help = CAMPS[k].help.slice(0, k === 'castle' ? 2 : 1);
+for (const k in ACTS) if (CAMPS[k].help) CAMPS[k].help = CAMPS[k].help.slice(0, k === 'till' ? 1 : 2);
 const o = {}; for (const k of ['done_', 'relief']) o[k] = Quest.prototype[k];
 Object.assign(Quest.prototype, {
   done_(s) { const A = ACTS[s.id]; if (!A || s.trial || !s.camp || s.act) return o.done_.call(this, s); s.act = 1; s.wave = 1; s.more = []; s.actQ = !s.heard; this.after_(1.5, () => { if (this.state === 'play' && s.up && this.squads.includes(s)) this.curtainUp(s, A); }); },

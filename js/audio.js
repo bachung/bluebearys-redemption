@@ -114,6 +114,7 @@ export class Audio {
       case 'ui': this.box(t, 880, .12); break;
       case 'huh': this.tn(t, { f: 290 * k * v, f2: 470 * k, ty: 'triangle', a: .03, d: .22, g: .20, rev: .4 }); this.tn(t, { f: 580 * k * v, f2: 930 * k, a: .03, d: .18, g: .05, rev: .5 }); break;
       case 'alert': for (const [f, d] of [[740, 0], [784, 9]]) this.tn(t, { f, f2: f * 1.5, ty: 'sawtooth', a: .008, d: .26, g: .09, rev: .6, det: d }); this.taiko(t, .9); break;
+      case 'toot': for (const [q, at, d] of [[1, 0, .34], [1.5, .54, .40], [2, 1.08, .85]]) for (const [m, g, ty, det] of [[1, .13, 'triangle', 0], [1, .035, 'sawtooth', 6], [2, .045, 'triangle', -4], [3, .016, 'sine', 0]]) this.tn(t + at, { f: 261.6 * q * m * .985, f2: 261.6 * q * m, ty, a: .035, d, g, rev: .7, det }); this.nz(t, { f: 900, f2: 1500, q: 1.2, a: .03, d: .2, g: .08, rev: .4 }); break;
       case 'call': for (const d of [0, 13]) this.tn(t, { f: 210 * k, f2: 330 * k, ty: 'sawtooth', a: .04, d: .34, g: .11, rev: .5, det: d }); this.nz(t, { f: 700 * k, f2: 1100 * k, q: 1.5, a: .04, d: .28, g: .22, rev: .4 }); break;
       case 'whistle': for (const [f, g] of [[1960, .10], [2076, .07], [2940, .03]]) this.tn(t, { f: f * .985, f2: f * 1.03, a: .06, d: .44, g: g * k, rev: .5 }); this.nz(t, { f: 5200, q: 1.2, a: .05, d: .42, g: .10 * k, rev: .3 }); break;
       case 'simmer': this.nz(t, { f: 1500 * v, q: 5, a: .002, d: .05, g: .22 * k }); this.tn(t, { f: 1240 * v, ty: 'triangle', a: .001, d: .05, g: .035 * k, rev: .3 }); this.nz(t, { f: 420, f2: 760, q: .9, a: .06, d: .16, g: .12 * k }); break;
