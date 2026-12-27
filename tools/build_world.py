@@ -174,6 +174,7 @@ elif MODE=='export':
             k_=k_*(1. if q=='gs' else .6);k_=k_[...,None] if q=='g' else k_;Z[q]=(Z[q]*(1-k_)+e_*k_).astype(np.float32)
         nx,ny,nz=Z['dim'];g_=np.linspace(0,1,nz if side!='e' else nx);d_=(-28-(r.b[2]+g_*(r.b[3]-r.b[2]))) if side=='n' else (r.b[2]+g_*(r.b[3]-r.b[2])-92) if side=='s' else r.b[0]+g_*(r.b[1]-r.b[0])-224;k_=ease(d_);k_=k_[None,:,None] if side!='e' else k_[None,None,:]
         vs=Z['vis'].reshape(ny,nz,nx);lit=float(np.clip(E_.mean() if E_.ndim==1 else .8,.6,1));Z['vis']=(vs*(1-k_)+np.maximum(vs,lit)*k_).reshape(-1);print('border light joined',side)
+    shade=(lambda c:np.sqrt(np.asarray(c)**2+(np.array((.27,.275,.29))**2))) if RN=='wood' else lambda c:c   # under the firs the deepest shade is lifted a little, so a fight there can be read
     a,nv,nt=extract(Gm,ground_uv(Gm));parts.append(('ground',a,{'lm':'g'}));print('ground',nv,nt);a,nv,nt=extract(Tm,uvT);parts.append(('struct',a,{'lm':'t'}));print('struct',nv,nt)
     if Em:a,nv,nt=extract(Em);parts.append(('emit',a,{}))
     by={}
@@ -190,9 +191,9 @@ elif MODE=='export':
                 for s in(-1,1):
                     m=np.roll(g,s,ax);sl=[slice(None)]*3;sl[ax]=0 if s==1 else -1;m[tuple(sl)]=0;acc+=np.roll(A_*g[...,None],s,ax)*(m>0)[...,None];cn+=m
             nw=(~good)&(cn>0);A_[nw]=acc[nw]/cn[nw][:,None];good|=nw
-        v=A_.reshape(-1,7);c=np.sqrt(np.clip(v[:,:3]/LMAX,0,1))*255;parts.append(('vol',dict(a=('u8',np.round(np.c_[c,v[:,6]*255])),b=('u8',np.round(np.c_[np.clip(v[:,3:6]*.5+.5,0,1)*255,np.full(len(v),255)]))),{}));print('volume mean',avg.mean(0),'max',avg.max())
+        v=A_.reshape(-1,7);c=np.sqrt(np.clip(shade(v[:,:3])/LMAX,0,1))*255;parts.append(('vol',dict(a=('u8',np.round(np.c_[c,v[:,6]*255])),b=('u8',np.round(np.c_[np.clip(v[:,3:6]*.5+.5,0,1)*255,np.full(len(v),255)]))),{}));print('volume mean',avg.mean(0),'max',avg.max())
         for k,n in(('g','ground'),('t','struct')):
-            L=Z[k];h,w_=L.shape[:2];rgb,sm=lightmap.tidy(L,Z[k+'s'],*((None,None,1.0) if k=='g' else (Tm,uvT,.8)));print(k,'p50',np.percentile(rgb,50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
+            L=Z[k];h,w_=L.shape[:2];rgb,sm=lightmap.tidy(L,Z[k+'s'],*((None,None,1.0) if k=='g' else (Tm,uvT,.8)));rgb=shade(rgb);print(k,'p50',np.percentile(rgb,50),'p99.9',np.percentile(rgb,99.9),'sun>.1',(sm>.1).mean())
             Image.fromarray(np.uint8(np.sqrt(np.clip(rgb/LMAX,0,1))[::-1]*255+.5)).save(f'{A}/w_{RN}_{k}.webp',quality=90,method=6);Image.fromarray(np.uint8(np.clip(sm,0,1)[::-1]*255+.5)).resize((w_,h)).save(f'{A}/w_{RN}_{k}s.webp',quality=82,method=6)
     head=dict(name=RN,b=r.b,lmax=LMAX,sun=r.sun,sky=r.sky,col=[[c[0],*[round(float(v),3) for v in c[1:]]] for c in r.col],marks=r.marks,hide=[[round(float(v),2) for v in h] for h in r.hide],glows=[[round(float(v),2) for v in(x,h,z)]+[round(float(v),2) for v in c]+[round(float(p),2)] for x,z,h,c,p in r.lights],vol=dict(min=[x0,Y0,z0],step=[VS[0],VS[2],VS[1]],dim=[nx,ny,nz] if not ok else [int(v) for v in Z['dim']],baked=bool(ok)),water=getattr(r,'water',None))
     if hasattr(r,'terrain'):t=r.terrain;h=t['h'];head['terrain']=dict(x0=t['x0'],z0=t['z0'],step=t['step'],nx=h.shape[1],nz=h.shape[0]);parts.append(('terrain',dict(h=('q16',h.reshape(-1,1))),{}));parts.append(('grass',dict(d=('u8',np.round(r.grass[0]*255).reshape(-1,1)),t=('u8',np.round(r.grass[1]*255).reshape(-1,1)),**({'f':('u8',np.round(r.flowers*255).reshape(-1,1))} if hasattr(r,'flowers') else {})),{}))

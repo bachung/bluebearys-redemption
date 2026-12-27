@@ -135,7 +135,12 @@ def wood():
     deck(r,X-6.6,Z+4.6,3.2,2.6,H+3.1,.25,rail=('n','w'));r.ramp(X+1.6,Z+7.2,H,X-3.6,Z+5.4,H+3.1,1.5,PALE)
     for k in range(5):r.put('pencillog',X-7.2+.5*(k==3),Z-3.6-.98*(k%3)+.5*(k>2),H+(.80 if k>2 else 0),.12,.95,C6[k])   # stacked ready
     with T.push(P(X+7.6,Z-4.0,H,.5)):   # the great sharpener
-        T.of(METAL).prism([(-1.8,-.9),(1.8,-.9),(1.5,.9),(-1.5,.9)],2.3,ONE*.62,None,bev=.10);T.of(GLOSS).box((0,-.06,2.36),(3.1,.62,.10),ONE*.9,rot('x',.12),bev=.02);T.of(METAL).cyl(.17,.14,GOLD,mv(0,0,2.42),12);T.of(WOOD)
+        T.of(METAL).prism([(-1.8,-.9),(1.8,-.9),(1.5,.9),(-1.5,.9)],2.3,ONE*.62,None,bev=.10);T.of(GLOSS).box((0,-.06,2.36),(3.1,.62,.10),ONE*.9,rot('x',.12),bev=.02);T.of(METAL).cyl(.17,.14,GOLD,mv(0,0,2.42),12)
+        for y,R_ in((-.9,rot('x',pi/2)),(.9,rot('x',-pi/2))):   # a pencil hole with a brass collar on each face, under a red maker's plate
+            T.of(METAL).cyl(.62,.10,GOLD*.9,mv(-.55,y,1.05)@R_,20);T.of(GLOSS).cyl(.46,.12,ONE*.02,mv(-.55,y,1.05)@R_,20);T.of(GLOSS).box((.85,y,1.45),(.95,.10,.62),CRIM,None,bev=.03);T.of(METAL).box((.85,y*1.06,1.45),(.62,.06,.10),GOLD,None,bev=.01);T.of(METAL).box((0,y,.16),(2.9,.10,.22),ONE*.34,None,bev=.02)
+        for x,t_ in((-1.68,.16),(1.68,-.16)):   # ridges to hold on to
+            for k in range(5):T.of(METAL).box((x,0,.55+.32*k),(.16,1.35,.14),ONE*.40,rot('z',t_),bev=.03)
+        T.of(WOOD)
         for k in range(16):a=k*.55;T.tube(curve([((.55+.05*k)*cos(a)-2.4,(.55+.05*k)*sin(a)-1.9,.10+.05*(k%4)),((.75+.05*k)*cos(a+.5)-2.4,(.75+.05*k)*sin(a+.5)-1.9,.32+.05*(k%3)),((.6+.05*k)*cos(a+1.1)-2.4,(.6+.05*k)*sin(a+1.1)-1.9,.12)],6),.05,srgb('#e2bd86') if k%3 else C6[k%6],4)
     r.cbox(X+7.6,Z-4.,1.8,.95,H,H+2.4,.5);r.put('brazier',X+.4,Z-.4,None,0,1.1);r.put('crate',X+7.4,Z+4.4,None,.3,1.1);r.put('crate',X+8.6,Z+3.4,None,.8,1.0);r.put('bucket',X-9.2,Z-.4,None);r.put('bigspool',X+4.2,Z+8.6,None,0,.9,GREEN);r.put('banner',X-6.6,Z+2.0,H+3.0,.25,.62,None,False)
     # the pile on the bank is only held by a rope: the pile itself is put there by the game
