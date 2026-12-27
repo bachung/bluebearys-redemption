@@ -47,9 +47,9 @@ export class Input {
   release(a) { this.down[a] = 0; }
   poll(dt) {
     this.lookT += dt; const k = this.keys; const calm = this.still; let x = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), y = (k.KeyS ? 1 : 0) - (k.KeyW ? 1 : 0); if (!calm) { x += (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0); y += (k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0); } const turn = (k.KeyX ? 1 : 0) - (k.KeyZ ? 1 : 0); if (turn) { this.lx += turn * dt * 2.6; this.lookT = 0; }
-    x += this.touch.x; y += this.touch.y; const gp = this.pick(); this.rx = this.scr = 0;
+    x += this.touch.x; y += this.touch.y; const gp = this.pick(); this.rx = this.scr = this.scx = 0;
     if (gp) {
-      const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, gx = dz(gp.axes[0]), gy = dz(gp.axes[1]), six = this.padInfo.raw && gp.axes.length > 4, rx = dz(gp.axes[six ? 3 : 2] || 0), ry = dz(gp.axes[six ? 4 : 3] || 0); if (gx || gy || rx || ry) this.set('pad'); x += gx; y += gy; this.rx = rx; this.scr = ry; this.lx += rx * Math.abs(rx) * dt * 3.6 * this.sens; this.ly += ry * Math.abs(ry) * dt * 2.2 * this.sens; if (rx || ry) this.lookT = 0;
+      const dz = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, gx = dz(gp.axes[0]), gy = dz(gp.axes[1]), six = this.padInfo.raw && gp.axes.length > 4, rx = dz(gp.axes[six ? 3 : 2] || 0), ry = dz(gp.axes[six ? 4 : 3] || 0); if (gx || gy || rx || ry) this.set('pad'); x += gx; y += gy; this.rx = rx; this.scr = ry; this.scx = rx; this.lx += rx * Math.abs(rx) * dt * 3.6 * this.sens; this.ly += ry * Math.abs(ry) * dt * 2.2 * this.sens; if (rx || ry) this.lookT = 0;
       const st = gp.buttons.map(b => b.pressed || b.value > .5); if (six) { st[100] = gp.axes[5] > .3; st[101] = gp.axes[2] > .3; }
       if (this.padInfo.raw && gp.axes.length > 7) { const h = gp.axes[9], q = h === undefined ? -1 : Math.round((h + 1) * 3.5), o = q >= 0 && q < 8 && Math.abs(q / 3.5 - 1 - h) < .06 ? q : -1; st[112] = gp.axes[7] < -.5 || [7, 0, 1].includes(o); st[113] = gp.axes[7] > .5 || [3, 4, 5].includes(o); st[114] = gp.axes[6] < -.5 || [5, 6, 7].includes(o); st[115] = gp.axes[6] > .5 || [1, 2, 3].includes(o); }
       const now = performance.now(); for (const i in st) {

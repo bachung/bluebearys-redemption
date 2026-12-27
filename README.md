@@ -1,6 +1,6 @@
 # Bluebeary's Redemption
 
-A third-person sword-fighting game that runs in the browser. You are a gray-blue plush bear with a glowing katana, and the other toys in the workshop have been dyed red.
+A third-person sword-fighting game that runs in the browser. You are a grey-blue plush bear with a glowing katana, and the other toys in the workshop have been dyed red.
 
 ![Title screen](docs/title.jpg)
 
@@ -76,7 +76,7 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - **Tell it again:** after the ending, start the story over at dawn with everything you have learned. The bears have been practising.
 - **The notice board** in the workshop has nine posters, each for a red bear with a name and a trick: one who steps back from quick cuts, two who swing in turn, one who only pretends to give up, one who digs. Take a poster down, then go and find them. Bring all nine home for a hat.
 - **Chapters.** Start the story further in from the title screen: after the Till, at the way up to the rest of the house, before Big Red, or the morning after.
-- **Quiet spots** are cushions with a view, one in each part of the house and the country round it. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
+- **Quiet spots** are nine cushions with a view, in the house, the garden and out in the country. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
 - **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
 - **Photo mode** is in the pause menu, with poses and faces.
 

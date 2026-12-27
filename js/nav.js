@@ -16,7 +16,7 @@ export class Menus {
   home() { const s = this.top, L = this.items(), m = this.mem.get(s.el); this.focus(L.includes(m) ? m : s.first && L.includes(s.first()) ? s.first() : L[0]); }
   tick(dt) {
     const I = this.input, N = I.takeNav(), s = this.S.find(s => s.open()) || null, pad = I.device === 'pad'; if (s !== this.top) { this.top = s; if (s && !s.hold?.()) { if ((pad || (I.device === 'kb' && performance.now() - this.clickT > 600)) && !s.title) root.classList.add('nav'); if (!s.title && !s.el.contains(document.activeElement) || this.mem.has(s.el)) this.home(); } this.hint(); }
-    if (!s || s.hold?.()) return; const r = s.scroll && document.getElementById(s.scroll); if (r && I.scr) r.scrollTop += I.scr * Math.abs(I.scr) * dt * 1500;
+    if (!s || s.hold?.()) return; const r = s.scroll && document.getElementById(s.scroll); if (r && I.scr) r.scrollTop += I.scr * Math.abs(I.scr) * dt * 1500; if (r && s.pan && I.scx) r.scrollLeft += I.scx * Math.abs(I.scx) * dt * 1500;
     for (const n of N) { const b = n & 63, was = root.classList.contains('nav'); root.classList.add('nav'); if (!was) this.hint(); this.key(b, n > 63, s); if (this.S.find(s => s.open()) !== s) return; }
   }
   key(b, rep, s) {

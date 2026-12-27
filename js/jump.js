@@ -86,7 +86,7 @@ ACT.add('jump');
 Quest.prototype.ripBtn = function (y) {
   const P = this.player, I = this.input; if (!this.story || I.device !== 'pad' || Object.entries(I.custom).some(([id, a]) => id[0] === 'g' && a === 'rip')) return false;
   if (P.fell || P.y > .3 || ['air', 'jcut', 'swing', 'zip', 'yank'].includes(P.st) || (y?.t === 'yank' && this.lockT === y.e)) return false;
-  if (!this.foes.some(e => !e.dead && !e.calm && Math.abs(e.gy - P.gy) < 1.6 && dist(e.pos, P.pos) < 8)) return false; return P.rip >= 100 || !y || !!y.mute || y.t === 'zip' || y.t === 'swing';
+  if (!this.foes.some(e => !e.dead && !e.calm && e.st !== 'burrow' && Math.abs(e.gy - P.gy) < 1.6 && dist(e.pos, P.pos) < 8)) return false; return P.rip >= 100 || !y || !!y.mute || y.t === 'zip' || y.t === 'swing';
 };
 { const Q = Quest.prototype, cmd = Q.command; Q.command = function (a) {
   const P = this.player, I = this.input, st = this.story, k = this.ask, T = P.st === 'sneak' || P.st === 'drop' || P.st === 'tug', hot = st && this.foes.some(e => !e.dead && !e.calm && dist(e.pos, P.pos) < 11), pass = b => { const r = cmd.call(this, b); return r === false ? b : r; };

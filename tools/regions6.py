@@ -100,7 +100,7 @@ def wood():
     # ---- needles stand in clumps, like bamboo; firs fill in between
     pts=[]
     def free(x,z,d):return all((x-a)**2+(z-c)**2>(d+e)**2 for a,c,e in pts)
-    clumps=[(x,z) for x,z in((156,-46),(176,-47),(143,-66.5),(153,-74),(165,-59),(162,-78),(176,-88),(201,-70),(205,-82),(184,-101),(160,-112),(150,-97),(141,-101),(122,-104),(124,-117),(150,-128),(126,-137),(168,-124),(177,-134),(204,-137),(212,-119),(212,-97),(196,-54),(209,-47),(182,-34),(196,-34),(142,-36),(128,-48),(118,-62),(116,-93),(158,-140),(172,-116),(214,-74),(148,-86))]
+    clumps=[(x,z) for x,z in((156,-46),(176,-47),(143,-66.5),(153,-74),(165,-59),(162,-78),(176,-88),(201,-70),(205,-82),(184,-101),(160,-112),(150,-97),(141,-101),(122,-104),(124,-117),(150,-128),(126,-137),(168,-124),(204,-137),(212,-119),(212,-97),(196,-54),(209,-47),(182,-34),(196,-34),(142,-36),(128,-48),(118,-62),(116,-93),(158,-140),(172,-116),(214,-74),(148,-86))]
     for i,(a,c) in enumerate(clumps):
         for k in range(5+i%3):
             t=k*2.4+i;d=1.05*math.sqrt(k)*1.5;x,z=a+d*cos(t),c+d*sin(t)
@@ -308,7 +308,7 @@ def fields():
         if i%2==0 and not(5<=i<=7):x,z=X+5.2*cos(a),Z+5.2*sin(a);T.of(WOOD).cyl(.06,.9,PALE*.9,P(x,z,GA),6)
         if i%4==2:x,z=X+4.9*cos(a),Z+4.9*sin(a);T.of(WOOD).tube([(x,-z,GA-.2),(X+3.3*cos(a),-(Z+3.3*sin(a)),GA-2.4)],.12,DARK,6)
     r.ramp(X+1.6,Z+14.6,h2(X+1.6,Z+14.6),X+1.4,Z+5.0,GA,1.5,PALE)
-    X,Z=WIND;r.put('brazier',X+2.6,Z-1.2,None,0,1.1);r.put('sandbag',X+5.4,Z-6.4,None,.3,1.5);r.put('sandbag',X+4.2,Z-7.2,None,.8,1.5);r.put('sandbag',X+4.9,Z-6.8,H+.62,.5,1.4);r.put('cart',X+4.4,Z+7.4,None,2.4);r.put('crate',X-3.2,Z-8.6,None,.3,1.1);r.put('basket',X+8.2,Z+2.8,None);r.put('hayroll',X-1.6,Z+9.4,None,1.2,1.1);r.put('banner',X-8.6+3.9,Z-2.2,H+4.3,pi/2,.6,None,False)
+    X,Z=WIND;r.put('brazier',X+2.6,Z-1.2,None,0,1.1);r.put('sandbag',X+5.4,Z-6.4,None,.3,1.5);r.put('sandbag',X+4.2,Z-7.2,None,.8,1.5);r.put('sandbag',X+4.9,Z-6.8,H+.62,.5,1.4);r.put('cart',X+4.4,Z+7.4,None,2.4);r.put('crate',X-3.2,Z-8.6,None,.3,1.1);r.put('basket',X+7.0,Z+2.2,None);r.put('hayroll',X-1.6,Z+9.4,None,1.2,1.1);r.put('banner',X-8.6+3.9,Z-2.2,H+4.3,pi/2,.6,None,False)
     # ---- the Straw King's ring, trodden into the corn
     X,Z=KING;H=4.2;k=0
     for a in np.arange(0,2*pi,.155):
@@ -444,7 +444,7 @@ def shore():
     for s in(-1.6,1.6):r.put('pencil',X+s-.2,Z+9.6,None,0,1.32,None,True)
     # ---- the jetty, and the round end of it
     X,Z=JET;y=.55
-    for i in range(38):x=294.5+i*.62;r.box(x,Z,.54,3.2+.4*(i%2),y-.13,y,PALE*q.uniform(.8,1.02),0,solid=False,bev=.03);
+    for i in range(27):x=294.5+i*.616;r.box(x,Z,.54,3.2+.4*(i%2),y-.13,y,PALE*q.uniform(.8,1.02),0,solid=False,bev=.03);
     r.cbox(302.6,Z,8.6,1.6,y-.4,y);[r.put('lollypost',x,Z+s*1.9,y-1.9,pi/2,1.,[CRIM,CREAM][k%2]) for k,x in enumerate((298,303.,308.)) for s in(-1,1)];r.ramp(290.4,Z,h2(290.4,Z),294.4,Z,y,3.2,PALE,ticks=False)
     n=30
     for i in range(n):b=-10.2+(i+.5)*20.4/n;w=math.sqrt(max(.1,10.2**2-b*b));r.box(X,Z+b,2*w,20.4/n-.04,y-.13,y,PALE*q.uniform(.78,1.0),0,solid=False,bev=.03);r.cbox(X,Z+b,w,20.4/n/2+.01,y-.4,y)
@@ -456,7 +456,7 @@ def shore():
     r.put('gardenlamp',X-9.2,Z-2.6,y,0,.9);r.put('gardenlamp',X-9.2,Z+2.6,y,0,.9);r.put('gardenlamp',X+8.4,Z-4.2,y,0,.9);r.put('gardenlamp',X+8.4,Z+4.2,y,0,.9)
     # ---- a torch, stood on its end, left on
     X,Z=TORCH;H=h2(X,Z)
-    for i in range(13):a=i*2.4;d=5.2+1.3*(i%3);x,z=X+d*cos(a),Z+d*.8*sin(a);(r.put(['boulder','rock','boulder'][i%3],x,z,h2(x,z)-.4,a,1.15) if x>X-3 or abs(z-82)>3 else None)
+    for i in range(13):a=i*2.4;d=5.2+1.3*(i%3);x,z=X+d*cos(a),Z+d*.8*sin(a);(r.put(['boulder','rock','boulder'][i%3],x,z,min(h2(x+1.5*cos(t),z+1.5*sin(t)) for t in(0,1.05,2.1,3.14,4.2,5.25))-.25,a,1.15) if x>X-3 or abs(z-82)>3 else None)
     T.of(GLOSS).lathe(soft([(0,0),(1.55,0),(1.6,.1),(1.6,6.2),(1.65,6.35),(2.25,7.4),(2.3,7.5),(2.3,8.3)],1),CRIM,P(X,Z,H-.2),32);T.of(METAL).lathe([(2.3,8.3),(2.4,8.35),(2.4,8.7),(2.25,8.75),(2.1,8.7)],ONE*.8,P(X,Z,H-.2),32);[T.of(METAL).lathe([(1.61,h_),(1.70,h_+.04),(1.70,h_+.20),(1.61,h_+.24)],ONE*.75,P(X,Z,H-.2),32) for h_ in(.4,3.2,5.9)];r.E.of(EMIT).cyl(2.12,.05,np.array((7.,5.4,3.)),P(X,Z,H+8.35),28)
     T.of(GLOSS).box((X-1.65,-Z,H+4.6),(.24,.5,1.0),GOLD,bev=.06);r.ccyl(X,Z,1.62,H-1,H+6.2);r.ccyl(X,Z,2.3,H+6.6,H+8.5);r.light(X,Z,H+10.2,(1.,.85,.6),16.)
     # pools left by the tide

@@ -158,6 +158,22 @@ elif MODE=='export':
     from scipy import ndimage as ndi
     f=f'{WK}/w_{RN}.npz';Z=dict(np.load(f)) if os.path.exists(f) else None;ok=Z is not None and len(Z['uvT'])==len(Tm.loops);print('baked light:',ok)
     uvT=Z['uvT'] if ok else np.zeros((len(Tm.loops),2),np.float32);parts=[]
+    # the lands are baked one at a time, so the shade of one land's trees stops dead at the border. Fade it in over the first steps instead: the light at the meadow's edge carries on for a while.
+    side=dict(wood='n',fields='s',shore='e').get(RN);near=f'{WK}/w_meadow.npz'
+    if ok and side and os.path.exists(near):
+        from scipy import ndimage as ndi
+        W_=14.;M_=np.load(near);mg=[110-.5,224+.5,-28-.5,92+.5];h_,w_=Z['gs'].shape;v_=(np.arange(h_)+.5)/h_;u_=(np.arange(w_)+.5)/w_;zz=-(-GU[3]+v_*(GU[3]-GU[2]));xx=GU[0]+u_*(GU[1]-GU[0])
+        mh,mw=M_['gs'].shape;mz=-(-mg[3]+(np.arange(mh)+.5)/mh*(mg[3]-mg[2]));mx=mg[0]+(np.arange(mw)+.5)/mw*(mg[1]-mg[0]);R_e=(mz>-26.5)&(mz<-22) if side=='n' else (mz>86)&(mz<90.5);C_e=(mx>218)&(mx<222.5)
+        ease=lambda d:(lambda t:1-t*t*(3-2*t))(np.clip(d/W_,0,1))
+        for q in('gs','g'):
+            E_=M_[q][R_e].mean(0) if side!='e' else M_[q][:,C_e].mean(1);E_=ndi.gaussian_filter1d(E_,10,axis=0)
+            if side!='e':
+                o_=np.argsort(mx);e_=np.stack([np.interp(xx,mx[o_],E_.reshape(len(mx),-1)[o_,c]) for c in range(E_.reshape(len(mx),-1).shape[1])],-1).reshape(w_,*E_.shape[1:]);k_=ease(-28-zz if side=='n' else zz-92)[:,None];e_=e_[None]
+            else:
+                o_=np.argsort(mz);e_=np.stack([np.interp(zz,mz[o_],E_.reshape(len(mz),-1)[o_,c]) for c in range(E_.reshape(len(mz),-1).shape[1])],-1).reshape(h_,*E_.shape[1:]);k_=ease(xx-224)[None,:];e_=e_[:,None]
+            k_=k_*(1. if q=='gs' else .6);k_=k_[...,None] if q=='g' else k_;Z[q]=(Z[q]*(1-k_)+e_*k_).astype(np.float32)
+        nx,ny,nz=Z['dim'];g_=np.linspace(0,1,nz if side!='e' else nx);d_=(-28-(r.b[2]+g_*(r.b[3]-r.b[2]))) if side=='n' else (r.b[2]+g_*(r.b[3]-r.b[2])-92) if side=='s' else r.b[0]+g_*(r.b[1]-r.b[0])-224;k_=ease(d_);k_=k_[None,:,None] if side!='e' else k_[None,None,:]
+        vs=Z['vis'].reshape(ny,nz,nx);lit=float(np.clip(E_.mean() if E_.ndim==1 else .8,.6,1));Z['vis']=(vs*(1-k_)+np.maximum(vs,lit)*k_).reshape(-1);print('border light joined',side)
     a,nv,nt=extract(Gm,ground_uv(Gm));parts.append(('ground',a,{'lm':'g'}));print('ground',nv,nt);a,nv,nt=extract(Tm,uvT);parts.append(('struct',a,{'lm':'t'}));print('struct',nv,nt)
     if Em:a,nv,nt=extract(Em);parts.append(('emit',a,{}))
     by={}
