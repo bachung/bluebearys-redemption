@@ -50,6 +50,7 @@ export class Field {
   }
   /** Distance along a ray before it meets something solid, up to L. */
   ray(ox, oy, oz, dx, dy, dz, L, pad = 0) {
+    if (!(L < 900)) return 0;   // somebody is nowhere at all: do not go looking for them
     let best = L; const st = ++this.stamp, x1 = ox + dx * L, z1 = oz + dz * L, i0 = Math.floor((Math.min(ox, x1) - pad) / CELL), i1 = Math.floor((Math.max(ox, x1) + pad) / CELL), j0 = Math.floor((Math.min(oz, z1) - pad) / CELL), j1 = Math.floor((Math.max(oz, z1) + pad) / CELL);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = this.g.get(key(i + 2048, j + 2048)); if (a) for (const o of a) {
       if (o.s === st || o.off) continue; o.s = st; const X = ox - o.x, Z = oz - o.z; let t0 = 0, t1 = best;

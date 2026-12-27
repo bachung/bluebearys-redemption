@@ -48,7 +48,7 @@ Object.assign(MOVES, {
     if (t > .98 && e.gone_ === 1) { e.gone_ = 2; const y0 = P.vel.length() > 1 ? Math.atan2(P.vel.x, P.vel.z) + PI : P.yaw + PI; let q = null; for (const a of [0, .5, -.5, 1, -1, 1.7, -1.7, 2.6, 3.1]) for (const r of [3.7, 3.0, 2.4]) { if (q) continue; const x = P.pos.x + Math.sin(y0 + a) * r, z = P.pos.z + Math.cos(y0 + a) * r; if (clear(G.field, x, z, e.home.y) && Math.hypot(x - e.home.x, z - e.home.z) < 8) q = [x, z]; } if (q) { e.pos.set(q[0], e.gy, q[1]); e.safe.copy(e.pos); e.lx = q[0]; e.lz = q[1]; } e.yaw = yawTo(e.pos, P.pos); e.bear.group.visible = true; e.hid = false; for (const c of e.cloth || []) c.visible = true; G.audio.play('sheath', .9, e.pos); G.smokeUp(e.pos, 26); G.fx.star(w1.copy(e.pos).lift(.8), 1.2, [1.2, 2.4, 1.5], .25); }
   } },
   /** Both ways, and then both ways again. */
-  thresh: { ...MOVES.sweep, cls: 'blue', str: 'thresh', more: 2, dmg: 17 },
+  thresh: { ...MOVES.sweep, cls: 'blue', str: 'thresh', more: 2, dmg: 14, late: .23 },
   toss: { rng: 12, min: 2.6, on: [.785, .80], dmg: 10, track: .74, shoot: e => e.g.hayfan(e, 3 + e.phase) },
   bombs: { rng: 12, min: 2.2, on: [.785, .80], dmg: 0, track: .74, shoot: e => e.g.bombard(e, 1 + e.phase) }
 });
@@ -158,7 +158,8 @@ export const Wild = {
   // -------------------------------------------------------------- one king and five heaps of straw
   scatterKing(e, t = 'straw', n = 6, R = 6.2) {
     const c = e.home, ph = rand(6.28), k = Math.random() * n | 0; this.fx.fluff(w1.copy(e.pos).lift(1), null, 60, STRAW, .07); this.puffStraw(e.pos); this.audio.play('rustle', 1.2); this.audio.play('gust', .8); this.shake(.3); this.dolls = { e, L: [], t: 0 }; e.token = false; e.vel.set(0, 0, 0); e.kb.set(0, 0, 0);
-    for (let i = 0; i < n; i++) { const a = ph + i * PI * 2 / n; let q = R, x, z; do { x = c.x + Math.sin(a) * q; z = c.z + Math.cos(a) * q; q -= .4; } while (q > 3.5 && !clear(this.field, x, z, c.y)); let d = e; if (i !== k) { d = this.drop(t, V(x, c.y + .5, z)); d.doll = true; d.minion = true; d.counted = true; d.boss = false; d.hp = d.max = 1; this.dolls.L.push(d); } d.pos.set(x, this.field.ground(x, z, c.y + 1), z); d.gy = d.pos.y; d.y = 0; d.fell = false; d.safe.copy(d.pos); d.lx = x; d.lz = z; d.yaw = yawTo(d.pos, c); d.st = 'scare'; d.t = 0; d.anim.play('scare', { fade: 0 }); d.bear.setFace('calm'); this.puffStraw(d.pos); }
+    for (let i = 0; i < n; i++) { const a = ph + i * PI * 2 / n; let q = R, x, z; do { x = c.x + Math.sin(a) * q; z = c.z + Math.cos(a) * q; q -= .4; } while (q > .8 && !clear(this.field, x, z, c.y)); if (!clear(this.field, x, z, c.y)) { x = c.x; z = c.z; }   // never off the edge of the floor
+      let d = e; if (i !== k) { d = this.drop(t, V(x, c.y + .5, z)); d.doll = true; d.minion = true; d.counted = true; d.boss = false; d.hp = d.max = 1; this.dolls.L.push(d); } const gy = this.field.ground(x, z, c.y + 1); d.pos.set(x, gy > -50 ? gy : c.y, z); d.gy = d.pos.y; d.y = 0; d.fell = false; d.safe.copy(d.pos); d.lx = x; d.lz = z; d.yaw = yawTo(d.pos, c); d.st = 'scare'; d.t = 0; d.anim.play('scare', { fade: 0 }); d.bear.setFace('calm'); this.puffStraw(d.pos); }
     this.lockT = null; this.hud.tip(t === 'straw' ? 'Six kings, and five of them are stuffing. Only one is looking at you' : 'Which one is Tom? The real one is watching you', 4.5);
   },
   puffStraw(p) { this.fx.fluff(w1.copy(p).lift(.8), UP, 26, STRAW, .06); this.fx.dust(p, 8, 1.2); },
