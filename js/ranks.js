@@ -19,6 +19,8 @@ export const Ranks = {
   },
   /** The more of them there are, the more hastily each was sewn: a crowd is dangerous together, not one by one. */
   many(e, s, n = (s.c?.squad?.length || 0) + (s.c?.help?.length || 0)) { if (n < 5 || e.boss || e.named || e.type === 'cub') return; const k = n > 8 ? .78 : n > 6 ? .84 : .90; e.hp = e.max = Math.round(e.max * k); e.gd = e.gdM = Math.round(e.gdM * (k + .04)); },
+  /** If they lose sight of you, this is where they go to wait: in the camp, not out where they came from. */
+  lodge(e, s) { const a = Math.random() * 6.28, r = 1.5 + Math.random() * 2.5, p = this.footing({ x: s.at.x + Math.sin(a) * r, z: s.at.z + Math.cos(a) * r }, s.at.y, []); if (p) { e.home.copy(p); if (e.job) { e.job = { ...e.job, p: [p.x, p.z], y: p.y }; } e.homeYaw = a; } },
   /** Help is on its way: two at a time, when there is room for them, from somewhere you are not looking. */
   helpers(dt) {
     this.hpT = (this.hpT || 0) - dt; if (this.hpT > 0) return; this.hpT = .5; const P = this.player; if (this.state !== 'play' || P.dead || this.sf || this.cut || this.talk) return;
@@ -26,7 +28,7 @@ export const Ranks = {
     for (const s of this.squads) {
       if (!s.camp || !s.up || !s.c.help) continue; s.more ??= [...s.c.help]; if (!s.more.length) continue; const hot = s.foes.filter(e => !e.dead && !e.calm); if (s.alert && hot.length) s.loud = (s.loud || 0) + .5; else if (!(s.heard && !s.left.size)) continue;
       if (dist(P.pos, s.at) > s.c.r + 12 || (s.left.size && s.loud < 9) || hot.length > 4 || this.time < (s.next_ || 0)) continue;
-      const add = []; for (let i = 0; i < 2 && s.more.length; i++) { const p = this.spot(11, 21, .55, true); if (!p || Math.abs(p.y - P.gy) > 1.6) break; const e = this.drop(s.more.shift(), p, s); e.st = 'stalk'; e.y = 0; e.t = 0; e.anim.play(null, { fade: 0 }); e.cool = rand(1.2, 2.4); e.yaw = yawTo(p, P.pos); e.pid = s.id + ':h' + s.more.length; e.hlp = true; add.push(e); }
+      const add = []; for (let i = 0; i < 2 && s.more.length; i++) { const p = this.spot(11, 21, .55, true); if (!p || Math.abs(p.y - P.gy) > 1.6 || Math.abs(p.y - s.at.y) > 2.2) break; const e = this.drop(s.more.shift(), p, s); e.st = 'stalk'; e.y = 0; e.t = 0; e.anim.play(null, { fade: 0 }); e.cool = rand(1.2, 2.4); e.yaw = yawTo(p, P.pos); e.pid = s.id + ':h' + s.more.length; e.hlp = true; this.lodge(e, s); add.push(e); }
       if (!add.length) { if ((s.dry = (s.dry || 0) + 1) > 24) { s.more = []; if (!s.left.size && !s.foes.some(e => !e.dead)) this.done_(s); } continue; } s.dry = 0; s.next_ = this.time + 7; if (!s.cried) { s.cried = true; this.hud.say('', 'They heard', 'More bears are coming to help.', 2.2); this.audio.play('wave'); }
     }
   }
