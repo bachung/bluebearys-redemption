@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), IRON = [.105, .092, .082], DARK = [.060, .054, .050], BRASS = [.52, .32, .10], M4 = new THREE.Matrix4();
 /** Puts the parts together the way the rest of the kit is stored: colours as square roots, and the kind of material in the fourth number. */
-function weld(L) {
+export function weld(L) {
   const P = [], N = [], U = [], C = [], I = []; let n = 0;
   for (const [g, c, k] of L) { const p = g.attributes.position, q = g.attributes.normal, u = g.attributes.uv, ix = g.index; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(q.getX(i), q.getY(i), q.getZ(i)); U.push(u.getX(i), u.getY(i)); C.push(...c.map(v => Math.sqrt(Math.min(1, v)) * 255), k); } if (ix) for (let i = 0; i < ix.count; i++) I.push(ix.getX(i) + n); else for (let i = 0; i < p.count; i++) I.push(i + n); n += p.count; }
   return { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.BufferAttribute(new Uint8Array(C.map(Math.round)), 4, true), index: new THREE.BufferAttribute(new Uint16Array(I), 1) };
