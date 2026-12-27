@@ -45,7 +45,7 @@ Object.assign(Quest.prototype, {
 });
 /** While the first one is having a try, the others keep their paws to themselves. */
 { const t = Quest.prototype.turns; Quest.prototype.turns = function (dt, live, hot) {
-  for (const s of this.squads) if (s.actE) { const A = ACTS[s.id], e = s.actE[0]; if (!A.duel || e.calm) continue; s.actT += dt; if (e.dead || s.actT > A.duel || e.hp < e.max * .4) { if (!s.actG && !e.dead) { s.actG = 1; this.audio.play('call', 1, e.pos); } continue; } for (const f of s.actE) if (f !== e && !f.dead && f.st === 'stalk') { f.cool = Math.max(f.cool, .5); f.token = false; f.row = 1; } }
+  for (const s of this.squads || []) if (s.actE) { const A = ACTS[s.id], e = s.actE[0]; if (!A.duel || e.calm) continue; s.actT += dt; if (e.dead || s.actT > A.duel || e.hp < e.max * .4) { if (!s.actG && !e.dead) { s.actG = 1; this.audio.play('call', 1, e.pos); } continue; } for (const f of s.actE) if (f !== e && !f.dead && f.st === 'stalk') { f.cool = Math.max(f.cool, .5); f.token = false; f.row = 1; } }
   return t.call(this, dt, live, hot);
 }; }
 void Foe;
