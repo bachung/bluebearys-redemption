@@ -22,6 +22,7 @@ export const Ranks = {
   /** Help is on its way: two at a time, when there is room for them, from somewhere you are not looking. */
   helpers(dt) {
     this.hpT = (this.hpT || 0) - dt; if (this.hpT > 0) return; this.hpT = .5; const P = this.player; if (this.state !== 'play' || P.dead || this.sf || this.cut || this.talk) return;
+    for (const s of [...this.squads]) if (s.up && !s.trial) { if (s.foes.some(e => !e.dead) || s.c.next && !s.wave) s.none = 0; else if ((s.none = (s.none || 0) + .5) > 16) { s.none = 0; s.left.clear(); s.more = []; this.done_(s); } }   // nobody left, whatever became of them
     for (const s of this.squads) {
       if (!s.camp || !s.up || !s.c.help) continue; s.more ??= [...s.c.help]; if (!s.more.length) continue; const hot = s.foes.filter(e => !e.dead && !e.calm); if (s.alert && hot.length) s.loud = (s.loud || 0) + .5; else if (!(s.heard && !s.left.size)) continue;
       if (dist(P.pos, s.at) > s.c.r + 12 || (s.left.size && s.loud < 9) || hot.length > 4 || this.time < (s.next_ || 0)) continue;

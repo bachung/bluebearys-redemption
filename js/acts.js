@@ -34,12 +34,12 @@ Object.assign(Quest.prototype, {
     if (!from) { s.act = 2; return o.done_.call(this, s); } const to = quiet ? yawTo(from, s.at) : yawTo(from, P.pos), c = Math.cos(to), n = Math.sin(to), L = [], E = [];
     A.f.forEach((q, i) => {
       const x = q.x || 0, z = q.z || 0, p = this.footing({ x: from.x + x * c + z * n, z: from.z - x * n + z * c }, from.y, L) || from.clone().add(v1.set(i * .3, 0, 0)); L.push(p); const K = TYPES[q.t], T = { ...K, hp: Math.round(K.hp * (q.hp || 1)), gd: Math.round(K.gd * (q.gd || 1)), scale: q.scale || K.scale }; let e; TYPES[q.t] = T;
-      try { if (quiet) { e = new Dyed(this, q.t, p); const m = this.footing({ x: s.at.x + x * c + z * n, z: s.at.z - x * n + z * c }, y, []) || s.at; e.live({ t: q.t, p: [p.x, p.z], y: p.y, yaw: to, way: [[p.x, p.z], [m.x, m.z, to], [m.x + n * 2, m.z + c * 2]] }); this.foes.push(e); s.foes.push(e); } else e = this.drop(q.t, p, s); } finally { TYPES[q.t] = K; }
+      try { if (quiet) { e = new Dyed(this, q.t, p); const m = this.footing({ x: s.at.x + x * c + z * n, z: s.at.z - x * n + z * c }, y, []) || s.at, L_ = this.nav?.way(p, m); e.live({ t: q.t, p: [p.x, p.z], y: p.y, yaw: to, way: L_ && L_.length ? [[p.x, p.z], ...L_.slice(1).map(k => [k[0] + x * c * .6, k[2] - x * n * .6]), [m.x, m.z, to]] : undefined, turn: .8 }); this.foes.push(e); s.foes.push(e); } else e = this.drop(q.t, p, s); } finally { TYPES[q.t] = K; }
       e.sq = s; e.pid = s.id + ':a' + i; e.act = A; e.lead = !i; if (!i) { e.nm = A.n; } if (q.cape) { e.bear.group.updateMatrixWorld(true); e.cloth?.forEach(c => c.dispose()); e.cloth = cape(e.bear, this.scene, ...q.cape); }
       if (!quiet) { e.st = 'stalk'; e.t = 0; e.y = 0; e.yaw = to; e.anim.play(null, { fade: 0 }); e.cool = 1.9 + i * .5; } E.push(e);
     });
     s.actE = E; s.actT = 0; if (back) return; if (quiet) { this.hud.say('Somebody is coming', A.n, 'They have noticed how quiet it is.', 3); this.audio.play('call', .8, from); return; }
-    const e = E[0]; this.hud.say('', A.n, A.l, 3.2); this.audio.play('wave'); this.rest(2.2); for (const f of E) this.fx.dust(f.pos, 8, 1); if (P.st === 'free' && !P.dead && this.foes.filter(f => !f.dead && !f.calm).length === E.length) { this.cam.film(P, e, 1.7, { R: 1.25 }); P.inv = Math.max(P.inv, 1.8); }
+    const e = E[0]; this.hud.say('', A.n, A.l, 3.2); this.audio.play('wave'); this.rest(2.2); for (const f of E) this.fx.dust(f.pos, 8, 1); if (!P.dead) { this.cam.turn?.(e.pos, 1.9); P.inv = Math.max(P.inv, .8); }
     this.after_(.25, () => { if (e.dead || e.st !== 'stalk') return; e.set('roar', e.anim.set.roarH && e.T.style === 'hammer' ? 'roarH' : 'roarB', { fade: .12, speed: 1.15 }); this.after_(.4, () => { if (!e.dead) this.audio.say_?.(e, 'hey', 1.2); }); });
   }
 });

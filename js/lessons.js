@@ -31,4 +31,7 @@ const $ = i => document.getElementById(i);
     const r = mind.call(this, dt); if (this.les && !this.dead) { const G = this.g, m = this.mv, f = G.sv.flags; if (!f.par && G.stats.parries > 0) { f.par = 1; G.after_(.35, () => { if (!this.dead) G.hud.tip(`That is it. Now cut ${G.hud.key('light')}`, 3); }); } if (!f.par && this.st === 'attack' && m && !this.lesS && this.les < 5 && this.t * this.S > m.on[0] - .20 && dist(this.pos, G.player.pos) < 2.4) { this.lesS = 1; G.slow(.34, .42); } }
     return r;
   };
+  const hurt = Foe.prototype.hurt;
+  /** Caught from behind or not, he gets one swing in before he goes. A hug is another matter. */
+  Foe.prototype.hurt = function (d, from, o = {}) { if (this.les === 1 && !o.exec && !o.pair && !this.dead) { const hp = this.hp; if (hp < this.max * .5) d *= .15; else d = Math.min(d, this.max * .3); this.gd = Math.max(this.gd, this.gdM * .5); } return hurt.call(this, d, from, o); };
 }
