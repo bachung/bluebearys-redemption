@@ -64,7 +64,7 @@ const thins = new WeakMap(); function thinMat(m) {
 }
 export class Bear {
   constructor(kind = 'red', { scale = 1, a2c = true, maxShells = 26 } = {}) {
-    this.kind = kind; this.cloth = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.scale.setScalar(scale);
+    this.kind = kind; this.cloth = LOOKS[kind]; this.scale = scale; this.maxShells = maxShells; this.group = new THREE.Group(); this.group.alive = true; this.group.scale.setScalar(scale);
     this.pivot = new THREE.Group(); this.pivot.position.y = .4; this.inner = new THREE.Group(); this.inner.position.y = -.4; this.group.add(this.pivot); this.pivot.add(this.inner);
     const defs = SRC.head.bones, B = this.bones = {}, list = []; this.rest = {};
     for (const [n, p, pos] of defs) { const b = new THREE.Bone(); b.name = n; B[n] = b; list.push(b); this.rest[n] = V(...pos); b.position.copy(this.rest[n]); if (p) { b.position.sub(this.rest[p]); B[p].add(b); } b.userData.home = b.position.clone(); }
