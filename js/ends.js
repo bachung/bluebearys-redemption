@@ -289,7 +289,7 @@ const S = Player.prototype, was = [];
 /** Called as any blow of Bluebeary's frees an ordinary bear. */
 S.ending_ = function (e, cut = this.atkName) {
   const G = this.g; if (e.boss || e.pr || this.thru || this.end_ || G.sf || G.pr) return; const s = CUTS[cut]?.[0] || 0, behind = Math.abs(angDiff(e.yaw0 ?? e.yaw, yawTo(e.pos, this.pos))) > 1.75, fit = suits(this, e) && !e.T.small && !behind && e.y < .3 && even(G, this, e);
-  const rush = G.foes.some(f => f !== e && !f.dead && !f.calm && f.st === 'attack' && dist(f.pos, this.pos) < 3.2), own = AFTER[cut] || (OPENS.test(cut) ? FIRST[cut[1]] : ['turn', 'kick']); let L_ = own.filter(k => (fit || WAYS[k].far) && !(rush && WAYS[k].at > .2)); if (!L_.length) L_ = own.filter(k => fit || WAYS[k].far);
+  const rush = G.foes.some(f => f !== e && !f.dead && !f.calm && f.st === 'attack' && dist(f.pos, this.pos) < 3.2), own = AFTER[cut] || (OPENS.test(cut) ? FIRST[cut[1]] : ['turn', 'kick']); let L_ = own.filter(k => (fit || WAYS[k].far) && !(e.T.small && /^again/.test(k)) && !(rush && WAYS[k].at > .2)); if (!L_.length) L_ = own.filter(k => fit || WAYS[k].far);
   if (!L_.length) L_ = this.arm === 'katana' ? [s < 0 ? 'turnR' : 'turn', 'rest', 'flick'] : [s < 0 ? 'turnR' : 'turn', 'rest']; const fresh = L_.filter(k => !was.includes(k)), k = (fresh.length ? fresh : L_)[Math.random() * (fresh.length || L_.length) | 0]; was.push(k); if (was.length > 3) was.shift();
   const A = this.atk, whole = this.st === 'attack' && WHOLE.has(cut); this.end_ = { k, e, behind, s, cut, whole, fit, own: e.T.small || !suits(this, e), t0: whole ? A.on[1] - .01 : 0 }; if (whole && !this.end_.own) { e.anim.play('caughtA', { fade: .04 }); e.kb.multiplyScalar(.12); }
 };

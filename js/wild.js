@@ -208,7 +208,7 @@ const below = e => e.bw && !e.dead && e.bw.ph !== 'deck', PH = (e, a, b) => { co
   w('equip', o => function () {
     o.call(this); const B = this.bear, G = this.g, arm = (m, a, b, c = .04) => { this.mal = m; m.userData.ext = [a, b, c]; B.weapon.add(m); };
     if (this.type === 'crow') arm(fork(), -.46, 1.14); if (this.type === 'dig') { const q = spade(); q.scale.set(.86, .92, .86); arm(q, -.30, 1.02, .10); } if (this.type === 'hunt') { arm(hook(), -.16, .90, .05); B.group.updateMatrixWorld(true); this.cloth = cape(B, G.scene, '#2f5a3c', '#d9c088'); } if (this.type === 'cap') arm(cutlass(), -.15, .88, .08); if (this.type === 'straw') { const m = maul(); m.scale.set(.72, .86, .72); arm(m, -.26, .86, .16); }
-    if (this.type === 'snare') { this.coil = coil(); this.coil.scale.setScalar(1.0); B.weapon.add(this.coil); this.coil.position.y = .10; B.group.updateMatrixWorld(true); this.cloth = cape(B, G.scene, '#3f6b3c', '#26452a'); } });
+    if (this.type === 'snare') { this.coil = coil(); this.coil.scale.setScalar(1.0); B.weapon.add(this.coil); this.coil.position.y = .06; B.group.updateMatrixWorld(true); this.cloth = cape(B, G.scene, '#3f6b3c', '#26452a'); } });
   w('live', o => function (job) { o.call(this, job); if (job.pose) { this.st = 'scare'; this.anim.play('scare', { fade: 0 }); this.homeYaw = this.yaw; } return this; });
   w('mind', o => function (dt) {
     if (this.type === 'snare' && this.coil && this.st !== 'attack') { this.coil.visible = !this.dead; this.coil.rotation.set(0, this.coil.rotation.y * .9, 0); }

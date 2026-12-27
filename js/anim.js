@@ -21,6 +21,13 @@ export function clip(dur, keys, opt = {}) {
 // Overlapping action: hips start early, the free paw and the blade arrive late, so force travels up the body.
 const LEAD = { hp: .022, hr: .034, sp: .018, ch: .006, hd: -.012, lh: -.028, rh: -.004, sd: -.014, se: -.014 };
 const tan = (d0, d1) => d0 * d1 <= 0 ? 0 : 2 * d0 * d1 / (d0 + d1);   // monotone tangents: flow through a pose, never overshoot it
+/** Directions that turn more than a quarter circle go round at an even rate. Blended as plain numbers they would shrink to nothing halfway and flip over in a single frame. 2: a weapon, which must not go round through the floor. */
+const WAY = { sd: 2, ld: 2, se: 1 }, RM = [0, 0, 0];
+const arc = (o, x, y, u) => { const lx = Math.hypot(x[0], x[1], x[2]) || 1, ly = Math.hypot(y[0], y[1], y[2]) || 1, w = Math.acos(clamp((x[0] * y[0] + x[1] * y[1] + x[2] * y[2]) / lx / ly, -1, 1)), s = Math.sin(w), p = s < 1e-3 ? 1 - u : Math.sin((1 - u) * w) / s, q = s < 1e-3 ? u : Math.sin(u * w) / s; for (let j = 0; j < 3; j++) o[j] = x[j] / lx * p + y[j] / ly * q; };
+function round(P, x, y, u, kind) {
+  for (let j = 0; j < 3; j++) RM[j] = x[j] + y[j]; let l = Math.hypot(RM[0], RM[1], RM[2]); if (l < .06) { RM[0] += kind === 2 ? -.1 : 0; RM[1] += .1; l = Math.hypot(RM[0], RM[1], RM[2]); } for (let j = 0; j < 3; j++) RM[j] /= l;
+  if (kind === 2 && RM[1] < -.2) RM[1] = -.2; if (u < .5) arc(P, x, RM, u * 2); else arc(P, RM, y, u * 2 - 1);
+}
 /** Sample a clip over `pose`; channels the clip never mentions keep the locomotion value underneath. Keys that rest in the guard use `home`, the pose of the stance being held. */
 export function sample(c, t0, pose, home) {
   const at = (q, k) => q && q.s && home ? { t: q.t, v: home[k], e: q.e } : q;
@@ -28,6 +35,7 @@ export function sample(c, t0, pose, home) {
     const K = c.tr[k], P = pose[k], t = c.ov ? clamp(t0 + (LEAD[k] || 0) * c.ov, 0, c.dur) : t0; let i = 0; while (i < K.length - 1 && t >= K[i + 1].t) i++;
     const a = at(K[i], k), last = !K[i + 1], b = last ? a : at(K[i + 1], k); if (last) { for (let j = 0; j < P.length; j++) P[j] = a.v[j]; continue; }
     const h = b.t - a.t, u = clamp((t - a.t) / h);
+    if (WAY[k] && a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2] < -.17) { round(P, a.v, b.v, b.e === 'a' || b.e === 's' ? u * u * (3 - 2 * u) : EZ[b.e](u), WAY[k]); continue; }
     if (b.e === 'a' || b.e === 's') {
       const p0 = at(K[i - 1], k), p3 = at(K[i + 2], k), u2 = u * u, u3 = u2 * u, A = 2 * u3 - 3 * u2 + 1, B = u3 - 2 * u2 + u, C = -2 * u3 + 3 * u2, D = u3 - u2;
       for (let j = 0; j < P.length; j++) {
@@ -316,7 +324,7 @@ export const HERO = {
 };
 // ------------------------------------------------------------------ dyed bears
 export const FISTS = { hp: [0, -.02, 0], hr: [.08, .15, 0], ch: [.08, 0, 0], hd: [-.08, -.12, 0], rh: [-.20, .50, .26], lh: [.22, .52, .24], lg: [0], fl: [.03, 0, .05, 0, .2], fr: [-.02, 0, -.06, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
-export const HAMMER = { hp: [0, -.02, 0], hr: [.05, -.2, 0], ch: [.05, 0, 0], hd: [0, .2, 0], rh: [-.17, .38, .25], lg: [1], sd: [.50, .84, .10], se: [0, 0, 1], fl: [.03, 0, .05, 0, .2], fr: [-.03, 0, -.05, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
+export const HAMMER = { hp: [0, -.02, 0], hr: [.05, -.2, 0], ch: [.05, 0, 0], hd: [0, .2, 0], rh: [-.25, .38, .22], lg: [1], sd: [-.50, .85, .16], se: [0, 0, 1], fl: [.03, 0, .05, 0, .2], fr: [-.03, 0, -.05, 0, -.3], sq: [0], rt: [0, 0, 0], sp: [0, 0, 0] };
 export const COVER = { hp: [0, -.05, 0], hr: [.14, .08, 0], ch: [.14, 0, 0], hd: [-.10, -.08, 0], rh: [-.085, .60, .33], lh: [.095, .56, .30], lg: [0] };
 export const BAR = { hp: [0, -.05, 0], hr: [.06, -.05, 0], ch: [.06, 0, 0], hd: [-.02, .05, 0], rh: [-.20, .50, .30], lg: [0], lh: [.21, .60, .30], sd: [.95, .28, .02], se: [0, 0, 1] };
 export const SITP = { hp: [0, -.225, -.02], hr: [-.12, 0, 0], sp: [.1, 0, 0], ch: [.12, 0, 0], rh: [-.36, .24, .10], lh: [.36, .24, .10], lg: [0], fl: [.07, .025, .25, -1.15, .3], fr: [-.07, .025, .25, -1.15, -.3], rt: [0, 0, 0] };
@@ -365,8 +373,9 @@ export const FOE = {
     { t: .55, e: 'out', hp: [0, -.15, -.04], hr: [.3, 0, 0], ch: [.1, 0, 0], hd: [-.4, 0, 0], rh: [-.38, .42, -.12], lh: [.38, .42, -.12], sq: [-.16], fl: [.04, 0, .02, 0, .2], fr: [-.04, 0, .02, 0, -.2], rt: [0, 0, 0] },
     { t: .66, e: 'exp', hp: [0, .06, 0], hr: [0, 0, 0], ch: [-.2, 0, 0], hd: [-.1, 0, 0], rh: [-.36, .82, .18], lh: [.36, .82, .18], sq: [.18], rt: [.25, 0, 0], fl: [.05, .10, -.10, .8, .2], fr: [-.05, .06, -.05, .8, -.2] },
     { t: .92, e: 'lin', hp: [0, .06, 0], rh: [-.40, .76, .24], lh: [.40, .76, .24], sq: [.06], rt: [.7, 0, 0], hd: [-.4, 0, 0], ch: [-.15, 0, 0], fl: [.08, .10, -.10, .9, .2], fr: [-.08, .14, -.02, .9, -.2] },
-    { t: 1.02, e: 'in', hp: [0, -.10, -.12], rh: [-.30, .60, .34], lh: [.30, .60, .34], sq: [-.22], rt: [1.35, 0, 0], hd: [-.5, 0, 0], ch: [0, 0, 0] },
-    { t: 1.24, e: 'out', hp: [0, -.10, -.12], rt: [1.35, 0, 0], sq: [0], hd: [-.3, 0, 0], rh: [-.36, .55, .22], lh: [.36, .55, .22] },
+    { t: 1.03, e: 'in', hp: [0, -.15, .10], rh: [-.34, .82, .30], lh: [.34, .82, .30], sq: [-.22], rt: [1.38, 0, 0], hd: [-.62, 0, 0], ch: [-.10, 0, 0], fl: [.09, .04, -.10, .7, .3], fr: [-.09, .05, -.06, .7, -.3] },
+    { t: 1.11, e: 'out', hp: [0, -.17, .08], sq: [.05], hd: [-.35, 0, 0] }, { t: 1.24, hp: [0, -.19, .09], rt: [1.36, 0, 0], sq: [-.04], hd: [-.45, 0, 0], rh: [-.38, .62, .22], lh: [.38, .62, .22] },
+    { t: 1.36, hp: [0, -.20, .0], rt: [.62, 0, 0], hr: [.2, 0, 0], hd: [-.4, 0, 0], rh: [-.34, .40, .30], lh: [.34, .40, .30], fl: [.05, 0, .06, 0, .2], fr: [-.05, 0, -.10, .3, -.3] },
     { t: 1.5, ...FISTS }]),
   slam: clip(1.5, [
     { t: 0, ...HAMMER },
@@ -462,7 +471,7 @@ export const FOE = {
     { t: 0, ...HAMMER }, { t: .60, e: 'out', hp: [0, -.15, -.04], sq: [-.18], hr: [.2, 0, 0], hd: [-.3, 0, 0], rh: [-.16, .45, .16], sd: [-.1, .6, -.75], se: [0, .75, .6], fl: [.04, 0, .02, 0, .2], fr: [-.04, 0, -.02, 0, -.2] },
     { t: .72, e: 'exp', hp: [0, .05, 0], sq: [.18], hr: [-.1, 0, 0], ch: [-.3, 0, 0], hd: [.1, 0, 0], rh: [-.10, .84, .18], sd: [0, .4, -.9], se: [0, .9, .4], fl: [.05, .12, -.10, .8, .2], fr: [-.05, .16, -.04, .8, -.2] },
     { t: 1.12, hp: [0, .05, 0], sq: [.04], ch: [-.38, 0, 0], hd: [.25, 0, 0], rh: [-.10, .84, .14], sd: [0, .3, -.95], se: [0, .95, .3], fl: [.05, .14, -.02, .5, .2], fr: [-.05, .18, .06, .3, -.2] },
-    { t: 1.24, e: 'in', hp: [0, -.13, .08], sq: [-.24], hr: [.4, 0, 0], ch: [.3, 0, 0], hd: [-.5, 0, 0], rh: [0, .34, .36], sd: [0, -.26, .96], se: [0, -.96, -.26], fl: [.04, 0, .14, 0, .1], fr: [-.05, 0, -.06, .2, -.3] },
+    { t: 1.19, e: 'in', hp: [0, .02, .05], ch: [.05, 0, 0], hr: [.12, 0, 0], hd: [-.1, 0, 0], rh: [-.04, .72, .38], sd: [0, .55, .83], se: [0, -.83, .55] }, { t: 1.24, e: 'lin', hp: [0, -.13, .08], sq: [-.24], hr: [.4, 0, 0], ch: [.3, 0, 0], hd: [-.5, 0, 0], rh: [0, .34, .36], sd: [0, -.26, .96], se: [0, -.96, -.26], fl: [.04, 0, .14, 0, .1], fr: [-.05, 0, -.06, .2, -.3] },
     { t: 1.6, e: 'out', hp: [0, -.11, .08], sq: [0], hr: [.36, 0, 0], ch: [.24, 0, 0], hd: [-.4, 0, 0], rh: [0, .32, .34], sd: [0, -.28, .96], se: [0, -.96, -.28], fl: [.04, 0, .14, 0, .1], fr: [-.05, 0, -.06, .2, -.3] }, { t: 1.9, ...HAMMER }])
 };
 export const gait = run => ({ st: lerp(.10, .245, run), duty: lerp(.60, .33, run) });

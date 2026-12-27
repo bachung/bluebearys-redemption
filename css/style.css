@@ -164,3 +164,5 @@ body:has(#talk.on) #pad button:not(.b10){opacity:0;pointer-events:none}body:has(
 .frame{padding:3px 20px 3px 11px;width:min(290px,50vw)}.bar{height:9px}.th{height:6px}.medal{width:50px;height:50px}
 @media(max-width:760px),(max-height:480px){#skills{top:calc(66px + var(--st));max-width:62vw}#skills li{font-size:14px;padding:1px 9px}.frame{width:min(210px,50vw)}.medal{width:42px;height:42px}}
 #skCrush.ready svg:first-child path{fill:#fff1d2}#skRip.ready svg:first-child path{stroke:#fff}
+#tip,#talk,#goal,#card,#keys,#skills,#purse,#print,#navHint,#boss h2,#hint{zoom:var(--tx,1)}
+#ask{font-size:calc(19px*var(--tx,1))}
