@@ -1,4 +1,5 @@
 // The rooms beyond the workshop. Big surfaces carry baked lightmaps, props read a small 3D grid of baked light, bears read the same grid on the CPU.
+import { HOLES, narrow, sight } from './sight.js';
 import * as THREE from 'three';
 import { clamp, damp, parseBin, rand } from './util.js';
 import { furShared, wind } from './fur.js';
@@ -11,7 +12,7 @@ import { DETAIL, uDet } from './detail.js';
 import { round } from './round.js';
 import { hearth } from './hearth.js';
 import { washed } from './beach.js';
-import { Far, OUT, LANDS } from './far.js';
+import { Far, OUT } from './far.js';
 export const shared = { uDoor, uDet, uShM: { value: new THREE.Matrix4() }, tSh: { value: null }, uShK: { value: 0 }, uTime: furShared.uTime, tCo: { value: null }, tNo: { value: null }, tPa: { value: null }, tPm: { value: null }, uNoise: furShared.uNoise, uSee: { value: new THREE.Vector4(0, -99, 0, 0) }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, tTr: { value: null }, uTr: { value: new THREE.Vector4() } };
 /** Where each place gets its colour, haze and moonlight from. */
 export const PLACE = {
@@ -35,6 +36,7 @@ export const PLACE = {
 /** Order in which the rooms come in. */
 export const ROOMS = ['shop', 'garden', 'laundry', 'fort', 'walls', 'kitchen', 'rail', 'attic', 'bath', 'roof', 'lounge', 'meadow', 'wood', 'fields', 'shore'];
 /** Where the passage inside the walls meets the rooms: x, z, room (null is the workshop). */
+const WALLS = ['laundry', null, 'fort'].map(a => HOLES.find(h => h.includes('walls') && h.includes(a)));
 export const GAPS = [[-41.1, 9.8, 'laundry'], [-9.5, 1.15, null], [50.4, -21.5, 'fort']];
 /** Doorways of the outer loop: x, z, the two rooms, and how far off each can be seen through it. */
 export const LINKS = [[-64.6, 6.5, 'laundry', 'kitchen', 34], [-46, -25.4, 'kitchen', 'rail', 30], [-22.4, -18, 'rail', 'walls', 24], [-7.5, -42, 'rail', 'attic', 26], [30.6, -31.4, 'attic', 'walls', 22], [-59.5, 50.6, 'laundry', 'bath', 30], [30, -63.2, 'attic', 'roof', 22], [26, 56.8, 'shop', 'lounge', 26], [-33.6, 92.0, 'bath', 'lounge', 26], [112.4, 36, 'garden', 'meadow', 30]];
@@ -254,9 +256,11 @@ export class Open {
     } else { w.homeSun(); sun.color.multiplyScalar(this.k); shared.uShK.value = 0; }
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sun.shadow.updateMatrices(sun); shared.uShM.value.copy(sun.shadow.matrix); shared.tSh.value = sun.shadow.map?.depthTexture || null; if (!shared.tSh.value) shared.uShK.value = 0;
     pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); const c = cam.position, near = (x, z, d) => Math.hypot(c.x - x, c.z - z) < d;
-    const way = (i, d) => this.wide[i] && near(GAPS[i][0], GAPS[i][1], d), vis = { shop: n === 'shop' || (!n && c.z > -9) || (n === 'garden' && near(33, 24.5, 26)) || (n === 'laundry' && near(-33, 30, 24)), laundry: n === 'laundry' || (n === 'shop' && near(-31, 30, 46)), garden: n === 'garden' || (n === 'fort' && !this.hall(P.x, P.z)) || (n === 'fort' && c.z > -52) || (n === 'shop' && near(31, 24.5, 48)), fort: n === 'fort' || (n === 'garden' && c.z < 60) || (n === 'walls' && way(2, 20)), walls: n === 'walls' || (n === 'laundry' && way(0, 30)) || (!n && way(1, 14)) || (n === 'fort' && way(2, 26)) }; if (n === 'walls') { vis.laundry = way(0, 24); vis.garden = way(2, 10); } for (const [x, z, a, b, d] of LINKS) if ((n === a || n === b) && near(x, z, d)) vis[n === a ? b : a] = true; if (n === 'roof' && !near(30, -64, 10)) vis.attic = false; if (n) vis[n] = true; if (OUT[n]) { const D = n === 'wood' ? 74 : 150, b = LANDS; vis.garden = c.x < (n === 'meadow' ? 190 : 150) && c.z > -80 && c.z < 140; for (const k in b) if (this.r[k] && Math.hypot(Math.max(b[k][0] - c.x, c.x - b[k][1], 0), Math.max(b[k][2] - c.z, c.z - b[k][3], 0)) < D) vis[k] = true; }
-    if (OUT[n] && !this.far && this.all) this.far = new Far(this); if (this.far) this.far.group.visible = !!OUT[n];
-    for (const k in this.r) { const g = this.r[k]; g.group.visible = !!vis[k]; if (vis[k]) g.cull(cam, this.q); } this.tuck(); this.sky.visible = !!(vis.garden && this.r.garden || vis.roof && this.r.roof || OUT[n]); { const u = this.sky.material.uniforms, k = OUT[n] ? 1 : 0; u.uH.value = k || (vis.roof && this.r.roof) ? 0 : 1; if (u.uDk.value !== k) { u.uDk.value = u.uSn.value = k; u.uSea.value = k; u.uTs.value = k ? .42 : 1; if (k && R) u.uM.value.copy(R.sunD).negate(); else u.uM.value.set(.46, .70, .54).normalize(); } } const home = !n || (n === 'shop' && near(.4, 10, 30)) || (n === 'walls' && way(1, 16)); for (const o of this.room) o.visible = home;
+    const at = this.where(c.x, c.z), lost = at === null && Math.max(Math.abs(c.x), Math.abs(c.z)) > 10.5, vis = this.vis = sight(cam, at === n || lost ? [n] : [n, at], {}, h => { const i = WALLS.indexOf(h); return i >= 0 && !this.wide[i]; }, this.field, dt);   // whatever can be seen from here, through however many openings
+    const wild = !!OUT[n] || !!(vis.meadow || vis.wood || vis.fields || vis.shore) && !!this.r.meadow; if (wild && !this.far && this.all) this.far = new Far(this); if (this.far) this.far.group.visible = wild;
+    // it is evening in the garden, and the lands behind it should not glow
+    const e = OUT[n] ? 1 : .42; this.eve = this.eve === undefined || dt > .5 ? e : this.eve + (e - this.eve) * (1 - Math.exp(-3.5 * dt)); for (const k in OUT) if (this.r[k]) this.r[k].u.uShade.value = this.eve; if (this.far) this.far.u.uShade.value = this.eve;
+    for (const k in this.r) { const g = this.r[k]; g.group.visible = !!vis[k]; if (vis[k]) { const b = g.head.b; narrow(cam, vis[k], fr); g.cull(cam, this.q * clamp(1.15 - Math.hypot(Math.max(b[0] - c.x, c.x - b[1], 0), Math.max(b[2] - c.z, c.z - b[3], 0)) / 60, .5, 1)); } } fr.setFromProjectionMatrix(pm); this.tuck(); this.sky.visible = !!((vis.garden || vis.fort) && this.r.garden || vis.roof && this.r.roof || OUT[n]); { const u = this.sky.material.uniforms, k = OUT[n] ? 1 : 0; u.uH.value = k || (vis.roof && this.r.roof) ? 0 : 1; if (u.uDk.value !== k) { u.uDk.value = u.uSn.value = k; u.uSea.value = k; u.uTs.value = k ? .42 : 1; if (k && R) u.uM.value.copy(R.sunD).negate(); else u.uM.value.set(.46, .70, .54).normalize(); } } const home = !!vis.home; for (const o of this.room) o.visible = home;
     const wa = (n === 'laundry' || n === 'bath') && R ? R : n === 'garden' && R && near(77, 46, 34) ? R : null, Mi = w.mirror; Mi.use = !n || (n === 'shop' && c.z < 9 && home) || !!wa; Mi.h = wa ? wa.head.water.y : 0; const live = Mi.on && !!Mi.rt; Mi.u.uRk.value = live && !wa ? 1 : 0; for (const k of ['laundry', 'garden', 'bath']) { const u = this.r[k]?.wu; if (u) { u.tRf.value = Mi.rt?.texture || null; u.uRk.value = live && wa === this.r[k] ? 1 : 0; } }
     { const t = shared.uTime.value, g = n === 'roof' ? .10 + .75 * (this.gust || 0) : n === 'garden' ? .10 + .07 * Math.sin(t * 1.3) + .05 * Math.sin(t * 2.1) : OUT[n] ? .16 + .08 * Math.sin(t * 1.1) + .05 * Math.sin(t * 2.3) + .5 * (this.breeze || 0) : 0; wind.set(.94 * g, 0, .34 * g); }
     const O = shared.uBr.value, m = this.q < .5 ? 3 : this.q < .9 ? 5 : 8; let oi = 0; if (n) for (const b of bears) { if (oi >= m) break; if (!b.bear.group.visible || b.bear.group.position.distanceTo(P) > 14) continue; const S = b.bear.scale, y = b.bear.group.position.y; O[oi++].set(b.pos.x, y + .46 * S, b.pos.z, .30 * S); } for (; oi < 8; oi++) O[oi].w = 0;
