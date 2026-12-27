@@ -127,7 +127,7 @@ const hurt = Dyed.prototype.hurt;
 Dyed.prototype.hurt = function (d, from, o = {}) {
   const P = this.g.player, st = this.st, n = this.anim.name, r = hurt.call(this, d, from, o); if (!r || this.dead || from !== P || P.st !== 'attack' || !o.clip || o.pair) return r; if (Math.hypot(this.kb.x, this.kb.z) > 1.4) this.thr = .5;
   if (!mine(P, this)) return r; const fr = front(P, this);
-  if (this.st === 'blk') { this.anim.play(o.heavy ? 'griE' : fr && RING[o.clip] || 'blk', { fade: .02 }); return r; }
+  if (this.st === 'blk') { if (this.repT !== this.g.time) this.anim.play(o.heavy ? 'griE' : fr && RING[o.clip] || 'blk', { fade: .02 }); return r; }
   if (r !== 'hit' || !fr) return r; const cut = o.clip === 'thrust';
   if (this.st === 'hop') { this.anim.play('hopH', { fade: .03 }); return r; }
   if (this.st === 'broken' || this.st === 'flinch') { const w = cut ? 'driE' : this.st === 'broken' && LONG[this.anim.name]; if (w) { this.anim.play(w, { fade: n && st === 'broken' ? .045 : .03 }); if (!cut) { const s = CUTS[o.clip]?.[0] || 0; this.kb.addScaledVector(fwd(yawTo(P.pos, this.pos) + Math.PI / 2, a), s * .7); } } }
@@ -160,7 +160,7 @@ Dyed.prototype.strike = function (dt) {
 Foe.prototype.led = function (P, n) {
   const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 30 : this.gdM * .34; this.gdT = 2.4; this.barT = 4;
   if (this.gd <= 0) { this.shatter(dir); if (q && !this.boss) reel(P, this, n); return; }
-  if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
+  if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); this.opnT = G.time + .5; jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
   this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = 1; this.opnT = G.time + 1; this.cool = Math.max(this.cool, .5); G.rest(.2);
   const s = q ? (q[0] === 'L' ? 1 : -1) : 0; this.kb.copy(fwd(dir, a)).multiplyScalar(q?.[0] === 'T' ? -1.4 : .5).addScaledVector(fwd(dir + Math.PI / 2, b), s * (q?.[0] === 'T' ? 1.8 : 1.7));
 };
