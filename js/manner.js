@@ -49,8 +49,8 @@ const RISE = { cub: ['knockR'], jest: ['knockR', 'knockR', 'knockS'], blade: ['k
 const IDLE = { fists: ['tBeat', 'tCome', 'tPoint', 'tRoll'], hammer: ['tHeft'], shield: ['tBang', 'tHeft', 'tBang'], blade: ['feintB', 'tDare', 'tDare'], gun: ['tLoad'], jest: ['jig', 'tBow'], cub: ['tGrr', 'tCheer'] };
 const CHEER = new Set(['fists', 'cub', 'jest']);
 Foe.prototype.manner = function (dt) {
-  const G = this.g, S = this.T.style, L = this.boss ? this.T.taunt || (S === 'hammer' ? ['tHeft'] : ['tBeat', 'tCome']) : this.type === 'thrower' ? ['tCome', 'tPoint'] : this.T.taunt?.length && !IDLE[S] ? this.T.taunt : IDLE[S] || IDLE.fists; if (Math.random() > dt * (this.row ? .42 : .26)) return;
-  if (G.time < (G.manT || 0)) return; G.manT = G.time + .5; let n = pick(L); if (n === this.manN && L.length > 1) n = pick(L.filter(q => q !== n)); this.manN = n; if (FOE[n]) this.anim.play(n, { fade: .16, speed: (.92 + Math.random() * .2) * (this.boss ? .75 : 1) });
+  const G = this.g, S = this.T.style, L = this.boss ? this.T.taunt || (S === 'hammer' ? ['tHeft'] : ['tBeat', 'tCome']) : this.type === 'thrower' ? ['tCome', 'tPoint'] : this.T.taunt?.length && !IDLE[S] ? this.T.taunt : IDLE[S] || IDLE.fists; const n_ = G.foes.length; if (Math.random() > dt * (this.row ? .42 : .26)) return;
+  if (G.time < (G.manT || 0)) return; G.manT = G.time + (n_ > 3 ? 2.6 : 1.4); let n = pick(L); if (n === 'feintB' && n_ > 1) n = 'tDare'; if (n === this.manN && L.length > 1) n = pick(L.filter(q => q !== n)); this.manN = n; if (FOE[n]) this.anim.play(n, { fade: .16, speed: (.92 + Math.random() * .2) * (this.boss ? .75 : 1) });
 };
 /** You have been hit: the ones who are only watching enjoy it. */
 export function cheer(G, by) { let n = 0; for (const e of G.foes) if (e !== by && !e.dead && !e.calm && !e.boss && !e.token && e.st === 'stalk' && !e.anim.clip && CHEER.has(e.T.style) && dist(e.pos, G.player.pos) < 9 && Math.random() < .6 && n++ < 3) { e.anim.play('tCheer', { fade: .10 + n * .05, speed: .95 + Math.random() * .2 }); } }
