@@ -11,11 +11,11 @@ export const Ranks = {
     this.rowT = (this.rowT || 0) - dt; if (this.rowT > 0) return; this.rowT = .4; const P = this.player.pos, L = hot.filter(e => !e.dead && !e.boss && e.T.ring < 4 && Math.abs(e.gy - this.player.gy) < 1.6), n = this.D.ring;
     const near = e => dist(e.pos, P) + (e.token || e === this.bout?.e || e === this.lockT ? -5 : 0) + (e.row ? 2 : 0) - Math.min(3, (e.idle_ || 0) * .22); L.sort((a, b) => near(a) - near(b)); L.forEach((e, i) => e.row = i < n ? 0 : 1);
   },
-  /** You have started to wind up a heavy. Somebody beside you, not the one you are looking at, takes the chance. The second heavy running brings one that light cuts will not stop: turn and meet it. */
+  /** Two heavies running, and you are winding up another. Somebody beside you, not the one you are looking at, takes the chance. Mix in anything else and nobody does. */
   flank() {
-    const P = this.player, D = this.D, T = this.time, n = P.hvN || 0; if (this.state !== 'play' || this.sf || T < (this.flT || 0)) return; const L = this.foes.filter(e => !e.dead && !e.calm && !e.boss && Math.abs(e.gy - P.gy) < 1.2 && dist(e.pos, P.pos) < 7); if (L.length < 3) return;
-    if (Math.random() > D.flank * Math.min(1.5, .35 + .4 * n)) return; const to = P.yaw, C = L.filter(e => QUICK[e.type] && e.st === 'stalk' && !e.token && !(e.aweT > .2) && dist(e.pos, P.pos) < 6.2 && e.seen_ && Math.abs(angDiff(to, yawTo(P.pos, e.pos))) > .55).sort((a, b) => dist(a.pos, P.pos) - dist(b.pos, P.pos)); const e = C[0]; if (!e) return;
-    this.flT = T + (n > 1 ? 1.9 : 2.6) + Math.random() * 1.6; e.token = true; e.cool = 0; e.flk = T; e.row = 0; e.hard = n > 1; const q = QUICK[e.type]; e.next = q[Math.random() * q.length | 0]; if (!MOVES[e.next]) e.next = null; this.audio.play('call', 1.15, e.pos); this.hud.teach('flank');
+    const P = this.player, D = this.D, T = this.time, n = P.hvN || 0; if (n < 2 || this.state !== 'play' || this.sf || T < (this.flT || 0)) return; const L = this.foes.filter(e => !e.dead && !e.calm && !e.boss && Math.abs(e.gy - P.gy) < 1.2 && dist(e.pos, P.pos) < 7); if (L.length < 3) return;
+    if (Math.random() > D.flank) return; const to = P.yaw, C = L.filter(e => QUICK[e.type] && e.st === 'stalk' && !e.token && !(e.aweT > .2) && dist(e.pos, P.pos) < 6.2 && e.seen_ && Math.abs(angDiff(to, yawTo(P.pos, e.pos))) > .55).sort((a, b) => dist(a.pos, P.pos) - dist(b.pos, P.pos)); const e = C[0]; if (!e) return;
+    this.flT = T + 2.4 + Math.random(); e.token = true; e.cool = 0; e.flk = T; e.row = 0; const q = QUICK[e.type]; e.next = q[Math.random() * q.length | 0]; if (!MOVES[e.next]) e.next = null; this.audio.play('call', 1.15, e.pos); this.hud.teach('flank');
   },
   /** The more of them there are, the more hastily each was sewn: a crowd is dangerous together, not one by one. */
   many(e, s, n = (s.c?.squad?.length || 0) + (s.c?.help?.length || 0)) { if (n < 5 || e.boss || e.named || e.type === 'cub') return; const k = n > 11 ? .74 : n > 8 ? .78 : n > 6 ? .84 : .90; e.hp = e.max = Math.round(e.max * k); e.gd = e.gdM = Math.round(e.gdM * (k + .04)); },

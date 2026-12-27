@@ -9,7 +9,7 @@ export const Turns = {
   /** Would this move land on top of somebody else's? Blows from different bears stay far enough apart to answer each one. */
   clash(e, n, M) {
     const D = this.D, k = 1 / (1 + (this.loop || 0) * .08), d = near(e.pos, this.player.pos), [a, b] = span(M[n], D.tempo, M, d); const fl = this.time - (e.flk ?? -9) < 2.4; if (!fl && a < (this.breath || 0) + .3) return true;
-    for (const f of this.foes) { if (f !== e && !f.dead && f.fly?.ph === 'dive') { const y = 1.36 - f.fly.t, gap = D.gap * k; if (y > -.1 && a < y + gap && b > y - gap) return true; continue; } if (f === e || f.dead || f.st !== 'attack' || !f.mv) continue; let [x, y] = span(f.mv, f.S, M, near(f.pos, this.player.pos)); if (f.mv.str) y += .75 * f.left(f.mv); x -= f.t; y -= f.t; if (y < -.1) continue; const gap = D.gap * k * (e.T.small && f.T.small ? .7 : 1) * (fl ? .75 : 1); if (a < y + gap && x < b + gap) return true; }
+    for (const f of this.foes) { if (f !== e && !f.dead && f.fly?.ph === 'dive') { const y = 1.36 - f.fly.t, gap = D.gap * k; if (y > -.1 && a < y + gap && b > y - gap) return true; continue; } if (f === e || f.dead || f.st !== 'attack' || !f.mv) continue; let [x, y] = span(f.mv, f.S, M, near(f.pos, this.player.pos)); if (f.mv.str) y += .75 * f.left(f.mv); x -= f.t; y -= f.t; if (y < -.1) continue; const gap = D.gap * k * (e.T.small && f.T.small ? .7 : 1); if (a < y + gap && x < b + gap) return true; }
     return !fl && a + (this.time - (this.blowAt ?? -9)) < D.gap * k;
   },
   /** Nobody lands anything new for a moment. They still close in. */
