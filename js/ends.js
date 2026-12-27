@@ -235,26 +235,26 @@ for (const k of ['enV', 'enW', 'enY', 'enO', 'enQ', 'enJ', 'enL']) pin(HERO[k]);
 const paw = (k, t, to) => [{ t, w: 'h', k, to }];
 const WAYS = {
   turn: { h: 'enT', e: 'feF', kb: 0, trail: [0, .36], far: true }, turnR: { h: 'enR', e: 'feF', kb: 0, trail: [0, .36], far: true },
-  kick: { h: 'enK', e: 'fkK', at: .15, d: .58, kb: 5.2, snd: 'flump', on: paw('fr', [.10, .145, .19, .25], ['e', 'spine', 0, .02, .13]) },
-  tap: { h: 'enB', e: 'fkB', at: .275, d: .66, kb: .7, snd: 'pop', y: .80, on: paw('lh', [.20, .26, .30, .36], ['e', 'head', 0, .10, .20]) },
-  bump: { h: 'enS', e: wait('feB', .10), at: .15, d: .50, kb: 3.4, snd: 'thud' },
+  kick: { h: 'enK', e: 'fkK', at: .15, d: .58, kb: 5.2, snd: 'boot', on: paw('fr', [.10, .145, .19, .25], ['e', 'spine', 0, .02, .13]) },
+  tap: { h: 'enB', e: 'fkB', at: .275, d: .66, kb: .7, snd: 'tap', y: .80, on: paw('lh', [.20, .26, .30, .36], ['e', 'head', 0, .10, .20]) },
+  bump: { h: 'enS', e: wait('feB', .10), at: .15, d: .50, kb: 3.4, snd: 'bump' },
   up: { h: 'enU', e: wait('feU', .10), at: .145, d: .74, kb: 2.6, cut: 1, trail: [.06, .24], far: true },
   knee: { h: 'enN', e: 'feD', kb: .9, trail: [0, .14], far: true },
   flick: { h: 'enD', e: 'feA', kb: .9, side: 1.0, trail: [0, .14], far: true },
   cross: { h: 'enX', e: wait('feJ', .11), at: .175, d: .70, kb: 1.4, cut: 1, trail: [.10, .26], far: true },
   snip: { h: 'enC', e: wait('feC', .20), at: .25, d: .82, kb: .8, cut: 1 },
-  pearl: { h: 'enP', e: wait('feP', .12), at: .175, d: .86, kb: 2.4, snd: 'thud' },
-  shove: { h: 'enV', e: 'fkP', at: .155, d: .66, kb: 2.6, snd: 'flump', on: paw('lh', [.11, .15, .22, .30], ['e', 'chest', 0, .02, .17]) },
-  sweep: { h: 'enW', e: 'fkW', at: .165, d: .58, kb: .8, snd: 'thud', y: .14, on: paw('fr', [.12, .16, .19, .25], ['e', 'footR', 0, .02, .06]) },
-  heel: { h: 'enY', e: wait('fkK', .085), at: .235, d: .58, kb: 5.6, snd: 'flump', trail: [0, .12], on: paw('fr', [.19, .23, .28, .34], ['e', 'spine', 0, .02, .13]) },
-  hilt: { h: 'enO', e: 'fkO', at: .15, d: .62, kb: .7, snd: 'thud', y: .92, on: paw('rh', [.11, .15, .20, .28], ['e', 'head', 0, .24, .16]) },
-  pluck: { h: 'enQ', e: wait('fkK', .10), at: .25, d: .56, kb: 4.6, snd: 'flump', on: paw('fr', [.06, .11, .28, .34], ['e', 'spine', 0, .02, .13]) },
+  pearl: { h: 'enP', e: wait('feP', .12), at: .175, d: .86, kb: 2.4, snd: 'hilt' },
+  shove: { h: 'enV', e: 'fkP', at: .155, d: .66, kb: 2.6, snd: 'shove', on: paw('lh', [.11, .15, .22, .30], ['e', 'chest', 0, .02, .17]) },
+  sweep: { h: 'enW', e: 'fkW', at: .165, d: .58, kb: .8, snd: 'trip', y: .14, on: paw('fr', [.12, .16, .19, .25], ['e', 'footR', 0, .02, .06]) },
+  heel: { h: 'enY', e: wait('fkK', .085), at: .235, d: .58, kb: 5.6, snd: 'boot', trail: [0, .12], on: paw('fr', [.19, .23, .28, .34], ['e', 'spine', 0, .02, .13]) },
+  hilt: { h: 'enO', e: 'fkO', at: .15, d: .62, kb: .7, snd: 'hilt', y: .92, on: paw('rh', [.11, .15, .20, .28], ['e', 'head', 0, .24, .16]) },
+  pluck: { h: 'enQ', e: wait('fkK', .10), at: .25, d: .56, kb: 4.6, snd: 'pluck', on: paw('fr', [.06, .11, .28, .34], ['e', 'spine', 0, .02, .13]) },
   bat: { h: 'enH', e: 'fkH', at: .235, d: .86, kb: 4.8, cut: 1, y: .80, trail: [.14, .34], far: true },
-  dub: { h: 'enA', e: 'fkA', at: .27, d: .84, kb: .5, snd: 'pop', y: .92, on: paw('sd', [.20, .27, .40, .52], ['e', 'head', 0, .30, .02]) },
+  dub: { h: 'enA', e: 'fkA', at: .27, d: .84, kb: .5, snd: 'dub', y: .92, on: paw('sd', [.20, .27, .40, .52], ['e', 'head', 0, .30, .02]) },
   rest: { h: 'enG', e: 'feF', kb: 0, trail: [0, .14], far: true },
   again: { h: 'enZ', e: wait('feB', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true }, againR: { h: 'enF', e: wait('feA', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true },
-  head: { h: 'enJ', e: 'fkJ', at: .155, d: .50, kb: 1.8, snd: 'flump', y: .82 },
-  hip: { h: 'enL', e: wait('fkK', .015), at: .165, d: .60, kb: 5.4, snd: 'flump' }
+  head: { h: 'enJ', e: 'fkJ', at: .155, d: .50, kb: 1.8, snd: 'head', y: .82 },
+  hip: { h: 'enL', e: wait('fkK', .015), at: .165, d: .60, kb: 5.4, snd: 'hip' }
 };
 /** What every swing in every string can turn into: each has its own two or three, picked for where it leaves the blade and the feet. */
 const AFTER = {
@@ -305,7 +305,7 @@ S.finish = function (dt, want) {
   if (q.n && e.anim.name === q.n && !e.pr) e.anim.t = Math.min(Math.max(0, t - dt), FOE[q.n].dur);   // one clock for the two of them
   if (w.d && !q.own && !q.behind && t < q.at + .02 && !q.hit) { const k = clamp((d - w.d * (.5 + .5 * e.bear.scale)) / Math.max(.03, q.at - t), -2.5, 5.5), f = fwd(yawTo(this.pos, e.pos), a); this.vel.set(f.x * k, 0, f.z * k); this.face(yawTo(this.pos, e.pos), 24, dt); } else this.move(0, 0, dt, 14);
   if (!q.hit && t >= q.at) {
-    q.hit = true; if (!q.own && !q.behind) e.kb.copy(fwd(q.y, a)).multiplyScalar(w.kb); c.copy(e.pos).lift((w.y || .52) * e.bear.scale).addScaledVector(fwd(q.y, b), -e.r * .9); const D = fwd(q.y, b).setY(.3), soft = w.snd === 'pop';
+    q.hit = true; if (!q.own && !q.behind) e.kb.copy(fwd(q.y, a)).multiplyScalar(w.kb); c.copy(e.pos).lift((w.y || .52) * e.bear.scale).addScaledVector(fwd(q.y, b), -e.r * .9); const D = fwd(q.y, b).setY(.3), soft = w.snd === 'tap' || w.snd === 'dub';
     G.fx.star(c, soft ? .45 : .75, w.cut ? STANCE[this.stance].tr.map(x => x * 1.6) : [2.4, 2.0, 1.5], .11); G.fx.fluff(c, D, 9); if (w.cut) { G.fx.sparks(c, D, 12, STANCE[this.stance].tr.map(x => x * 1.8), 6); e.wound?.(q.k === 'up' ? 't2' : 'l2', STANCE[this.stance].tr); G.audio.blow({ arm: this.stance, w: 1, n: 0, down: false, big: 1, pos: c }); } else G.audio.play(w.snd, soft ? .8 : 1, c);
     e.bear.impact(Math.sin(q.y), Math.cos(q.y), soft ? .5 : 1.0); this.vibK = e.vibK = .014; G.hold(.05); G.shake(soft ? .05 : .16); G.input.rumble(.4, 70, .6);
   }

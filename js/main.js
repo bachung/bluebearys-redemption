@@ -23,6 +23,7 @@ import './ranks.js';
 import './manner.js';
 import './bosses.js';
 import './ends3.js';
+import './voices.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';
@@ -86,11 +87,11 @@ const cam = {
   nudge(x, z, k) { this.px.v += x * k * 1.5; this.pz.v += z * k * 1.5; },
   close(t) { this.closeT = Math.max(this.closeT, t); }, fm: null,
   /** A finishing blow, seen from the side. */
-  film(a, b, t, o = {}) { const S = b.boss ? b.bear.scale : 1, far = Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z) > 4 * Math.sqrt(S); if (far) t = Math.min(t, 2.2); this.fm = { S, a: far ? b : a, b, t, T: t, gy: far ? b.gy : undefined, y: Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), side: this.sideFor(a.pos, b.pos), k: o.R || 1, up: o.up || 0 }; },
+  film(a, b, t, o = {}) { const S = b.boss ? b.bear.scale : 1, far = Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z) > 4 * Math.sqrt(S); if (far) t = Math.min(t, 2.2); this.fm = { S, a: far ? b : a, b, t, T: t, gy: far ? b.gy : undefined, y: Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z), side: this.sideFor(a.pos, b.pos, o.side || 0), k: o.R || 1, up: o.up || 0 }; },
   /** Keeps a chosen camera spot inside the walls. */
   keep(mx, mz, x, y, z, B) { const F = game.field; if (!F) return cv.set(clamp(x, -7.7, 7.2), y, clamp(z, -6.7, 7.0)); const o = B + .6, dx = x - mx, dy = B + y - o, dz = z - mz, L = Math.hypot(dx, dy, dz) || 1, t = Math.max(.6, F.ray(mx, o, mz, dx / L, dy / L, dz / L, L, .16)) / L; cv.set(mx + dx * t, o + dy * t, mz + dz * t); const g = F.ground(cv.x, cv.z, cv.y + .5); if (cv.y < g + .22) cv.y = g + .22; return cv; },
   /** Which side of the line a-b has more room for the standoff camera. */
-  sideFor(a, b) { const y = Math.atan2(b.x - a.x, b.z - a.z), room = q => { const F = game.field; if (F) { const t = y + q, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2; const sx = -Math.sin(t), sz = -Math.cos(t); let r = F.ray(X, a.y + .6, Z, sx, 0, sz, 5, .15); for (const p of [a, b]) r += F.ray(p.x, a.y + .6, p.z, sx, 0, sz, 4, .1) * .5; for (let i = 1; i < 5; i++) if (game.inCover(pv.set(X + sx * i, a.y, Z + sz * i))) r -= 1.6; return r; } const x = (a.x + b.x) / 2 - Math.sin(y + q) * 4.35, z = (a.z + b.z) / 2 - Math.cos(y + q) * 4.35; return Math.min(7.6 + x, 7.2 - x, 6.7 + z, 7.0 - z, ...ROCKS.map(r => Math.hypot(x - r[0], z - r[1]) - r[2] - .3)); }; return room(1.12) > room(-1.12) ? 1 : -1; },
+  sideFor(a, b, like = 0) { const y = Math.atan2(b.x - a.x, b.z - a.z), room = q => { const F = game.field; if (F) { const t = y + q, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2; const sx = -Math.sin(t), sz = -Math.cos(t); let r = F.ray(X, a.y + .6, Z, sx, 0, sz, 5, .15); for (const p of [a, b]) r += F.ray(p.x, a.y + .6, p.z, sx, 0, sz, 4, .1) * .5; for (let i = 1; i < 5; i++) if (game.inCover(pv.set(X + sx * i, a.y, Z + sz * i))) r -= 1.6; return r; } const x = (a.x + b.x) / 2 - Math.sin(y + q) * 4.35, z = (a.z + b.z) / 2 - Math.cos(y + q) * 4.35; return Math.min(7.6 + x, 7.2 - x, 6.7 + z, 7.0 - z, ...ROCKS.map(r => Math.hypot(x - r[0], z - r[1]) - r[2] - .3)); }; return room(1.12) + like * 1.5 > room(-1.12) - like * 1.5 ? 1 : -1; },
   /** Which way the picture faces: what "forward" on the stick means. */
   get head() { return this.yaw + this.swing; },
   /** Whatever Bluebeary is standing on has moved: come along. */
