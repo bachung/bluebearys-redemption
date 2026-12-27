@@ -40,7 +40,7 @@ Object.assign(STANCE, {
 });
 /** Lights cut health, heavies cut posture: until a guard is broken a heavy only deals this share of its damage, a little more to a bear that is reeling. */
 const HEAVY_CHIP = .15, HEAVY_SHUT = .03, HEAVY_REEL = .35;
-/** A bear does one thing at a time. Guarding, it stops cuts, and after a few of them beats one away and answers. Swinging, it cannot guard: any hit stops a plain swing, only a parry or a fully charged heavy stops a blue one, and nothing short of a broken guard stops a red one.
+/** A bear does one thing at a time. Guarding, it stops cuts, and after a few of them beats one away and answers. Swinging, it cannot guard: any hit stops a plain swing, only a heavy or a parry stops a blue one, and nothing short of a broken guard stops a red one.
  *  Reeling, it can do nothing, and cuts go deep until it finds its guard again. CUT_IN: health taken by the cut that stops a swing. ARMOUR: by one that does not. */
 const CUT_IN = .30, CUT_FRAIL = .55, ARMOUR = .10, ARMOUR_BOSS = .45;
 /** How much deeper a light cut goes into a broken guard. A break is an opening, not the end: a healthy bear takes a few cuts even then. */
@@ -358,7 +358,7 @@ export class Foe extends Actor {
     if (this.dead || this.st === 'drop' || this.st === 'duel') return null; const lost = this.calm || this.blindT > 0; if (this.calm) { d *= 2.4; this.startle?.(from); } const G = this.g, D = G.D, dir = yawTo(from.pos, this.pos), open = this.st === 'broken' && (!this.reelT || exec || pair); if (this.st === 'broken' && !open) { this.st = 'flinch'; this.streak = 1; this.reelT = 0; } this.barT = 4; this.gdT = 2.8; if (from === G.player) G.chosen = this, G.chosenT = 3;
     const facing = Math.abs(angDiff(this.yaw, yawTo(this.pos, from.pos))) < 1.7, now = this.st, up = now === 'stalk' || now === 'hop' || (now === 'blk' && !(this.boss && (this.opnT || 0) > G.time)), push = k => { const s = bit ? bit[0] : 0, L = fwd(dir + Math.PI / 2, a2); a1.set(Math.sin(dir), 0, Math.cos(dir)).addScaledVector(L, s * .8); this.bear.impact(a1.x, a1.z, k * (this.boss ? .55 : 1), s || rand(-.5, .5)); this.vibK = (heavy ? .030 : .020) * this.bear.scale; }, g = gd * (stance ? ((STANCE[stance].as || stance) === this.weak ? 1.6 : .5) : 1) * (heavy && !full && !exec && !pair && !this.boss && from === G.player ? D.hg : 1), posture = heavy && !open && !pierce && !exec;
     const m = this.mv, last_ = m && (m.hits ? m.hits[m.hits.length - 1][1] : m.on[1]), mid = now === 'attack' && !!m && this.t * this.S < last_, won = now === 'attack' && !mid && this.res === 'hit', by = now === 'attack' && !mid && !won, through_ = exec || (pierce && launch);   // mid: its swing is still coming. by: it has gone past
-    const tough = mid && !through_ && (this.boss || m.cls === 'red' || (m.cls === 'blue' && !full)), reel = now === 'flinch' || now === 'spent' || by; if (posture) { d *= this.boss ? HEAVY_CHIP : reel ? HEAVY_REEL : HEAVY_SHUT; this.gdP = .2; }
+    const tough = mid && !through_ && (this.boss || m.cls === 'red' || (m.cls === 'blue' && !heavy && !full)), reel = now === 'flinch' || now === 'spent' || by; if (posture) { d *= this.boss ? HEAVY_CHIP : reel ? HEAVY_REEL : HEAVY_SHUT; this.gdP = .2; }
     if (up && facing && !pierce && !exec) {
       push(heavy ? .8 : .4);
       this.gd -= g; if (heavy) { this.hp -= d * (this.boss ? D.boss : D.me); if (this.hp <= 0) { if (!G.curtain(this)) this.free(dir); return 'hit'; } } if (this.gd <= 0) { this.byH = heavy && from === G.player; this.shatter(dir); return 'break'; }
