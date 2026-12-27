@@ -105,8 +105,12 @@ Object.assign(FOE, {
 const LONG = { rcA: 'rxA', rcB: 'rxB', rcW: 'rxW', rcC: 'rxC', rcU: 'rxU' }, RING = { l1: 'blA', nC: 'blA', nF: 'blB', nB: 'blB', l2: 'blB', n3: 'blC', thrust: 'blC', n4: 'blC', nU: 'blC' };
 /** Its blow held for a breath, then thrown: made from the stagger that parry has always earned. */
 const held = n => { const k = 'bi_' + n; if (!FOE[k]) { const K = FOE[n].keys, k0 = K[0], hp = k0.hp || Z, ch = k0.ch || Z; FOE[k] = clip(FOE[n].dur + .055, [k0, { t: .055, e: 'out', hp: [hp[0], hp[1] - .03, hp[2] - .07], ch: [ch[0] - .16, ch[1], ch[2]], sq: [-.13] }, ...late(K.slice(1), 0, .055)]); } return k; };
-/** Its blow led past: the same swing, but nothing is broken, and it finds its feet. */
-const past = n => { const k = 'tu_' + n; if (!FOE[k]) { const K = FOE[n].keys, q = .50 / FOE[n].dur; FOE[k] = clip(.50, [...K.slice(0, -1).map(x => ({ ...x, t: x.t * q })), { t: .50, ...HOME, rh: [-.30, .40, .22], lh: [.30, .42, .22] }]); } return k; };
+/** Its blow led past: the same swing, but nothing is broken. It teeters on one foot, ends up doubled over with a paw on its knee and its weapon trailing, and looks round for you before it finds its feet. */
+const past = n => { const k = 'tu_' + n; if (!FOE[k]) { const K = FOE[n].keys, q = .50 / FOE[n].dur; FOE[k] = clip(1.35, [...K.slice(0, -1).map(x => ({ ...x, t: x.t * q })).filter(x => x.t < .40),
+  { t: .50, hp: [.05, -.05, .06], hr: [.18, .30, -.22], ch: [.26, .24, -.18], hd: [.02, -.10, .24], rh: [-.46, .66, -.08], lh: [.44, .62, .12], sd: [-.62, .42, -.66], se: [0, .4, .9], sq: [.02], rt: Z, fl: [.05, 0, .10, 0, .2], fr: [-.10, .12, -.08, .5, -.5] },
+  { t: .74, hp: [-.04, -.13, .04], hr: [.30, .44, .08], ch: [.44, .30, .08], hd: [.20, -.16, -.12], rh: [-.46, .28, -.10], lh: [.24, .24, .22], sd: [-.62, -.22, -.75], se: [0, -.9, .3], sq: [-.10], fl: [.09, 0, .10, 0, .3], fr: [-.08, 0, -.12, 0, -.5] },
+  { t: 1.04, hp: [.02, -.11, .03], hr: [.26, .36, -.03], ch: [.38, .26, -.03], hd: [.02, -.34, .06], rh: [-.45, .29, -.08], lh: [.25, .26, .21], sd: [-.64, -.18, -.74], sq: [-.06] },
+  { t: 1.35, ...HOME, rh: [-.30, .40, .22], lh: [.30, .42, .22] }]); } return k; };
 
 // ------------------------------------------------------------------ the exchange itself
 /** d.go: when the two come apart, by Bluebeary's clock. d.on: what stays on what until then. */
@@ -130,7 +134,7 @@ Dyed.prototype.hurt = function (d, from, o = {}) {
   if (this.st === 'blk') { if (this.repT !== this.g.time) this.anim.play(o.heavy ? 'griE' : fr && RING[o.clip] || 'blk', { fade: .02 }); return r; }
   if (r !== 'hit' || !fr) return r; const cut = o.clip === 'thrust';
   if (this.st === 'hop') { this.anim.play('hopH', { fade: .03 }); return r; }
-  if (this.st === 'broken' || this.st === 'flinch') { const w = cut ? 'driE' : this.st === 'broken' && LONG[this.anim.name]; if (w) { this.anim.play(w, { fade: n && st === 'broken' ? .045 : .03 }); if (!cut) { const s = CUTS[o.clip]?.[0] || 0; this.kb.addScaledVector(fwd(yawTo(P.pos, this.pos) + Math.PI / 2, a), s * .7); } } }
+  if (this.st === 'broken' || this.st === 'flinch') { const w = cut ? 'driE' : (this.st === 'broken' || (this.offT || 0) > this.g.time) && LONG[this.anim.name]; if (w) { this.anim.play(w, { fade: n && st === 'broken' ? .045 : .03 }); if (!cut) { const s = CUTS[o.clip]?.[0] || 0; this.kb.addScaledVector(fwd(yawTo(P.pos, this.pos) + Math.PI / 2, a), s * .7); } } }
   return r;
 };
 const strike = Hero.prototype.strike;
@@ -158,10 +162,10 @@ Dyed.prototype.strike = function (dt) {
 };
 /** Its blow has been led aside. */
 Foe.prototype.led = function (P, n) {
-  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 40 : this.gdM * .34; this.gdT = 2.4; this.barT = 4;
+  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 40 : this.gdM * G.D.crk; this.gdT = 2.4; this.barT = 4;
   if (this.gd <= 0) { this.shatter(dir); if (q && !this.boss) reel(P, this, n); return; }
-  if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); this.opnT = G.time + .5; jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
-  this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = G.D.str > 1 ? 1 : 0; this.opnT = G.time + 1; this.ledT = G.time + 1.6; this.cool = Math.max(this.cool, .5); G.rest(.2);
+  if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); this.opnT = G.time + .7; jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
+  this.y = 0; this.air = false; this.set('flinch', past(q ? q[1] : 'flinch'), { fade: .03 }); this.streak = this.offN = 0; this.opnT = this.offT = G.time + G.D.led; this.ledT = G.time + 1.6; this.cool = Math.max(this.cool, .5); G.rest(1.25);
   const s = q ? (q[0] === 'L' ? 1 : -1) : 0; this.kb.copy(fwd(dir, a)).multiplyScalar(q?.[0] === 'T' ? -1.4 : .5).addScaledVector(fwd(dir + Math.PI / 2, b), s * (q?.[0] === 'T' ? 1.8 : 1.7));
 };
 
