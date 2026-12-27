@@ -17,6 +17,8 @@ export const Ranks = {
     if (Math.random() > D.flank * Math.min(1.5, .35 + .4 * n)) return; const to = P.yaw, C = L.filter(e => QUICK[e.type] && e.st === 'stalk' && !e.token && !(e.aweT > .2) && dist(e.pos, P.pos) < 6.2 && Math.abs(angDiff(to, yawTo(P.pos, e.pos))) > .55).sort((a, b) => dist(a.pos, P.pos) - dist(b.pos, P.pos)); const e = C[0]; if (!e) return;
     this.flT = T + 2.6 + Math.random() * 1.6; e.token = true; e.cool = 0; e.flk = T; e.row = 0; const q = QUICK[e.type]; e.next = q[Math.random() * q.length | 0]; if (!MOVES[e.next]) e.next = null; this.audio.play('call', 1.15, e.pos); this.hud.teach('flank');
   },
+  /** The more of them there are, the more hastily each was sewn: a crowd is dangerous together, not one by one. */
+  many(e, s, n = (s.c?.squad?.length || 0) + (s.c?.help?.length || 0)) { if (n < 5 || e.boss || e.named || e.type === 'cub') return; const k = n > 8 ? .78 : n > 6 ? .84 : .90; e.hp = e.max = Math.round(e.max * k); e.gd = e.gdM = Math.round(e.gdM * (k + .04)); },
   /** Help is on its way: two at a time, when there is room for them, from somewhere you are not looking. */
   helpers(dt) {
     this.hpT = (this.hpT || 0) - dt; if (this.hpT > 0) return; this.hpT = .5; const P = this.player; if (this.state !== 'play' || P.dead || this.sf || this.cut || this.talk) return;

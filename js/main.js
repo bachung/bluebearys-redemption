@@ -21,6 +21,8 @@ import './pairs2.js';
 import './loose.js';
 import './ranks.js';
 import './manner.js';
+import './bosses.js';
+import './ends3.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';
