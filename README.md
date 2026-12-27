@@ -8,7 +8,7 @@ A third-person sword-fighting game that runs in the browser. You are a gray-blue
 
 **The story.** Big Red has dyed the whole house. Start in the workshop and take it back: the toy shop, a flooded laundry room, a moonlit garden, and the dollhouse where he lives. Six camps, three bosses and a handful of small favours, in one connected world. Freed bears move back into the workshop.
 
-Off the beaten track there are seven more places, each with at least one camp you can take on whenever you like:
+Off the beaten track there are ten more places, each with at least one camp you can take on whenever you like:
 
 - **The kitchen at night.** The camp is on the worktop, next to a kettle. When it whistles, every bear looks up. Turn it down, turn it up on purpose, or tip it over and hide in the steam.
 - **The model railway.** The camp rides a moving train. Jump on at the platform, climb on from the grass, or hold the train at the lever.
@@ -16,6 +16,9 @@ Off the beaten track there are seven more places, each with at least one camp yo
 - **The flooded bathroom.** Water on every side, a raft in the middle, and bears in goggles who swim up from below. Shove them in.
 - **The roof.** Snow at night, sledging bears, and chimneys with a good deal of snow on them. The Lamplighter waits at the far end.
 - **The Meadow.** Past the garden wall there is only grass. Three camps in the open (a picnic, a pencil fort and a hill of pinwheels), bears with pencils for lances, and The Wayfarer under the red tree. If you are not sure where to go, stand still and watch which way the wind blows.
+- **The Needlewood**, north of the Meadow. Firs, and knitting needles as tall as firs. A sawmill with a stack of pencils at the top of a bank, a clearing strung with bells on thread, lookout posts joined by rope bridges, trapper bears with a noose, and the Huntress in the mist.
+- **The Patchwork Fields**, to the south. Corn, pumpkins and scarecrows, some of which are only pretending. A barn with a bale on a rope, a windmill whose sails come right down to the ground, a village fair with a shooting gallery, and the Straw King.
+- **The Far Shore**, east, where the road runs out. A sandcastle you can blow a new door in, deckchairs that fold, a shipwreck with a loose boom, bears who tunnel through the sand, and a Captain at the end of the pier.
 - **The living room.** A Christmas tree tall enough to climb, carolers whose song mends the others, and the Nutcracker, who runs on clockwork and runs down.
 
 **The Arena.** Eight waves in the workshop, ending with Big Red. After each one, pick one of three odd upgrades: parries that throw buttons, hugs that burst into stuffing, bears in the stands who pelt the others. No two runs are alike.
@@ -55,13 +58,14 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - Patches are hidden around the house. You can wear two.
 - After a camp is free, take it on again from a sewing kit for its rosettes.
 - **Night watch:** hold a freed camp through seven waves, with its tricks laid out again and an odd upgrade after each wave. The last visitor is somebody you know.
-- Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools and the searchlight.
+- Every camp has a trick of its own. Look for the bell, the buckets, the books, the beehive, the springy toadstools, the searchlight and the cannon.
 - **Yarn** swings you from hoops, zips you up to ledges and yanks bears down from high places. It only works on a bear standing on a real ledge, and the yarn takes a few seconds to wind back in.
 - Bluebeary is all smiles until a fight starts.
 - Out in the house: a toy train to ride or rob, wandering duelists, and presents that may not be presents.
 
 ## Finding your way
 
+- **Out in the country:** five cubs still hiding from a game nobody called off, six letters in bottles along the tide line, hoops under balloons to swing across the valleys, and somebody who has always wanted to see the sea.
 - **Golden thread** drifts by to show the way when nothing is happening.
 - **Inside the walls** there is another way round. A grille in the laundry opens onto it. Two more ways out, to the workshop and the dollhouse, can only be opened from the far side first, and then they stay open.
 - **The map** marks camps, friends, sewing kits and how many golden buttons are left in each room.
@@ -70,9 +74,9 @@ Every red bear is a friend who can be freed with a hug, if you reach them unseen
 - **The bear market** opens in the Hollow, inside the walls. A stall sets up as you free more bears, selling hats, sashes, honey buns and rumours of where golden buttons are hidden.
 - **Freed camps are lived in.** Come back later and the bears are dancing, napping, sweeping and throwing snowballs. Say hello: it is a hug, a high five or a twirl, depending on the bear.
 - **Tell it again:** after the ending, start the story over at dawn with everything you have learned. The bears have been practising.
-- **The notice board** in the workshop has six posters, each for a red bear with a name and a trick: one who steps back from quick cuts, two who swing in turn, one who only pretends to give up. Take a poster down, then go and find them. Bring all six home for a hat.
+- **The notice board** in the workshop has nine posters, each for a red bear with a name and a trick: one who steps back from quick cuts, two who swing in turn, one who only pretends to give up, one who digs. Take a poster down, then go and find them. Bring all nine home for a hat.
 - **Chapters.** Start the story further in from the title screen: after the Till, at the way up to the rest of the house, before Big Red, or the morning after.
-- **Quiet spots** are cushions with a view, one in each part of the house. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
+- **Quiet spots** are cushions with a view, one in each part of the house and the country round it. Sit down, choose three lines for a poem, and leave with a hat. Hats are in the Patches tab, and the market sells three more.
 - **Sashes** are earned with rosettes, ribbon stands and golden buttons. Tie one on in the Patches tab.
 - **Photo mode** is in the pause menu, with poses and faces.
 

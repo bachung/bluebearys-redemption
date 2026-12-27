@@ -26,6 +26,10 @@ export const LOOKS = {
   soak: { body: '#7a2448', patch: '#5d8f96', nose: '#0f0c10', len: .0240, tan: '#8a6a4a', tanPad: '#4f8f95' },
   snow: { body: '#b3bcc9', patch: '#93a8c2', nose: '#39405a', len: .0200, tan: '#bcc5d2', tanPad: '#7fa6c6' },
   way: { body: '#5d4c46', patch: '#c9ab86', nose: '#120d0c', len: .0215, tan: '#a89684', tanPad: '#d6b48e' },
+  sack: { body: '#a8181a', patch: '#d9a34a', nose: '#1a100e', len: .0150, tan: '#c79d5c', tanPad: '#8a5a30' },
+  hunt: { body: '#54402f', patch: '#d8bb92', nose: '#120d0b', len: .0230, tan: '#9a7a56', tanPad: '#e0c49a' },
+  straw: { body: '#8f5a1e', patch: '#e2b04a', nose: '#1a100a', len: .0255, tan: '#d2a452', tanPad: '#a8322a' },
+  cap: { body: '#3b4452', patch: '#b8a288', nose: '#0d0b0c', len: .0225, tan: '#8f8a86', tanPad: '#d4bfa0' },
   lamp: { body: '#2c2f58', patch: '#c9a25a', nose: '#0d0b10', len: .0225, tan: '#8d7f74', tanPad: '#d9b66a' },
   nut: { body: '#5a1420', patch: '#e2b98a', nose: '#120b0a', len: .0165, tan: '#b98a5a', tanPad: '#e9cfa2' }
 };

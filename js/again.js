@@ -10,7 +10,7 @@ export function again(sv) {
 const dawn = [1.09, .985, .915], one = [1, 1, 1], hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 export const Again = {
   /** Who stands where this time. Anybody whose place depends on what they are stays who they are. */
-  recast(d, id, i) { if (!this.sv.ng || d.fly !== undefined || d.dive !== undefined || d.box || d.doze) return d; const h = hash(id + i) % 6, t = d.t === 'brawler' ? ['shield', 'blade', 'blade', 'shield', 'brawler', 'brawler'][h] : d.t === 'cub' ? ['brawler', 'cub', 'blade', 'cub', 'brawler', 'cub'][h] : d.t; return t === d.t ? d : { ...d, t }; },
+  recast(d, id, i) { if (!this.sv.ng || d.fly !== undefined || d.dive !== undefined || d.dig !== undefined || d.box || d.pose || d.doze) return d; const h = hash(id + i) % 6, t = d.t === 'brawler' ? ['shield', 'blade', 'blade', 'shield', 'brawler', 'brawler'][h] : d.t === 'cub' ? ['brawler', 'cub', 'blade', 'cub', 'brawler', 'cub'][h] : d.t; return t === d.t ? d : { ...d, t }; },
   /** The light everything else is laid over, and the glow over the rooftops. */
   baseLight() { return this.story && this.sv.ng ? dawn : one; },
   skyLight() { const S = this.open?.sky; if (S) S.material.uniforms.uDk.value = this.story && this.sv.ng ? .30 : 0; },

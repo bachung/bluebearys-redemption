@@ -48,7 +48,7 @@ export function resettle(bin, floor) {
     for (const o of bin.head.col) { if (o.gone || Math.hypot(o[1] - X, o[2] - Z) > .3) continue; const cy = o[0] === 2, y0 = o[cy ? 4 : 6]; if (Math.abs(y0 - Y) > .75 || Math.max(o[3], cy ? 0 : o[4]) > 1.8) continue; o[1] += u - X; o[2] += w - Z; if (cy) { o[4] += dy; o[5] += dy; } else { o[5] += t; for (let q = 6; q < o.length; q++) o[q] += dy; } o.gone = true; }
   }
 }
-const FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#c9a45c', '#a98248', '#dcc489'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], TISSUE = ['#7d6b48', '#6f2229', '#9c8f72'], REDWOOL = ['#7a1a20', '#93242a', '#561014'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
+const FERN = ['#33452a', '#46552f', '#24341f'], WEED = ['#5c6b3e', '#7d8450', '#3f4c30'], FOAM = ['#c6d2dc', '#b2c0cc', '#d8e2ea'], TOWEL = ['#3f7f7a', '#8a5258', '#2f6462'], WOOL = ['#b46a72', '#d08a90', '#8f4f58'], YARN = ['#3f6f9a', '#5b8bb0', '#2f5479'], SHAG = ['#c9a45c', '#a98248', '#dcc489'], LINT = ['#b9b3c4', '#d6cfda', '#8f8aa4'], MOSS = ['#4f6f3a', '#7a8f4a', '#35522c'], TISSUE = ['#7d6b48', '#6f2229', '#9c8f72'], REDWOOL = ['#7a1a20', '#93242a', '#561014'], OCHRE = ['#c08a3a', '#8f5f28', '#d8a858'];
 /** Hiding places. y is the floor they grow on; null asks the ground. */
 export const COVER = [
   // shop and Till
@@ -72,7 +72,11 @@ export const COVER = [
   // bathroom: foam in the tub, damp towels everywhere else
   [-74.6, 3.72, 68.0, 1.6, FOAM, .01], [-69.4, 3.72, 72.4, 1.6, FOAM, .01], [-73.8, 3.72, 77.0, 1.7, FOAM, .01], [-69.2, 3.72, 81.6, 1.6, FOAM, .01], [-74.2, 3.72, 85.4, 1.6, FOAM, .01], [-56.2, .12, 79.4, 1.3, TOWEL], [-48.4, .12, 76.4, 1.4, TOWEL], [-48.2, .12, 82.0, 1.3, TOWEL], [-64.4, 0, 57.4, 1.5, TOWEL], [-62.6, .3, 92.0, 1.3, TOWEL], [-52.6, .3, 92.4, 1.3, TOWEL],
   // living room: crumpled tissue paper, and wool that got away
-  [22.6, 0, 79.4, 1.6, TISSUE], [17.0, 0, 79.6, 1.4, TISSUE], [6.6, 0, 82.4, 1.6, TISSUE], [1.4, 0, 85.6, 1.6, TISSUE], [-3.4, 0, 95.0, 1.6, TISSUE], [2.8, 0, 94.6, 1.5, TISSUE], [18.0, 0, 86.4, 1.5, TISSUE], [18.8, 0, 98.2, 1.6, TISSUE], [5.4, 0, 96.2, 1.4, TISSUE], [12.0, 0, 98.8, 1.5, TISSUE], [23.4, 0, 92.4, 1.5, TISSUE], [-20.6, 0, 84.4, 1.4, REDWOOL], [-12.6, 0, 80.0, 1.5, REDWOOL], [-24.6, 0, 91.6, 1.4, REDWOOL], [-20.0, 0, 98.6, 1.4, REDWOOL]
+  [22.6, 0, 79.4, 1.6, TISSUE], [17.0, 0, 79.6, 1.4, TISSUE], [6.6, 0, 82.4, 1.6, TISSUE], [1.4, 0, 85.6, 1.6, TISSUE], [-3.4, 0, 95.0, 1.6, TISSUE], [2.8, 0, 94.6, 1.5, TISSUE], [18.0, 0, 86.4, 1.5, TISSUE], [18.8, 0, 98.2, 1.6, TISSUE], [5.4, 0, 96.2, 1.4, TISSUE], [12.0, 0, 98.8, 1.5, TISSUE], [23.4, 0, 92.4, 1.5, TISSUE], [-20.6, 0, 84.4, 1.4, REDWOOL], [-12.6, 0, 80.0, 1.5, REDWOOL], [-24.6, 0, 91.6, 1.4, REDWOOL], [-20.0, 0, 98.6, 1.4, REDWOOL],
+  // out in the wood, the fields and the shore: leaves, straw and washed-up weed, near where somebody walks
+  [136.4, 1.7, -66.2, 1.5, FERN], [128.7, 1.7, -74.7, 1.6, FERN], [129.4, 1.7, -63, 1.4, FERN], [187.3, 3.4, -77.2, 1.5, FERN], [180.6, 3.4, -71.3, 1.6, FERN], [187.7, 3.4, -66.9, 1.4, FERN], [200.2, 4.8, -115.1, 1.5, FERN], [204, 4.8, -123.3, 1.6, FERN], [187.6, 4.8, -118.9, 1.4, FERN],
+  [130.3, 1.6, 126.3, 1.5, OCHRE], [143.2, 1.6, 123, 1.6, OCHRE], [134.6, 1.6, 130.1, 1.4, OCHRE], [199, 2.6, 128.8, 1.5, OCHRE], [186.3, 2.6, 130.2, 1.6, OCHRE], [187.4, 2.6, 118.8, 1.4, OCHRE], [132.5, 6.4, 169.1, 1.5, OCHRE], [138.9, 6.4, 179.5, 1.6, OCHRE],
+  [263, 1.6, 5.9, 1.5, WEED], [259.6, 1.6, 10.3, 1.6, WEED], [248.3, 1.6, -0.3, 1.4, WEED], [244.9, 1.6, 5, 1.5, WEED], [257.2, 1.1, 82, 1.6, WEED], [258.2, 1.1, 77, 1.4, WEED], [272.1, 1.1, 69.2, 1.5, WEED], [266.4, 1.1, 70, 1.6, WEED], [300.2, -0.04, 8.5, 1.4, WEED], [288.4, 0.35, 17.9, 1.5, WEED], [287.1, 0.22, 22.8, 1.6, WEED], [297.3, 0.01, 19.6, 1.4, WEED], [294, 2.65, 14.4, 1.3, WOOL]
 ];
 /** Collects the pieces for the rooms. floor(x, z) gives the ground where a piece asks for it. */
 export function lay(region, floor, field) {

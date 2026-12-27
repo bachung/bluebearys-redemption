@@ -5,7 +5,7 @@ from regions import S as Sf,A2,nz,ss,gh
 from regions2 import cup,jar,bowl
 X0,X1,Z0,Z1=110.,224.,-28.,92.;ST=.75
 HILL=(188.,40.);PIC=(131.,9.);PIN=(177.,-3.);FORT=(135.,70.);HENGE=(209.,-12.);HORSE=(208.,76.)
-WAYS=[[(110,36),(121,36),(134,35),(150,34),(166,37),(176,39.5)],[(134,35),(133,24),(131,15)],[(134,35),(136,46),(135,57)],[(166,37),(172,24),(176,9)],[(182,-3),(194,-9),(202,-11)],[(192,47),(199,60),(206,70)],[(141,68),(152,66),(164,62),(178,50)]]
+WAYS=[[(110,36),(121,36),(134,35),(150,34),(166,37),(176,39.5)],[(134,35),(133,24),(131,15)],[(134,35),(136,46),(135,57)],[(166,37),(172,24),(176,9)],[(182,-3),(194,-9),(202,-11)],[(192,47),(199,60),(206,70)],[(141,68),(152,66),(164,62),(178,50)],[(172,24),(170,14),(168.5,3),(166.6,-9),(166,-18),(166,-31)],[(164,62),(165.5,72),(163.6,82),(164,95)],[(199,60),(209,58.4),(218,57),(228,56.5)]]
 def wd(x,z):
     m=99
     for P in WAYS:
@@ -23,6 +23,14 @@ def mh(x,z):
     h=flat(h,PIC,9.5,6,.7);h=flat(h,FORT,13.6,6,1.5);h=flat(h,HENGE,7.6,6,4.6);h=flat(h,HORSE,6.5,6,4.2)
     h=h*ss(1.9,4.4,b)-1.75*(1-ss(.6,4.4,b))
     k=1-ss(112,124,x);h=h*(1-k)+gh(min(x,109.9),z)*k;return h
+def bridge_(r,z,w=2.6):
+    h2=r.h;T=r.T;q=r.q
+    x0,x1=bx(z)-5.2,bx(z)+5.2;y0,y1=h2(x0,z),h2(x1,z);N=19
+    for i in range(N):
+        t=(i+.5)/N;x=x0+(x1-x0)*t;y=y0+(y1-y0)*t+.95*sin(pi*t);r.box(x,z,.50,w+.5*(i%2),y-.14,y,OAK*q.uniform(.62,.9),solid=False,bev=.05);r.cbox(x,z,.29,w/2,y-.3,y)
+    for s in(-1,1):
+        P=[(x0+(x1-x0)*t,-(z+s*w/2),y0+(y1-y0)*t+.95*sin(pi*t)+1.0) for t in np.linspace(0,1,12)];T.of(CLOTH).tube(P,.07,CRIM*.8,6)
+        for t in(0,.25,.5,.75,1):x=x0+(x1-x0)*t;y=y0+(y1-y0)*t+.95*sin(pi*t);T.of(WOOD).cyl(.12,1.35,CRIM*.7,r.P(x,z+s*w/2,y-.3),10);r.ccyl(x,z+s*w/2,.14,y-.3,y+1.05)
 def pencilrow(r,pts,s=1.25,gap=(),hgt=None):
     k=0;q=np.random.default_rng(5);C=[GOLD,CRIM,BLUE,GREEN,GOLD,PURP]
     for (a,b),(c,d) in zip(pts,pts[1:]):
@@ -49,7 +57,7 @@ def meadow():
     g.v.append(v);g.n+=len(v);r.vcol=np.array(C)
     # ---- grass, places to hide, flowers
     tall=[(124,44,3.4),(127,27,3.2),(141,27,3.0),(143,42,3.2),(120,14,3.4),(118,3,3.0),(130,-5,3.4),(142,3,3.2),(143,14,2.8),(121,58,3.4),(117,70,3.2),(126,86,3.2),(144,85,3.2),(152,76,3.0),(124,-16,3.4),
-          (161,30,3.0),(160,45,3.4),(166,8,3.6),(163,-6,3.2),(168,-17,3.4),(182,-17,3.2),(189,3,3.2),(181,13,3.0),(170,52,3.4),(181,62,3.4),(196,66,3.0),(192,78,3.4),(171,76,3.6),(160,70,3.0),(176,86,3.2),(200,4,3.4),(212,8,3.6),(216,-22,3.),(198,-20,3.2),(212,30,3.6),(214,48,3.4),(204,52,3.0),(203,22,3.2),(216,64,3.0),(150,-20,3.2),(173,29,2.8)]
+          (161,30,3.0),(160,45,3.4),(162.6,8,3.0),(160.6,-6,3.),(172,-18,3.4),(182,-17,3.2),(189,3,3.2),(181,13,3.0),(170,52,3.4),(181,62,3.4),(196,66,3.0),(192,78,3.4),(171,76,3.6),(158,72,3.0),(176,86,3.2),(200,4,3.4),(212,8,3.6),(216,-22,3.),(198,-20,3.2),(212,30,3.6),(214,48,3.4),(204,52,3.0),(203,22,3.2),(216,66,3.0),(150,-20,3.2),(173,29,2.8)]
     D=np.zeros((nn,nx));TL=np.zeros((nn,nx));FL=np.zeros((nn,nx));flat=[(PIC,9.4),(FORT,13.9),(PIN,8.4),(HENGE,7.4),(HORSE,5.6),(HILL,7.8)]
     red=[(HILL[0],HILL[1],24,9.4),(172,44,5,0),(206,50,6,0)];white=[(126,20,6),(146,22,5),(123,63,6),(160,56,6),(166,18,6),(192,-14,6),(206,62,6),(212,18,7),(138,-14,7),(170,-10,5)];blue=[(141,50,6),(118,30,5),(196,10,7),(180,74,8),(158,2,5),(214,84,7),(128,80,6)]
     for j in range(nn):
@@ -67,17 +75,6 @@ def meadow():
     r.grass=(D,TL);r.flowers=FL
     for a,b,rr in tall:r.hide.append([a,b,rr-.35,h2(a,b)+1.3])
     zz=np.linspace(Z0,Z1,2);r.water=dict(x0=139.,x1=163.,z0=Z0,z1=Z1,y=-.62,col=[.10,.09,.08],kind='pond')
-    # ---- beyond the wall: more hills than anybody has counted
-    def far(x,z):
-        o=max(X0-x,x-X1,Z0-z,z-Z1,0);xx,zz=min(X1,max(X0,x)),min(Z1,max(Z0,z));return h2(xx,zz)*math.exp(-o/30)-.15-.01*o+(5.5*nz(0,x*.6,z*.6)+6)*ss(18,95,o)+13*ss(80,190,o)*(.6+.5*nz(1,x*.2,z*.2))
-    def skirt(xs,zs):
-        F=T.of(LEAF)
-        for a,b in zip(xs,xs[1:]):
-            for c,d in zip(zs,zs[1:]):
-                P=[(a,-d),(b,-d),(b,-c),(a,-c)];n=nz(2,(a+b)*.31,(c+d)*.27);col=(GR*.8*(1-n)+DG*.8*n) if n>0 else GR*.85;F.add([(p[0],p[1],far(p[0],-p[1])) for p in P],[[0,1,2,3]],[[(5,5)]*4],col*(.97+.06*q.uniform()),True)
-    E_=[0,4,10,18,28,42,60,84,112,150,200]
-    ix=list(np.linspace(X0,X1,20));iz=list(np.linspace(Z0,Z1,21))
-    skirt([X1+e for e in E_],[Z0-e for e in E_[::-1]]+iz[1:-1]+[Z1+e for e in E_]);skirt(ix,[Z1+e for e in E_]);skirt(ix,[Z0-e for e in E_[::-1]])
     # ---- a dry stone wall round three sides, and the garden fence on the fourth
     ST_=srgb('#9a8f80')
     def stones(x0,z0,x1,z1):
@@ -87,11 +84,17 @@ def meadow():
                 t=(i+.5*(row%2)+q.uniform(-.08,.08))/n
                 if t>1 or (row==2 and q.uniform()<.35):continue
                 x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
-                if brook(x,z)<4.2:continue
+                if brook(x,z)<4.2 or any(math.hypot(x-g[0],z-g[1])<g[2] for g in GATES):q.uniform(size=4) if 0 else None;continue
                 r.box(x,z,q.uniform(1.4,1.9),q.uniform(.8,1.1)-.1*row,h2(x,z)-.3+row*.72,h2(x,z)+.42+row*.72,ST_*q.uniform(.72,1.12),yaw+q.uniform(-.06,.06),STONE,False,.10,.4)
-    e=1.1
+    e=1.1;GATES=((166,Z0+e,3.9),(164,Z1-e,3.9),(X1-e,56.6,3.9))
     for a in(((X0+1,Z1-e),(X1-e,Z1-e)),((X1-e,Z1-e),(X1-e,Z0+e)),((X1-e,Z0+e),(X0+1,Z0+e))):stones(*a[0],*a[1])
-    r.cbox((X0+X1)/2,Z1-e,(X1-X0)/2,.55,-4,30);r.cbox((X0+X1)/2,Z0+e,(X1-X0)/2,.55,-4,30);r.cbox(X1-e,(Z0+Z1)/2,.55,(Z1-Z0)/2,-4,30)
+    for a,b in((X0,162.6),(169.4,X1)):r.cbox((a+b)/2,Z0+e,(b-a)/2,.55,-4,30)
+    for a,b in((X0,160.6),(167.4,X1)):r.cbox((a+b)/2,Z1-e,(b-a)/2,.55,-4,30)
+    for a,b in((Z0,53.2),(60.,Z1)):r.cbox(X1-e,(a+b)/2,.55,(b-a)/2,-4,30)
+    for g in GATES:   # a cairn each side of every way out
+        n=g[0]<X1-2
+        for s in(-1,1):x,z=(g[0]+s*4.3,g[1]) if n else (g[0],g[1]+s*4.3);r.put('cairn',x,z,None,s,1.5);r.put('gardenlamp',x+(.0 if n else -1.6),z+(0 if not n else 1.6 if g[1]<0 else -1.6),None,0,.8)
+    q.bit_generator.state={'bit_generator': 'PCG64', 'state': {'state': 287964364060223247268657256800512417585, 'inc': 122620962813697476525009183845032774019}, 'has_uint32': 0, 'uinteger': 0}   # so that nothing after this moves when the walls change
     WH=srgb('#8f9a9a')
     for z in np.arange(Z0+.5,Z1,.78):
         if (z<-11.6 or z>65.6):r.put('picket',110.1,z,h2(110.2,z)-.1,pi/2+q.uniform(-.03,.03),q.uniform(.95,1.05),WH,False)
@@ -117,14 +120,7 @@ def meadow():
     for x,A,s in((107,1.2,.5),(114,1.9,.7),(117,1.0,.55),(111,2.2,.45)):r.put('toadstool',x,LZ+2.7*cos(A),lh(x)+1.35+2.6*sin(A),0,s,ORNG,False)
     r.light(106.5,LZ,lh(106.5)+3.2,(1.,.62,.3),2.);r.put('candle',107.4,LZ+1.75,lh(107)+.35,0,.5);r.put('candle',117.4,LZ-1.7,lh(117)+.35,0,.42);r.light(117.4,LZ-1.2,lh(117)+1.4,(1.,.62,.3),1.)
     # ---- crossings
-    def bridge(z,w=2.6):
-        x0,x1=bx(z)-5.2,bx(z)+5.2;y0,y1=h2(x0,z),h2(x1,z);N=19
-        for i in range(N):
-            t=(i+.5)/N;x=x0+(x1-x0)*t;y=y0+(y1-y0)*t+.95*sin(pi*t);r.box(x,z,.50,w+.5*(i%2),y-.14,y,OAK*q.uniform(.62,.9),solid=False,bev=.05);r.cbox(x,z,.29,w/2,y-.3,y)
-        for s in(-1,1):
-            P=[(x0+(x1-x0)*t,-(z+s*w/2),y0+(y1-y0)*t+.95*sin(pi*t)+1.0) for t in np.linspace(0,1,12)];T.of(CLOTH).tube(P,.07,CRIM*.8,6)
-            for t in(0,.25,.5,.75,1):x=x0+(x1-x0)*t;y=y0+(y1-y0)*t+.95*sin(pi*t);T.of(WOOD).cyl(.12,1.35,CRIM*.7,r.P(x,z+s*w/2,y-.3),10);r.ccyl(x,z+s*w/2,.14,y-.3,y+1.05)
-    bridge(34.6)
+    bridge_(r,34.6)
     for i,t in enumerate(np.linspace(-3.9,3.9,6)):z=65+.7*sin(i*2.1);r.put('step',bx(65)+t,z,-.40+.06*sin(i*3),i*1.3,.86)
     P=[(bx(3)-6,-(2.4),h2(bx(3)-6,2.4)+.35),(bx(3),-3.,.62),(bx(3)+6.2,-(3.8),h2(bx(3)+6.2,3.8)+.35)];C_=curve(P,14);T.of(WOOD).tube(C_,.72,BK*1.1,14)
     for a,b in zip(C_,C_[1:]):m=(a+b)/2;r.cbox(m[0],-m[1],.62,.62,m[2]-.9,m[2]+.62)

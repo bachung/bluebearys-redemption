@@ -40,7 +40,7 @@ export const Extras = {
   },
   cutEnd(won) {
     const q = this.cut, P = this.player; this.cut = null; this.cutShow(); if (P.st === 'cut') P.set('free'); if (!q) return; if (q.c.train) return this.robbed(won); if (!won) { if (!q.c.done) q.c.set(q.L.length); return; } q.c.done = true; q.c.set(0); this.sv.got['c' + q.c.i] = 1; const n = this.cuts(); this.earn(6); this.fit(); P.pips = P.pipM; this.audio.play('ready'); this.save();
-    this.hud.gift('Ribbons cut', `${n} of ${STANDS.length} stands`, n % 2 ? 'Six buttons. One more stand and you can carry another shot.' : 'Six buttons, and room for one more shot in the pouch.');
+    this.hud.gift('Ribbons cut', `${n} of ${STANDS.length} stands`, n > 8 ? 'Six buttons. The pouch is as full as it goes.' : n % 2 ? 'Six buttons. One more stand and you can carry another shot.' : 'Six buttons, and room for one more shot in the pouch.');
   },
   cutTick(dt) {
     const q = this.cut, P = this.player; if (!q) return; if (P.st !== 'cut' || P.dead) return this.cutEnd(!!q.won && !P.dead); { const m = Math.hypot(this.input.mx || 0, this.input.my || 0); if (m < .3) q.free = true; q.walk = q.free && m > .6 ? (q.walk || 0) + dt : 0; if (q.walk > .4 && !q.won) return this.cutEnd(false); } if (q.hold > 0) { q.hold -= dt; if (q.hold <= 0) { if (q.won) return this.cutEnd(true); q.i = 0; q.t = -.35; q.c.set(q.L.length); this.cutShow(); } return; }

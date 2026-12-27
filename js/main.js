@@ -199,7 +199,7 @@ function telling(sv) { const T = body.classList.contains('title'); store.set({ q
 async function tale(fresh) {
   if (tale.busy) return; const b = $(fresh ? 'anew' : 'tale'), t = b.textContent, sv = fresh ? null : store.get().quest, room = sv?.done?.red && !sv.flags?.end ? 'fort' : !sv || sv.rest === 'home' ? 'shop' : open.where(...(([x, , z]) => [x, z])((await import('./camps.js')).CAMPS[sv.rest]?.at || (sv.rest === 'gate' ? [72, 0, -9] : [0, 0, 20]))); tale.busy = true; audio.start(); const w = fetchWorld(); w.catch(() => { }); let err = null; w.catch(e => { err = e; });
   const near = () => open.r[room] && (sv?.rest !== 'gate' || open.r.fort); if (!near()) { b.textContent = 'Setting out the toys…'; while (!near() && !err) await new Promise(q => setTimeout(q, 80)); b.textContent = t; } tale.busy = false; if (!body.classList.contains('title')) return; if (err) { $('diffNote').textContent = 'The house did not load. Check your connection and try again.'; return; }
-  audio.play('ui'); fade = 1; endPoster(); camera.far = 170; game.player.bear.group.visible = true; game.enter(sv); mode('play'); body.classList.add('story'); input.active = true; input.take(); input.lock(); $('menu').hidden = true; paused = false; open.update(.016, camera, game.player.pos, [game.player]);
+  audio.play('ui'); fade = 1; endPoster(); camera.far = 480; game.player.bear.group.visible = true; game.enter(sv); mode('play'); body.classList.add('story'); input.active = true; input.take(); input.lock(); $('menu').hidden = true; paused = false; open.update(.016, camera, game.player.pos, [game.player]);
 }
 function wake2(again) { paused = false; $('menu').hidden = true; fade = 1; game.sealed(); game.save(); if (game.trial && again) game.again(game.trial.id); else game.wake(); mode('play'); body.classList.add('story'); input.active = true; input.take(); input.lock(); }
 const sew = new Sewing({ G: () => game, close: closeSew, go(id) { closeSew(); game.sv.rest = id; fade = 1; game.wake(); }, again(id) { closeSew(); fade = 1; game.again(id); }, watch(id) { closeSew(); fade = 1; game.watch(id); } });
@@ -237,7 +237,7 @@ $('glyph').onchange = e => { input.style = e.target.value; store.set({ glyph: in
 const asleep = () => paused; for (const [id, k, f] of [['vSfx', 'vSfx', v => audio.level('sfx', v)], ['vMus', 'vMus', v => audio.level('mus', v)], ['vRum', 'vRum', v => { input.shakeK = v; }]]) { const e = $(id); e.value = store.get()[k] ?? 1; f(+e.value); e.oninput = () => { f(+e.value); store.set({ [k]: +e.value }); }; e.onchange = () => { if (k === 'vSfx') audio.sample(() => audio.blow({ w: 1 }), asleep); if (k === 'vMus') audio.sample(null, asleep, 3); if (k === 'vRum') input.rumble(.7, 160); }; }
 $('snd').checked = store.get().snd !== false; audio.muted = !$('snd').checked; $('snd').onchange = e => { audio.mute(!e.target.checked); store.set({ snd: e.target.checked }); };
 input.onDevice = d => { hud.device(d, input); nav.hint(); if (paused) padNote(); }; hud.device(input.device, input); addEventListener('resize', resize);
-const FLOOR = { garden: 'grass', meadow: 'grass', kitchen: 'stone', laundry: 'stone' }; let last = 0, warm = 0;
+const FLOOR = { garden: 'grass', meadow: 'grass', wood: 'grass', fields: 'grass', shore: 'sand', kitchen: 'stone', laundry: 'stone' }; let last = 0, warm = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (gfx.skip(now)) return; const rdt = Math.min(.05, (now - last) / 1000 || .016), raw = (now - last) / 1000; last = now; if (!DBG.has('manual')) tick(rdt, raw);
 }
