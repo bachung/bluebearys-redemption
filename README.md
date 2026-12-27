@@ -148,4 +148,6 @@ Then open http://localhost:8000.
 
 This is an unofficial fan game. Bluebeary is a Ty Pluffies character. This project is not made, endorsed or sponsored by Ty Inc.
 
+The ground, wood, plaster, rug pile and evening sky are made from photo scans by [Poly Haven](https://polyhaven.com) (CC0): Forrest Ground 01 and 03, Dry Decay Leaves, Oak Veneer 01, Wood Table Worn, Clay Plaster, Curly Teddy Natural and the Kloppenheim 06 sky, recoloured to suit the game.
+
 The hit and footstep recordings come from Kenney's "Impact Sounds" and "RPG Audio" packs ([kenney.nl](https://kenney.nl), CC0). `tools/build_sfx.py` cuts and layers them into `assets/sfx.mp3`. All other sound is synthesised in `js/audio.js`, and the music in `js/music.js`: a tune for every part of the house, and different players for strolling, sneaking, fighting, resting and each boss.

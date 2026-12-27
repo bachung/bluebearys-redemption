@@ -11,7 +11,7 @@ IM={}
 def material(sid):
     k=sid%32;m=bpy.data.materials.new(f's{sid}');m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;b=N['Principled BSDF'];b.inputs['Roughness'].default_value=.8;b.inputs['Specular IOR Level'].default_value=.1;c=N.new('ShaderNodeAttribute');c.attribute_name='tint';o=c.outputs['Color']
     def mul(a,q):x=N.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1;L.new(a,x.inputs[6]);L.new(q,x.inputs[7]);return x.outputs[2]
-    t={WOOD:'wood.jpg',STONE:'plaster.jpg',TILE:'tile.jpg',SOIL:'soil.jpg',11:'paint.webp',12:'paint.webp'}.get(k)
+    t={WOOD:'wood.jpg',STONE:'plaster.jpg',TILE:'tile.jpg',SOIL:'dirt.webp',11:'paint.webp',12:'paint.webp'}.get(k)
     if t:
         if t not in IM:IM[t]=img(t)
         x=N.new('ShaderNodeTexImage');x.image=IM[t];v=N.new('ShaderNodeUVMap');v.uv_map='uv';L.new(v.outputs[0],x.inputs[0]);o=mul(o,x.outputs['Color'])

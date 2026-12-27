@@ -43,7 +43,8 @@ export class Post {
         { float d=LD(texture2D(tD,vU).r); vec4 g=half_(tA,d); float lm=dot(col,vec3(.3,.59,.11)); vec3 A=clamp(col/(max(col.r,max(col.g,col.b))+.12),0.,1.)*.72; float o=pow(g.a,1.35); vec3 m=max(vec3(o),((o*(2.0404*A-.3324)+(-4.7951*A+.6417))*o+(2.7552*A+.6903))*o); col*=mix(m,vec3(1.),smoothstep(.7,3.5,lm)*.65); col+=g.rgb*A*uFill; }
         #endif
         #ifdef SSR
-        { vec4 g=half_(tR,LD(texture2D(tD,vU).r)); col=col*(1.-g.a*.7)+g.rgb; }
+        { float z1=texture2D(tD,vU).r; if(z1<.99996){ vec4 g=half_(tR,LD(z1)); col=col*(1.-g.a*.7)+g.rgb; } }   // the sky is no mirror
+
         #endif
         if(uDof>.01){ vec4 q=texture2D(tDof,vU); col=mix(col,q.rgb,q.a); } float z=texture2D(tD,vU).r; float D=uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); D=min(D,uFm);
         vec3 h=vec3(0.); for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ float w=(x==0?2.:1.)*(y==0?2.:1.); h+=texture2D(tH,vU+vec2(x,y)*hpx*1.3).rgb*w; } h/=16.;

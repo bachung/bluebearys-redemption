@@ -13,7 +13,7 @@ export function setBearSource(s, far) {
 function shadowOnly(g) { const o = new THREE.BufferGeometry(); o.index = g.index; for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); return o; }
 export const bearSource = () => SRC;
 export const LOOKS = {
-  blue: { body: '#8399ad', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
+  blue: { body: '#7b97b6', patch: '#9fb0bb', nose: '#75584a', len: .0215 },
   red: { body: '#b81015', patch: '#eccb93', nose: '#100c0b', len: .0180 },
   boss: { body: '#7d0a10', patch: '#c99a5c', nose: '#0c0908', len: .0195 },
   tan: { body: '#a97a45', patch: '#b3241f', nose: '#2a1b14', len: .0180 },
