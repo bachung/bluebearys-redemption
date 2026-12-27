@@ -192,7 +192,10 @@ def roof():
     n=16;sl=(18.5-7.8)/15.
     for i in range(n):
         z0,z1=-63.2+i*15/n,-63.2+(i+1)*15/n+.12;y0,y1=7.9+sl*i*15/n,7.9+sl*(i+1)*15/n;x=-8.
-        while x<48:e=min(48,x+q.uniform(1.2,2.2));T.of(STONE).add([(x+.01,-z0,y0+.10),(e-.01,-z0,y0+.10),(e-.01,-z1,y1),(x+.01,-z1,y1)],[[0,1,2,3]],[[(x*.3,0),(e*.3,0),(e*.3,.4),(x*.3,.4)]],SLT*q.uniform(.7,1.1));x=e
+        while x<48:e=min(48,x+q.uniform(1.2,2.2));snow=q.random()<.55+.4*i/n;T.of(SNOW if snow else STONE).add([(x+.01,-z1,y1),(e-.01,-z1,y1),(e-.01,-z0,y0+.10),(x+.01,-z0,y0+.10)],[[0,1,2,3]],[[(x*.3,.4),(e*.3,.4),(e*.3,0),(x*.3,0)]],SNW*q.uniform(.93,1.02) if snow else SLT*q.uniform(.7,1.1));x=e
+    for x,s_ in((-7.4,-1),(47.4,1)):   # the end walls, seen from the street side
+        for i in range(n):
+            z0,z1=-63.2+i*15/n,-63.2+(i+1)*15/n;yy=7.8+sl*(i+.5)*15/n;P=[(x,-z0,ST),(x,-z1,ST),(x,-z1,yy),(x,-z0,yy)];T.of(STONE).add(P if s_<0 else P[::-1],[[0,1,2,3]],[[(z0*.3,ST*.3),(z1*.3,ST*.3),(z1*.3,yy*.3),(z0*.3,yy*.3)][::(1 if s_<0 else -1)]],BRK*q.uniform(.85,1.0))
     T.of(SNOW).box((20,48.2,18.7),(56.4,.9,.5),SNW,bev=.2);lip([(-8,-63.5),(48,-63.5)],7.95,.42);icicles(-8,-63.7,48,-63.7,7.85,70)
     for a,b in((-8,28.6),(31.4,48)):r.box((a+b)/2,-63.2,b-a,.5,ST,7.9,BRK,k=STONE,bev=.02)
     r.box(30,-63.2,2.8,.5,ST,4.98,BRK,k=STONE,bev=.02);r.box(30,-63.2,2.8,.5,7.5,7.9,BRK,k=STONE,bev=.02)
