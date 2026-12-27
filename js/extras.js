@@ -43,7 +43,7 @@ export const Extras = {
     this.hud.gift('Ribbons cut', `${n} of ${STANDS.length} stands`, n > 8 ? 'Six buttons. The pouch is as full as it goes.' : n % 2 ? 'Six buttons. One more stand and you can carry another shot.' : 'Six buttons, and room for one more shot in the pouch.');
   },
   cutTick(dt) {
-    const q = this.cut, P = this.player; if (!q) return; if (P.st !== 'cut' || P.dead) return this.cutEnd(!!q.won && !P.dead); { const m = Math.hypot(this.input.mx || 0, this.input.my || 0); if (m < .3) q.free = true; q.walk = q.free && m > .6 ? (q.walk || 0) + dt : 0; if (q.walk > .4 && !q.won) return this.cutEnd(false); } if (q.hold > 0) { q.hold -= dt; if (q.hold <= 0) { if (q.won) return this.cutEnd(true); q.i = 0; q.t = -.35; q.c.set(q.L.length); this.cutShow(); } return; }
+    const q = this.cut, P = this.player; if (!q) return; if (P.st !== 'cut' || P.dead) return this.cutEnd(!!q.won && !P.dead); { const m = Math.hypot(this.input.mx || 0, this.input.my || 0); q.age = (q.age || 0) + dt; if (m < .3 || q.age > 1.5) q.free = true; q.walk = q.free && m > .6 ? (q.walk || 0) + dt : 0; if (q.walk > .4 && !q.won) return this.cutEnd(false); } if (q.hold > 0) { q.hold -= dt; if (q.hold <= 0) { if (q.won) return this.cutEnd(true); q.i = 0; q.t = -.35; q.c.set(q.L.length); this.cutShow(); } return; }
     { const C = this.cam; if (Math.abs(this.input.rx || 0) < .1) { C.yaw += angDiff(C.yaw, P.cutC) * (1 - Math.exp(-4 * dt)); C.pitch = damp(C.pitch, .16, 4, dt); } }
     q.t += dt; const b = $('cuts')?.querySelector('i b'); if (b) b.style.transform = `scaleX(${clamp(1 - Math.max(0, q.t) / q.lim)})`; if (q.t > q.lim) { this.hud.tip('Too slow. From the top', 1.6); this.audio.play('zip', .7); q.hold = .6; $('cuts').classList.add('bad'); }
   },
