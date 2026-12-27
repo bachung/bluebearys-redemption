@@ -84,7 +84,7 @@ export function furMaterial(look, { shells = true, a2c = true, share = null } = 
         float back = pow(saturate(dot(-V,Lv)*.6+.4),2.); float lit = saturate(dot(normalize(vNormal),Lv)*.8+.45);
         fuzz += uRim*back*lit*pow(1.-ndv,1.7)*(.30+.95*vShell)*mix(vec3(1.),col*2.2,.65)*smoothstep(-.01,.14,vRest.y);
         outgoingLight += fuzz*(vAo) + uFlash*(.35+f*1.6) + uGlow*f + uCutC*gHot*1.4; }
-      { float mx = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (mx > .62 && gHot < .01) outgoingLight *= (.62 + .60*(1.-exp(-(mx-.62)/.60)))/mx; }   // full sun must not bleach the dye out of them
+      { float mx = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (mx > .55 && gHot < .01) { vec3 o = outgoingLight*(.55 + .48*(1.-exp(-(mx-.55)/.48)))/mx; float l = dot(o, vec3(.3,.59,.11)); outgoingLight = max(vec3(0.), mix(vec3(l), o, 1. + .55*min(1., (mx-.55)*1.4))); } }   // full sun must not bleach the dye out of them
       #include <opaque_fragment>`);
   };
   return m;
