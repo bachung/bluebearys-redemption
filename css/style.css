@@ -167,3 +167,4 @@ body:has(#talk.on) #pad button:not(.b10){opacity:0;pointer-events:none}body:has(
 #tip,#talk,#goal,#card,#keys,#skills,#purse,#print,#navHint,#boss h2,#hint{zoom:var(--tx,1)}
 #ask{font-size:calc(19px*var(--tx,1))}
 body:has(#talk.on) #tip{bottom:calc(9% + 150px + var(--sb))}
+#boss .bar u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffe2c2;opacity:.55;z-index:2}#boss .bar u.past{opacity:.15}

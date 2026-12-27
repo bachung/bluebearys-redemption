@@ -15,8 +15,9 @@ const $ = i => document.getElementById(i);
   };
   Hud.prototype.teach = function (k) {
     const T = this.clk || 0, s = this.seen, on = T < (this.lesE || 0); if ((s[k] || 0) >= (this.old ? 1 : k === 'guard' ? 2 : 3)) return;
+    const at = this.lesAt ??= {}; if (T < (at[k] ?? -99) + 25) return;   // nobody likes being told twice in a row
     if (on && !(NOW[k] && !NOW[this.lesL])) return; if (!NOW[k] && T < (this.tipT || 0)) return; if (!BASIC[k] && ((!this.old && !(s.blue && s.guard)) || T < (this.lesN || 0))) return; if (k === 'guard' && T < (this.lesN || 0) - 4) return;
-    const say = NOW[k] ? 2.8 : BASIC[k] ? 3 : 3.8; this.tip = html => this.show_(html, say); try { teach.call(this, k); } finally { delete this.tip; } this.wait_ = null; this.lesL = k; this.lesT = T + (NOW[k] ? 1.2 : 2); this.lesE = T + say; this.lesN = T + say + 6;
+    const say = NOW[k] ? 2.8 : BASIC[k] ? 3 : 3.8; this.tip = html => this.show_(html, say); try { teach.call(this, k); } finally { delete this.tip; } this.wait_ = null; at[k] = T; this.lesL = k; this.lesT = T + (NOW[k] ? 1.2 : 2); this.lesE = T + say; this.lesN = T + say + 6;
   };
   /** Is there a quiet moment to say something in? */
   Hud.prototype.free = function () { return (this.clk || 0) > (this.tipT || 0) + 1.2; };
