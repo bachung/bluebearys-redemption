@@ -89,9 +89,11 @@ export class Fx {
   snowOff(pos, k = 1) { this.burst(pos, 14 * k, tv.set(0, .5, 0).clone(), 1, 1.8, { pool: 'fl', life: .8, s0: .07, s1: .13, c: [.86, .92, 1.0], drag: 3, grav: 2.4, kind: 1 }); }
   hearts(pos, n = 6) { this.burst(pos, n, tv.set(0, 1.4, 0).clone(), .9, 1.5, { pool: 'fl', life: 1.5, s0: .11, s1: .15, c: [1.5, .22, .24], drag: 1.2, grav: -.5, kind: 3.0 }); for (const p of this.fl.p) if (p.kind === 3) { p.rot = 0; p.spin = 0; } }
   heal(pos, n = 16) { for (let i = 0; i < n; i++) { const a = rand(6.28); tp.set(pos.x + Math.cos(a) * .4, this.at(pos) + rand(.05, .4), pos.z + Math.sin(a) * .4); this.add.emit(tp, tv.set(0, rand(.7, 1.8), 0), { life: rand(.5, 1.1), s0: .05, s1: .01, c: [2.4, 1.3, .5], drag: .6 }); } }
+  /** Lay something flat along the ground, whichever way it slopes. */
+  lie(o, pos, e) { const h = (x, z) => { tp.set(pos.x + x, pos.y, pos.z + z); const q = this.at(tp) - this.at(pos); return Math.abs(q) > e * .7 ? 0 : q; }, sx = (h(e, 0) - h(-e, 0)) / (2 * e), sz = (h(0, e) - h(0, -e)) / (2 * e); if (sx || sz) o.quaternion.setFromUnitVectors(tv.set(0, 1, 0), tp.set(-sx, 1, -sz).normalize()); }
   ring(pos, { r = 2, life = .5, c = [.4, 1.4, 2.4], y = .05, w = .16 } = {}) {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: new THREE.Color(...c) }, w: { value: w } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z-=.001*gl_Position.w; }', fragmentShader: 'varying vec2 vU; uniform float t,w; uniform vec3 c; void main(){ float d=length(vU); float e=1.-pow(1.-t,2.6); float k=smoothstep(w,0.,abs(d-e*(1.-w)))+.22*smoothstep(e,0.,d)*step(d,e); float an=atan(vU.y,vU.x); k*=.8+.2*sin(an*24.+t*9.); gl_FragColor=vec4(c*k*pow(1.-t,1.4),1.); }' });
-    const o = new THREE.Mesh(this.ringGeo, m); o.position.set(pos.x, y + this.at(pos), pos.z); o.scale.setScalar(r); o.renderOrder = 3; this.scene.add(o); this.rings.push({ o, m, t: 0, life });
+    const o = new THREE.Mesh(this.ringGeo, m); o.position.set(pos.x, y + this.at(pos), pos.z); this.lie(o, pos, Math.min(r * .5, 1)); o.scale.setScalar(r); o.renderOrder = 3; this.scene.add(o); this.rings.push({ o, m, t: 0, life });
   }
   /** Attack tell: a blue four-point star (parry) or a red diagonal one (dodge), so shape and colour both say it. */
   /** One quaver, floating up. */

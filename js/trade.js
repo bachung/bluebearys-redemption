@@ -161,7 +161,7 @@ Foe.prototype.led = function (P, n) {
   const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 30 : this.gdM * .34; this.gdT = 2.4; this.barT = 4;
   if (this.gd <= 0) { this.shatter(dir); if (q && !this.boss) reel(P, this, n); return; }
   if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
-  this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = 1; this.cool = Math.max(this.cool, .5); G.rest(.2);
+  this.y = 0; this.air = false; this.set('flinch', q ? past(q[1]) : 'flinch', { fade: .03 }); this.streak = 1; this.opnT = G.time + 1; this.cool = Math.max(this.cool, .5); G.rest(.2);
   const s = q ? (q[0] === 'L' ? 1 : -1) : 0; this.kb.copy(fwd(dir, a)).multiplyScalar(q?.[0] === 'T' ? -1.4 : .5).addScaledVector(fwd(dir + Math.PI / 2, b), s * (q?.[0] === 'T' ? 1.8 : 1.7));
 };
 
