@@ -160,6 +160,8 @@ export class Player extends Actor {
   }
   /** Heavy after heavy goes down the string of three; after light cuts it joins further along. */
   nextHeavy(late) { if (!late && !(this.comboT > 0) && !(this.g.time < (this.hiT || 0))) return 0; return this.atk?.heavy ? ((this.hi || 0) + 1) % 3 : Math.min(2, this.ci); }
+  /** The first two heavies run straight on into the next as soon as the weapon is through. The third has to be recovered from. */
+  linked() { return this.st === 'attack' && this.atk.heavy && (this.hi || 0) < 2 && this.t > Math.min(this.atk.cut, this.atk.on[1] + .11); }
   attack(n, power = 0) {
     const w = this.want(), t = this.target(ATK[n].max + 1.9, w); n = opening(this, n, t); const A = ATK[n]; this.thru = this.end_ = null; this.atk = A; this.power = power; if (A.heavy) { this.ci = ((this.hi || 0) + 1) % 3; this.hiT = this.g.time + HERO[A.clip || n].dur + .45; } else this.hiT = 0; if (t) { this.aim = yawTo(this.pos, t.pos); this.lunge = clamp(dist(this.pos, t.pos) - (A.gap ?? .55) - t.r, 0, A.max); } else { this.aim = w ? Math.atan2(w.x, w.z) : this.yaw; this.lunge = w ? .75 : .35; } if (n === 'nC' || n === 'pC') this.lunge = -.20;
     this.atkName = A.clip || n; this.broke = false; this.set('attack', this.atkName, { fade: .055 }); this.g.audio.swing(this.stance, A.heavy || A.slam, Math.max(0, A.on[0] - .10));   // the whoosh peaks as the blade gets there
@@ -190,7 +192,7 @@ export class Player extends Actor {
     const canRoll = soft || quit || (at && (this.atk.heavy ? t > this.atk.cut - .10 : t < this.atk.on[0] * .8 || t > this.atk.on[1])) || this.st === 'charge' || (this.st === 'step' && t > .10) || (this.st === 'hit' && t > .22) || (this.st === 'bounce' && t > .07) || this.st === 'fin';
     switch (a) {
       case 'light': if (this.st === 'charge' && this.rip >= 100) return this.special('rip'); if (soft) { if (this.ctrT > 0 && this.ctr && !this.ctr.dead && dist(this.ctr.pos, this.pos) < 3.4) return this.riposte(); if (this.bncT > 0) break; if (this.st === 'pair') this.g.pr?.leave(); const fin = this.ending(w); if (fin) return this.g.duet(fin, fin.e, true); const C = STANCE[this.stance].chain, i = late || this.comboT > 0 ? this.ci % C.length : 0; this.attack(C[i]); this.ci = i + 1; return true; } break;
-      case 'heavy': if (soft) { const h = this.hi = this.nextHeavy(late); this.set('charge', h ? STANCE[this.stance].heavies[h] + '_' : { twin: 'chargeT', snip: 'chargeS', pin: 'chargeP' }[this.stance] || 'charge', { fade: h ? .10 : .08 }); this.full = false; this.g.audio.play('charge'); this.g.flank(); return true; } break;
+      case 'heavy': if (soft || this.linked()) { const h = this.hi = this.nextHeavy(late || at); this.set('charge', h ? STANCE[this.stance].heavies[h] + '_' : { twin: 'chargeT', snip: 'chargeS', pin: 'chargeP' }[this.stance] || 'charge', { fade: h ? .10 : .08 }); this.full = false; this.g.audio.play('charge'); this.g.flank(); return true; } break;
       case 'dodge': if (canRoll) { if (quit) this.g.pr.leave();
         const d = w ? Math.atan2(w.x, w.z) : this.yaw + Math.PI, near = this.st !== 'step' && this.target(4.5); this.perfect = false; this.g.audio.play('dodge');
         this.dgN = this.dgT < .7 ? this.dgN + 1 : 0; this.dgT = 0; this.dgP.copy(this.pos); const tire = [1, .75, .5][Math.min(2, this.dgN)];   // dodge after dodge protects less and less
@@ -258,7 +260,7 @@ export class Player extends Actor {
       case 'charge': {
         this.move(0, 0, dt, 14); if (w) this.face(Math.atan2(w.x, w.z), 7, dt); else { const e = this.target(4); if (e) this.face(yawTo(this.pos, e.pos), 6, dt); } const p = clamp((this.t - .12) / .65), c = STANCE[this.stance].tr; if (p >= 1 && !this.full) { this.full = true; G.audio.play('full'); this.bear.tip(a1, .5); G.fx.star(a1, 1.1, c.map(x => x * 2.6), .25); }
         if (Math.random() < dt * 40 * p) { this.bear.tip(a1, rand(.2, .85)); G.fx.add.emit(a1, a2.set(rand(-.3, .3), rand(.3, 1), rand(-.3, .3)), { life: .4, s0: .05, c: c.map(x => x * 2.3) }); } this.bear.group.position.x += p * rand(-.004, .004);
-        if ((!I.down.heavy && this.t > .16) || this.t > 2.2) this.attack(STANCE[this.stance].heavies[this.hi || 0], p); break;
+        if ((!I.down.heavy && this.t > (this.hi ? .06 : .16)) || this.t > 2.2) this.attack(STANCE[this.stance].heavies[this.hi || 0], p); break;
       }
       case 'step': { const k = this.t < .23 ? 6.6 * (1 - this.t * 1.7) : 1; this.vel.set(this.rollDir.x * k, 0, this.rollDir.z * k); const e = this.target(5); if (e) this.face(yawTo(this.pos, e.pos), 12, dt); if (this.t > .22) for (let i = 0; i < 2; i++) this.lean[i] = damp(this.lean[i], 0, 14, dt); if (this.t > .25 && !this.lnd) { this.lnd = true; G.fx.dust(this.pos, 3, .5); G.audio.play('step', 1); } if (this.t > .33) this.set('free'); break; }
       case 'roll': { const k = this.t < .34 ? 7.4 * (1 - this.t * .9) : 2.2; this.vel.set(this.rollDir.x * k, 0, this.rollDir.z * k); if (this.t > .49) this.set('free'); break; }

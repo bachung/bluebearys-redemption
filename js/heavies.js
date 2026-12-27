@@ -7,8 +7,11 @@ import { REACT } from './blows.js';
 const Z = [0, 0, 0], L = [0], T = [1], PI2 = Math.PI * 2, OUT = { ...GUARD, sq: [0], rt: Z, sp: Z }, TO = { ...OUT, ld: STANCE_POSE.twin.ld }, SO = { ...OUT, op: [.10] }, PO = { ...OUT, ...STANCE_POSE.pin, sq: [0] };
 /** The edge leads: where a key does not say which way it faces, it faces the way the point is travelling. */
 const edge = K => { const P = K.filter(k => k.sd); P.forEach((k, i) => { if (k.se) return; const a = P[Math.max(0, i - 1)].sd, b = P[Math.min(P.length - 1, i + 1)].sd, s = k.sd, d = b.map((v, j) => v - a[j]), q = d[0] * s[0] + d[1] * s[1] + d[2] * s[2], e = d.map((v, j) => v - q * s[j]), l = Math.hypot(...e); k.se = l > .05 ? e.map(v => v / l) : P[i - 1]?.se || [0, -1, 0]; }); return K; };
+/** Once the first has been thrown the next ones come quicker: when each used to land, and how much of its wind-up is left. Only the wind-up is shortened, so the blow itself keeps its weight. The third stays the slowest. */
+const PACE = { h2N: [.215, .66], h3N: [.315, .70], h2T: [.315, .66], h3T: [.42, .74], h2R: [.20, .66], h3R: [.20, .72], h2D: [.21, .66], h3D: [.34, .70], h2P: [.22, .66], h3P: [.36, .70], h2S: [.29, .68], h3S: [.44, .72] };
+const sooner = (n, t) => { const [on, k] = PACE[n]; return t < on ? t * k : t - on * (1 - k); };
 /** A blow and the wind-up that leads into it: `w` is the pose it is held in, for as long as the button is down. */
-const blow = (n, dur, w, K, o = {}, home = OUT) => { const keys = edge([{ t: 0, rt: Z, ...w }, ...K, { t: dur, ...home, ...(o.end ? { rt: o.end } : {}) }]); HERO[n] = clip(dur, keys, o); const w0 = keys[0]; HERO[n + '_'] = clip(.30, [{ ...w0, t: 0, hp: [w0.hp[0], w0.hp[1] + .05, w0.hp[2] + .03], sq: [.03] }, { ...w0, t: .30, e: 'out' }], { hold: true }); };
+const blow = (n, dur, w, K, o = {}, home = OUT) => { const keys = edge([{ t: 0, rt: Z, ...w }, ...K, { t: dur, ...home, ...(o.end ? { rt: o.end } : {}) }].map(k => ({ ...k, t: sooner(n, k.t) }))); HERO[n] = clip(sooner(n, dur), keys, o); const w0 = keys[0]; HERO[n + '_'] = clip(.30, [{ ...w0, t: 0, hp: [w0.hp[0], w0.hp[1] + .05, w0.hp[2] + .03], sq: [.03] }, { ...w0, t: .30, e: 'out' }], { hold: true }); };
 
 // ------------------------------------------------------------------ the Needle: in, up, and down
 blow('h2N', .76, { hp: [0, -.13, -.03], hr: [.16, .62, 0], ch: [.14, .58, 0], hd: [-.03, -1.0, 0], rh: [.24, .35, .02], lg: L, lh: [.30, .40, .16], sd: [.56, -.36, -.74], sq: [-.13], fl: [.04, 0, -.06, .1, .4], fr: [-.03, 0, .10, 0, 0] }, [
@@ -99,7 +102,9 @@ blow('h3S', 1.14, { hp: [0, -.06, -.07], hr: [-.08, 0, 0], ch: [-.18, 0, 0], hd:
   { t: .76, e: 'out', hp: [0, -.13, .13], hr: [.36, 0, 0], ch: [.24, 0, 0], hd: [-.48, 0, 0], rh: [0, .40, .43], sd: [0, -.18, .98], se: [1, 0, 0], op: [.02], sq: [.01], fl: [.07, 0, -.16, .5, .4], fr: [-.06, 0, .26, 0, 0] }], {}, SO);
 
 // ------------------------------------------------------------------ what they do. The three together are worth about three of the first
-const like = (n, b, o) => { ATK[n] = { ...ATK[b], clip: undefined, snip: undefined, launch: undefined, slam: undefined, heavy: true, ...o }; };
+/** Coming sooner, each wears a guard down a little less, the scissors least of all. */
+const EASE = n => n[2] === 'S' ? .78 : .88;
+const like = (n, b, o) => { ATK[n] = { ...ATK[b], clip: undefined, snip: undefined, launch: undefined, slam: undefined, heavy: true, ...o, gd: Math.round(o.gd * EASE(n)), on: o.on.map(t => sooner(n, t)), lun: o.lun.map(t => sooner(n, t)), cut: sooner(n, o.cut) }; };
 like('h2N', 'thrust', { on: [.215, .305], dmg: 22, gd: 34, arc: 1.15, reach: 1.50, cut: .54, kb: 3.6, lun: [.13, .26] });
 like('h3N', 'thrust', { on: [.315, .375], dmg: 27, gd: 44, arc: .95, reach: 1.60, cut: .68, kb: 5.2, lun: [.14, .34], slam: true });
 like('h2T', 'heavy', { on: [.315, .43], dmg: 30, gd: 48, arc: 1.25, reach: 1.52, cut: .72, kb: 4.6, lun: [.16, .36], launch: true });
