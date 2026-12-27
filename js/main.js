@@ -20,6 +20,7 @@ import './answers.js';
 import './pairs2.js';
 import './loose.js';
 import './ranks.js';
+import './manner.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';

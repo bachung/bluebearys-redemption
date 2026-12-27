@@ -486,9 +486,22 @@ const EASY = {
   gun: { hr: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], rh: [-.30, .40, .16], lh: [.33, .34, .06], lg: [0], sd: [-.12, .93, -.34], se: [0, .34, .93] }, jest: { hr: [.04, 0, 0], hd: [0, 0, .06], rh: [-.36, .40, .10], lh: [.36, .40, .10] }, cub: { hr: [.03, 0, 0], hd: [0, 0, 0], rh: [-.33, .38, .10], lh: [.33, .38, .10] }
 };
 const HELD = new Set(['hammer', 'shield', 'blade', 'gun', 'tied']);   // these keep hold of something, so their arms do not swing
+/** Moving any way but straight ahead, the hips and feet turn into it while the chest and eyes stay where they were. a: which way it is going, 0 ahead. Past the side it becomes a walk backwards. */
+const hips = a => { const m = Math.abs(a), v = m < 1.60 ? m * .64 : m < 2.35 ? lerp(1.024, -.46, smooth((m - 1.60) / .75)) : lerp(-.46, 0, (m - 2.35) / .7916); return a < 0 ? -v : v; }, smooth = k => k * k * (3 - 2 * k);
+/** How each weapon waits: nobody holding a drawn blade is ever quite still. */
+const WAIT = {
+  needle: (p, t, k) => { p.sd[0] += Math.sin(t * 1.9) * .05 * k; p.sd[1] += Math.sin(t * 1.35 + 1) * .035 * k; p.hp[0] += Math.sin(t * .95) * .014 * k; p.hr[2] -= Math.sin(t * .95) * .02 * k; },
+  thimble: (p, t, k) => { const b = Math.sin(t * 1.5); p.rh[1] += b * .012 * k; p.lh[1] += b * .012 * k; p.ch[0] += b * .02 * k; p.hp[1] -= (.5 + b * .5) * .010 * k; p.sd[2] += Math.sin(t * 1.5 - .7) * .06 * k; },
+  ribbon: (p, t, k) => { const a = Math.sin(t * 1.7), b = Math.cos(t * 1.7); p.hp[0] += a * .024 * k; p.hr[2] -= a * .04 * k; p.hr[1] += b * .05 * k; p.sd[0] += b * .10 * k; p.sd[1] += a * .05 * k; p.hd[2] += a * .03 * k; },
+  twin: (p, t, k) => { const a = Math.abs(Math.sin(t * 3.0)); p.hp[1] += (a * .022 - .012) * k; p.sq[0] += (a - .5) * .025 * k; p.sd[0] += Math.sin(t * 3) * .05 * k; p.ld[0] -= Math.sin(t * 3 + .9) * .05 * k; p.hp[0] += Math.sin(t * 1.5) * .012 * k; },
+  snip: (p, t, k) => { const b = Math.sin(t * 1.25); p.hp[1] -= (.5 + b * .5) * .014 * k; p.ch[0] += b * .028 * k; p.rh[1] += b * .010 * k; p.op[0] = Math.max(p.op[0], (.10 + .10 * Math.max(0, Math.sin(t * 1.25 + 2)) ** 4) * k); },
+  pin: (p, t, k) => { p.sd[1] += Math.sin(t * 1.6) * .04 * k; p.sd[0] += Math.sin(t * .8) * .05 * k; p.hp[2] += Math.sin(t * 1.1) * .016 * k; p.hr[0] += Math.sin(t * 1.1) * .018 * k; }
+};
+/** Filled in by manner.js: what sets each kind's walk apart. */
+export const MANNER = {};
 /** Procedural idle / walk / run layered under the clips. style: hero, fists, hammer, calm */
 export function loco(p, s) {
-  const { phase, run, fx, fz, guard, time, style } = s, mv = clamp(run * 3.2), idle = 1 - mv, { st, duty } = gait(run), br = Math.sin(time * 2.3), swayT = Math.sin(time * 1.15), si = Math.cos(phase), co = -Math.sin(phase);
+  const { phase, run, fx, fz, guard, time, style } = s, mv = clamp(run * 3.2), idle = 1 - mv, { st, duty } = gait(run), br = Math.sin(time * 2.3), swayT = Math.sin(time * 1.15), si = Math.cos(phase), co = -Math.sin(phase), way = Math.atan2(fx, fz), hw = hips(way) * mv * (style === 'tied' ? .4 : 1), gz = Math.cos(way - hw) * Math.min(1, Math.hypot(fx, fz));
   poseSet(p, REST);
   if (style === 'hero') mix(p, STANCE_POSE[s.stance] || GUARD, guard); else if (style !== 'calm') { const [B, C] = STYLE[style] || STYLE.fists, w = 1 - (s.ease || 0); mix(p, B, w); if (guard > 0) mix(p, C, guard * w); }
   if (style !== 'hero' && s.ease > 0 && style !== 'calm') mix(p, EASY[style] || EASY.fists, s.ease);
@@ -501,18 +514,20 @@ export function loco(p, s) {
     if (sh > 0) { const q = sh * idle; p.lh[0] = lerp(p.lh[0], .285, q); p.lh[1] = lerp(p.lh[1], .335, q); p.lh[2] = lerp(p.lh[2], .13, q); p.rh[1] = lerp(p.rh[1], .36, sh); }   // a paw on the hilt while standing
   }
   // planted for part of the cycle at exactly ground speed, then swung through
-  const lift = .035 + .10 * run, foot = (f, ph) => {
+  const chw = Math.cos(hw), shw = Math.sin(hw), lift = .035 + .10 * run, foot = (f, ph, bx) => {
     const u = ((ph / 6.283185) % 1 + 1) % 1; let z, y = 0, pi; if (u < duty) { const k = u / duty; z = 1 - 2 * k; pi = lerp(-.30, .55, k * k) * (.25 + run); } else { const k = (u - duty) / (1 - duty), e = k * k * (3 - 2 * k); z = -1 + 2 * e; y = Math.sin(Math.PI * Math.pow(k, .8)) * lift; pi = lerp(.95, -.35, e) * (.25 + run); }
-    f[0] = lerp(f[0], z * st * fx + f[0] * .3, mv); f[2] = lerp(f[2], z * st * fz + .01, mv); f[1] += y * mv; f[3] += pi * mv * (fz < -.2 ? -.5 : 1); f[4] = lerp(f[4], f[4] * .4, mv);
+    f[0] = lerp(f[0], z * st * fx + f[0] * .3, mv); f[2] = lerp(f[2], z * st * fz + .01, mv); f[1] += y * mv; f[3] += pi * mv * (gz < -.2 ? -.5 : 1); f[4] = lerp(f[4], f[4] * .4, mv) + hw; f[0] += bx * (chw - 1); f[2] -= bx * shw;
   };
-  foot(p.fl, phase); foot(p.fr, phase + Math.PI);
+  foot(p.fl, phase, .155); foot(p.fr, phase + Math.PI, -.155); if (hw) { p.hr[1] += hw; p.ch[1] -= hw * .78; p.hd[1] -= hw * .22; }
   const bob = .5 - .5 * Math.cos(2 * phase - 6.283185 * duty);   // lowest at mid-stance, highest in flight
-  p.hp[1] += (bob * .055 * (.35 + run) - .03) * mv + br * .004 * idle; p.hp[0] += -Math.sin(phase + .4) * .016 * mv; p.hr[2] += Math.sin(phase + .5) * .09 * mv; p.hr[1] += -si * .20 * mv * fz; p.ch[1] += Math.cos(phase - .25) * .26 * mv * fz; p.ch[2] += -Math.sin(phase + .2) * .06 * mv; p.hd[1] += -Math.cos(phase - .3) * .06 * mv * fz;
+  p.hp[1] += (bob * .055 * (.35 + run) - .03) * mv + br * .004 * idle; p.hp[0] += -Math.sin(phase + .4) * .016 * mv; p.hr[2] += Math.sin(phase + .5) * .09 * mv; p.hr[1] += -si * .20 * mv * gz; p.ch[1] += Math.cos(phase - .25) * .26 * mv * gz; p.ch[2] += -Math.sin(phase + .2) * .06 * mv; p.hd[1] += -Math.cos(phase - .3) * .06 * mv * fz;
   const lean = .10 + .26 * run; p.hr[0] += lean * .45 * mv * fz; p.sp[0] += lean * .35 * mv * fz; p.hr[2] += -lean * .5 * fx * mv; p.hd[0] += (-lean * .6 * fz + (bob - .5) * .07) * mv; p.hd[2] += Math.sin(phase - .5) * .05 * mv; p.sq[0] += (bob - .5) * .07 * mv;
   if (s.glee > 0) { const g = s.glee * mv; p.hd[2] += Math.sin(phase - .3) * .10 * g; p.hd[0] -= .10 * g; p.hp[1] += bob * .022 * g; p.ch[2] -= Math.sin(phase + .2) * .05 * g; p.lh[1] += (.5 - .5 * Math.cos(phase)) * .05 * g * sh; }   // nothing to fight: a bounce in the step
   if (style === 'jest' || style === 'cub') { const b = Math.abs(Math.sin(time * 3.1)); p.hp[1] += b * .03 * idle; p.sq[0] += (b - .5) * .05 * idle; p.hd[2] += Math.sin(time * 3.1) * .09 * idle; }
   if (!HELD.has(style) && !(style === 'hero' && (two || guard > .5) && (run < .5 || two))) { const A = -Math.cos(phase - .35); p.lh[2] += A * .17 * mv * fz; p.lh[1] += Math.abs(A) * .04 * mv; const rr = style !== 'hero' ? 1 : sh; if (rr) { p.rh[2] -= A * .17 * mv * fz * rr; p.rh[1] += Math.abs(A) * .04 * mv * rr; } }
+  if (style !== 'hero' && mv > .02) MANNER[style]?.(p, phase, mv * (1 - (s.ease || 0) * .45), 1 - (s.ease || 0));
   p.rh[1] += br * .005 * idle; p.lh[1] += br * .005 * idle; p.ch[0] += br * .012 * idle; p.hd[2] += swayT * .02 * idle; p.hr[2] += swayT * .012 * idle; p.hp[0] += swayT * .008 * idle;
+  if (style === 'hero' && guard > .5 && sh < .5) WAIT[s.stance]?.(p, time, (guard - .5) * 2 * (1 - mv * .8) * (1 - tired * .5));
   if (style === 'fists' && !(s.ease > .5)) { p.rh[1] += Math.sin(time * 5) * .012 * idle; p.lh[1] += Math.cos(time * 5) * .012 * idle; p.hp[1] += Math.abs(Math.sin(time * 2.5)) * .012 * idle; }
   if (s.crouch > 0) {   // low and quiet: knees deep, back rounded, head up, paws in
     const k = s.crouch; p.hp[1] -= .105 * k; p.hp[2] -= .03 * k * idle; p.hr[0] += .20 * k; p.sp[0] += .16 * k; p.ch[0] += .10 * k; p.hd[0] -= .40 * k; p.sq[0] -= .03 * k; p.fl[0] += .035 * k; p.fr[0] -= .035 * k; p.fl[1] *= 1 - .3 * k; p.fr[1] *= 1 - .3 * k;
@@ -564,10 +579,11 @@ export class Feet {
     const c = Math.cos(yaw), s = Math.sin(yaw), F = [p.fl, p.fr];
     for (let i = 0; i < 2; i++) {
       const f = F[i], o = this.f[i], bx = W0[i], lx = bx + f[0], lz = f[2], wx = pos.x + (lx * c + lz * s) * S, wz = pos.z + (-lx * s + lz * c) * S, ok = can && f[1] < .015 && f[3] > -.6;
-      if (!ok) { if (o.on) { o.rx = o.x - wx; o.rz = o.z - wz; o.on = false; } const d = Math.exp(-22 * dt); o.rx *= d; o.rz *= d; if (Math.abs(o.rx) + Math.abs(o.rz) > .5) o.rx = o.rz = 0; if (Math.abs(o.rx) + Math.abs(o.rz) > .002) { const dx = o.rx / S, dz = o.rz / S; f[0] += dx * c - dz * s; f[2] += dx * s + dz * c; } continue; }
+      if (!ok) { if (o.on) { o.rx = o.x - wx; o.rz = o.z - wz; o.on = false; } const L0 = Math.hypot(o.rx, o.rz), m = .55 * S; if (L0 > m) { const k = L0 > 1.6 * S ? 0 : m / L0; o.rx *= k; o.rz *= k; } const L = Math.min(L0, m), d = Math.max(0, 1 - Math.max(9 * dt, 3.4 * dt / Math.max(L, .02))); o.rx *= d; o.rz *= d; if (Math.abs(o.rx) + Math.abs(o.rz) > .002) { const dx = o.rx / S, dz = o.rz / S; f[0] += dx * c - dz * s; f[2] += dx * s + dz * c; } continue; }
       if (!o.on) { o.on = true; o.x = wx + o.rx; o.z = wz + o.rz; o.yaw = yaw; o.t = 1; }
       const other = this.f[1 - i]; let dy = yaw - o.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const d = Math.hypot(wx - o.x, wz - o.z) / S;
-      if (o.t >= 1 && (d > .30 || ((d > .10 || Math.abs(dy) > .55) && other.t >= 1))) { o.t = 0; o.fx = o.x; o.fz = o.z; o.fy = o.yaw; }
+      if (d > 1.1) { o.x = wx; o.z = wz; o.yaw = yaw; o.t = 1; dy = 0; } // carried off: no paw stretches back across the room
+      else if (o.t >= 1 && (d > .30 || ((d > .10 || Math.abs(dy) > .55) && other.t >= 1))) { o.t = 0; o.fx = o.x; o.fz = o.z; o.fy = o.yaw; }
       let up = 0; if (o.t < 1) { o.t = Math.min(1, o.t + dt / .13); const e = o.t * o.t * (3 - 2 * o.t); o.x = lerp(o.fx, wx, e); o.z = lerp(o.fz, wz, e); o.yaw = o.fy + Math.atan2(Math.sin(yaw - o.fy), Math.cos(yaw - o.fy)) * e; up = Math.sin(Math.PI * o.t) * Math.min(.07, .025 + d * .2); dy = Math.atan2(Math.sin(yaw - o.yaw), Math.cos(yaw - o.yaw)); }
       const dx = (o.x - pos.x) / S, dz = (o.z - pos.z) / S; f[0] = dx * c - dz * s - bx; f[2] = dx * s + dz * c; f[1] += up; f[3] += up * 3; f[4] -= dy;
     }
