@@ -75,22 +75,24 @@ def meadow():
     r.grass=(D,TL);r.flowers=FL
     for a,b,rr in tall:r.hide.append([a,b,rr-.35,h2(a,b)+1.3])
     zz=np.linspace(Z0,Z1,2);r.water=dict(x0=139.,x1=163.,z0=Z0,z1=Z1,y=-.62,col=[.10,.09,.08],kind='pond')
-    # ---- a dry stone wall round three sides, and the garden fence on the fourth
-    ST_=srgb('#9a8f80')
-    def stones(x0,z0,x1,z1):
-        L=math.hypot(x1-x0,z1-z0);yaw=math.atan2(z0-z1,x1-x0);n=round(L/1.7)
-        for row in range(3):
-            for i in range(n):
-                t=(i+.5*(row%2)+q.uniform(-.08,.08))/n
-                if t>1 or (row==2 and q.uniform()<.35):continue
-                x,z=x0+(x1-x0)*t,z0+(z1-z0)*t
-                if brook(x,z)<4.2 or any(math.hypot(x-g[0],z-g[1])<g[2] for g in GATES):q.uniform(size=4) if 0 else None;continue
-                r.box(x,z,q.uniform(1.4,1.9),q.uniform(.8,1.1)-.1*row,h2(x,z)-.3+row*.72,h2(x,z)+.42+row*.72,ST_*q.uniform(.72,1.12),yaw+q.uniform(-.06,.06),STONE,False,.10,.4)
-    e=1.1;GATES=((166,Z0+e,3.9),(164,Z1-e,3.9),(X1-e,56.6,3.9))
-    for a in(((X0+1,Z1-e),(X1-e,Z1-e)),((X1-e,Z1-e),(X1-e,Z0+e)),((X1-e,Z0+e),(X0+1,Z0+e))):stones(*a[0],*a[1])
-    for a,b in((X0,162.6),(169.4,X1)):r.cbox((a+b)/2,Z0+e,(b-a)/2,.55,-4,30)
-    for a,b in((X0,160.6),(167.4,X1)):r.cbox((a+b)/2,Z1-e,(b-a)/2,.55,-4,30)
-    for a,b in((Z0,53.2),(60.,Z1)):r.cbox(X1-e,(a+b)/2,.55,(b-a)/2,-4,30)
+    # ---- a dry stone wall that once went round three sides. Most of it has fallen, so there is a way into the next land almost anywhere
+    ST_=srgb('#9a8f80');e=1.1;GATES=((166,Z0+e,3.9),(164,Z1-e,3.9),(X1-e,56.6,3.9));q7=np.random.default_rng(71)
+    def ruin(x0,z0,x1,z1):
+        L=math.hypot(x1-x0,z1-z0);yaw=math.atan2(z0-z1,x1-x0);at=lambda t:(x0+(x1-x0)*t/L,z0+(z1-z0)*t/L);t=q7.uniform(1,5)
+        while t<L-3:
+            n=int(q7.integers(2,6));w=1.72
+            for i in range(n):   # one course at the ends, two or three in the middle
+                rows=1 if n>2 and i in(0,n-1) and q7.uniform()<.8 else 2 if q7.uniform()<.72 else 3;x,z=at(t+(i+.5)*w);near_=any(math.hypot(x-g[0],z-g[1])<5.6 for g in GATES)
+                if near_ or brook(x,z)<5.2 or t+(i+1)*w>L-2:continue
+                y=h2(x,z)
+                for k in range(rows):r.box(x+q7.uniform(-.1,.1),z+q7.uniform(-.1,.1),q7.uniform(1.45,1.85)-.12*k,q7.uniform(.85,1.1)-.1*k,y-.35+k*.72,y+.42+k*.72,ST_*q7.uniform(.72,1.12),yaw+q7.uniform(-.09,.09),STONE,False,.10,.4)
+                r.cbox(x,z,w/2,.5,y-2,y+.42+.72*(rows-1),yaw)
+            for k in range(int(q7.integers(1,4))):   # what came down is lying where it fell
+                x,z=at(min(max(t+n*w*q7.integers(0,2)+q7.uniform(-1.6,1.6),1),L-1));s_=q7.choice([-1,1])*q7.uniform(.9,2.4);x+=s_*sin(yaw);z+=s_*cos(yaw)
+                if X0+2<x<X1-.6 and Z0+.6<z<Z1-.6 and brook(x,z)>5 and not any(math.hypot(x-g[0],z-g[1])<5 for g in GATES):y=h2(x,z);r.box(x,z,q7.uniform(.9,1.5),q7.uniform(.7,1.),y-.32,y+q7.uniform(.14,.36),ST_*q7.uniform(.7,1.05),q7.uniform(0,3),STONE,False,.10,.4)
+            t+=n*w+q7.uniform(7.5,14)
+    for a in(((X0+1,Z1-e),(X1-e,Z1-e)),((X1-e,Z1-e),(X1-e,Z0+e)),((X1-e,Z0+e),(X0+1,Z0+e))):ruin(*a[0],*a[1])
+    for z in(Z0,Z1):r.cbox(X1,z,1.7,1.7,-4,30);r.put('boulder',X1-.2,z+(.2 if z<0 else -.2),None,z,2.6,None,False);r.put('cairn',X1-2.2,z+(1.9 if z<0 else -1.9),None,1,1.7)   # the corners, where three lands meet
     for g in GATES:   # a cairn each side of every way out
         n=g[0]<X1-2
         for s in(-1,1):x,z=(g[0]+s*4.3,g[1]) if n else (g[0],g[1]+s*4.3);r.put('cairn',x,z,None,s,1.5);r.put('gardenlamp',x+(.0 if n else -1.6),z+(0 if not n else 1.6 if g[1]<0 else -1.6),None,0,.8)

@@ -1,6 +1,6 @@
 // Things set down in the world at run time: hiding places, red tangles, buttons, lamps, doors, keepsakes.
 import * as THREE from 'three';
-import { clamp, damp, rand, smooth } from './util.js';
+import { lift, clamp, damp, rand, smooth } from './util.js';
 import { Mold, meshOf, once } from './arms.js';
 import { shared, seen } from './region.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), t1 = V(), cy = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), sp = (r, a = 12, b = 8) => new THREE.SphereGeometry(r, a, b), to = (r, t, a = 8, b = 20) => new THREE.TorusGeometry(r, t, a, b), bx = (x, y, z) => new THREE.BoxGeometry(x, y, z);
@@ -9,14 +9,14 @@ export class Door {
   constructor(world, field, scene) {
     this.k = 0; this.t = 0; this.field = field; const src = scene.children.filter(o => o.isMesh && (o.name.startsWith('furn') || o.name === 'small_metal')); this.leaf = []; this.hid = [];
     for (const o of src) {
-      const g = o.geometry, p = g.attributes.position, ix = g.index ? g.index.array : null, n = ix ? ix.length : p.count, L = [[], []], keep = []; for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map(k => ix ? ix[i + k] : i + k), ok = v.every(q => { const x = p.getX(q), y = p.getY(q), z = p.getZ(q); return x > -1.52 && x < 2.32 && y < 4.24 && z > 7.55 && z < 8.3; }); if (ok) L[(p.getX(v[0]) + p.getX(v[1]) + p.getX(v[2])) / 3 < .4 ? 0 : 1].push(...v); else keep.push(...v); }
-      if (!L[0].length && !L[1].length) continue; const full = g.index, cut = new THREE.BufferAttribute(new Uint32Array(keep), 1); this.hid.push({ g, full, cut }); L.forEach((l, i) => { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); const m = new THREE.Mesh(q, o.material), h = i ? 2.16 : -1.36, piv = new THREE.Group(); piv.position.set(h, 0, 7.95); m.position.set(-h, 0, -7.95); m.receiveShadow = m.castShadow = true; m.frustumCulled = false; piv.add(m); piv.visible = false; scene.add(piv); this.leaf.push({ piv, s: i ? 1 : -1 }); });
+      const g = o.geometry, p = g.attributes.position, ix = (g.userData.lift?.full || g.index).array, n = ix.length, L = [[], []], out = []; for (let i = 0; i < n; i += 3) { const v = [ix[i], ix[i + 1], ix[i + 2]], ok = v.every(q => { const x = p.getX(q), y = p.getY(q), z = p.getZ(q); return x > -1.52 && x < 2.32 && y < 4.24 && z > 7.55 && z < 8.3; }); if (ok) L[(p.getX(v[0]) + p.getX(v[1]) + p.getX(v[2])) / 3 < .4 ? 0 : 1].push(...v), out.push(i); }
+      if (!L[0].length && !L[1].length) continue; this.hid.push({ g, out }); L.forEach((l, i) => { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); const m = new THREE.Mesh(q, o.name.startsWith('furn') ? world.doorMat : o.material), h = i ? 2.16 : -1.36, piv = new THREE.Group(); piv.position.set(h, 0, 7.95); m.position.set(-h, 0, -7.95); m.receiveShadow = m.castShadow = true; m.frustumCulled = false; piv.add(m); piv.visible = false; scene.add(piv); this.leaf.push({ piv, s: i ? 1 : -1 }); });
     }
     this.back = meshOf(new Mold().add(bx(.22, 4.6, .6), '#4a2c18', { x: -1.52, y: 2.3, z: 8.35 }).add(bx(.22, 4.6, .6), '#4a2c18', { x: 2.32, y: 2.3, z: 8.35 }).add(bx(4.06, .3, .6), '#4a2c18', { x: .4, y: 4.42, z: 8.35 }).cast()); this.back.visible = false; scene.add(this.back);
   }
-  on(v) { for (const h of this.hid) h.g.setIndex(v ? h.cut : h.full || null); for (const l of this.leaf) l.piv.visible = v; this.back.visible = v; shared.uDoor.value = v ? 1 : 0; this.field.gate.off = v && this.t > 0; }
-  open(now) { this.t = 1; if (now) this.k = 1; this.field.gate.off = true; } shut() { this.t = this.k = 0; this.field.gate.off = false; }
-  update(dt) { this.k = damp(this.k, this.t, 1.6, dt); for (const l of this.leaf) l.piv.rotation.y = l.s * 1.75 * smooth(0, 1, this.k); }
+  on(v) { for (const h of this.hid) lift(h.g, 'door', h.out, v); for (const l of this.leaf) l.piv.visible = v; this.back.visible = v; shared.uDoor.value = v ? 1 : 0; this.field.gate.off = v && this.k > .4; }
+  open(now) { this.t = 1; if (now) { this.k = 1; this.field.gate.off = true; } } shut() { this.t = this.k = 0; this.field.gate.off = false; }
+  update(dt) { this.k = damp(this.k, this.t, 2, dt); if (this.t && this.k > .4) this.field.gate.off = true; for (const l of this.leaf) l.piv.rotation.y = l.s * 1.75 * smooth(0, 1, this.k); }
 }
 /** Places to disappear into: loose yarn and shag indoors, suds in the laundry. Strands bend out of the way of whoever wades through. */
 export class Cover {

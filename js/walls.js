@@ -1,6 +1,6 @@
 // The passage inside the walls: three ways in, each of which first opens from one side only.
 import * as THREE from 'three';
-import { clamp, damp, smooth } from './util.js';
+import { lift, clamp, damp, smooth } from './util.js';
 import { Mold, meshOf } from './arms.js';
 import { propMat } from './weapons.js';
 import { uHole } from './world.js';
@@ -27,10 +27,10 @@ function arch() { const M = new Mold(), c = '#5a3820'; for (const s of [-1, 1]) 
 /** The big scissors that lean in front of the hole, cut out of the baked room so that they can be moved. */
 function scissors(scene) {
   const G = new THREE.Group(), hid = []; for (const o of scene.children) {
-    if (!o.isMesh || !o.name.startsWith('small')) continue; const g = o.geometry, p = g.attributes.position, ix = g.index; if (!ix) continue; const keep = [], L = [], a = ix.array; const in_ = q => { const x = p.getX(q), y = p.getY(q), z = p.getZ(q); return x < -8.25 && z > .2 && z < 2.7 && y < 8; };
-    for (let i = 0; i < a.length; i += 3) (in_(a[i]) && in_(a[i + 1]) && in_(a[i + 2]) ? L : keep).push(a[i], a[i + 1], a[i + 2]); if (!L.length) continue;
-    const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(L), 1)); const m = new THREE.Mesh(q, o.material); m.receiveShadow = m.castShadow = true; m.frustumCulled = false; G.add(m); hid.push({ g, full: ix, cut: new THREE.BufferAttribute(new Uint32Array(keep), 1) });
-  } scene.add(G); return { G, hid, on(v) { G.visible = v; for (const h of hid) h.g.setIndex(v ? h.cut : h.full); } };
+    if (!o.isMesh || !o.name.startsWith('small')) continue; const g = o.geometry, p = g.attributes.position; if (!g.index) continue; const out = [], L = [], a = (g.userData.lift?.full || g.index).array; const in_ = q => { const x = p.getX(q), y = p.getY(q), z = p.getZ(q); return x < -8.25 && z > .2 && z < 2.7 && y < 8; };
+    for (let i = 0; i < a.length; i += 3) if (in_(a[i]) && in_(a[i + 1]) && in_(a[i + 2])) L.push(a[i], a[i + 1], a[i + 2]), out.push(i); if (!L.length) continue;
+    const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(L), 1)); const m = new THREE.Mesh(q, o.material); m.receiveShadow = m.castShadow = true; m.frustumCulled = false; G.add(m); hid.push({ g, out });
+  } scene.add(G); return { G, hid, on(v) { G.visible = v; for (const h of hid) lift(h.g, 'scissors', h.out, v); } };
 }
 export const Walls = {
   /** Puts the covers up when the room they belong to is built. */

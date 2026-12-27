@@ -76,3 +76,9 @@ export async function unpack(buf) {
   }
   return raw;
 }
+/** Leaves some triangles out of a baked mesh while something that moves stands in for them. Several things can lift parts out of the same mesh, so each keeps its own list. `out` holds the first corner of each triangle. */
+export function lift(g, key, out, on) {
+  const u = g.userData.lift ??= { full: g.index, by: new Map() }; if (on) u.by.set(key, out); else u.by.delete(key);
+  if (!u.by.size) return g.setIndex(u.full); const a = u.full.array, no = new Set(); for (const L of u.by.values()) for (const i of L) no.add(i);
+  const k = new Uint32Array(a.length - no.size * 3); let n = 0; for (let i = 0; i < a.length; i += 3) if (!no.has(i)) { k[n++] = a[i]; k[n++] = a[i + 1]; k[n++] = a[i + 2]; } return g.setIndex(new THREE.BufferAttribute(k, 1));
+}

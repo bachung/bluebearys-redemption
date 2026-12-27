@@ -94,7 +94,7 @@ def wood():
     def flow(x,z):
         n=nz(2,x*1.6,z*1.6);return 1. if n>.32 else 2/3 if n<-.45 else 0
     r=land('wood',(110.,224.,-148.,-28.),wh,col,dens,tall,flow,22);T=r.T;h2=r.h;P=r.P
-    r.water=dict(x0=138.,x1=164.,z0=-148.,z1=-28.,y=-.62,col=[.05,.08,.08],kind='pond');edge(r,'n');edge(r,'w');edge(r,'e');edge(r,'s',[(-9999,-9998)] if 0 else [(162.6,169.4)],-6,34,.2)
+    r.water=dict(x0=138.,x1=164.,z0=-148.,z1=-28.,y=-.62,col=[.05,.08,.08],kind='pond');edge(r,'n');edge(r,'w');edge(r,'e')
     ok=lambda x,z,p=3.2,b=4.6:wwd(x,z)>p and brook(x,z)>b and z<-31 and not any(math.hypot(x-a,z-c)<rr for a,c,rr in CL)
     HU=[srgb('#c8453a'),srgb('#3f7fb0'),srgb('#e0a63c'),srgb('#5b9a6a'),srgb('#8a5fa8'),srgb('#e8dcc0')];FG=[srgb('#3d6b46'),srgb('#2f5a44'),srgb('#4a7340'),srgb('#35604f')]
     # ---- needles stand in clumps, like bamboo; firs fill in between
@@ -207,7 +207,7 @@ def fields():
         i,j,a,b,e=patch(x,z);K=kind(i,j);k=ss(0,8,z-92);return d*(1-k+k*{0:1.,1:.35,2:.35,3:.4,4:.3,5:.4,6:.62,7:1.,8:.2}[K]*ss(.3,1.1,e))
     def flow(x,z):i,j,*_=patch(x,z);return {7:1/3 if (i+j)%2 else 2/3}.get(kind(i,j),0.) if nz(2,x*2,z*2)>-.15 else 0.
     r=land('fields',(110.,224.,92.,212.),fh,col,dens,tall,flow,22);T=r.T;h2=r.h;P=r.P
-    r.water=dict(x0=136.,x1=166.,z0=92.,z1=212.,y=-.62,col=[.10,.09,.08],kind='pond');edge(r,'s');edge(r,'w');edge(r,'e');edge(r,'n',[(160.6,167.4)],-6,34,.2)
+    r.water=dict(x0=136.,x1=166.,z0=92.,z1=212.,y=-.62,col=[.10,.09,.08],kind='pond');edge(r,'s');edge(r,'w');edge(r,'e')
     ok=lambda x,z,p=2.4,b=4.8:fwd_(x,z)>p and brook(x,z)>b and z>95.5 and 112.5<x<221.5 and z<209.5 and not any(math.hypot(x-a,z-c)<rr for a,c,rr in CL);tl=lambda x,z:any(math.hypot(x-a,z-c)<rr+.2 for a,c,rr in tall)
     # ---- seams, in running stitch
     U=lambda u,v:(110+u*cos(TH)-(v-60)*sin(TH),92+u*sin(TH)+(v-60)*cos(TH))
@@ -361,7 +361,7 @@ def shore():
         t=tide(z)-x;k=ss(4,20,x-224);return d*((1-k)+k*ss(38,62,t)*ss(-.15,.35,nz(1,x*1.1,z*1.1)+.12)*.8)
     flow=lambda x,z:(1. if nz(2,x*1.6,z*1.6)>.3 else 2/3 if nz(2,x*1.6,z*1.6)<-.4 else 0) if x<244 else 0
     r=land('shore',(224.,350.,-28.,92.),sh,col,dens,tall,flow,20,(.30,.30));T=r.T;h2=r.h;P=r.P
-    r.water=dict(x0=270.,x1=1100.,z0=-600.,z1=660.,y=SEA,col=[.05,.13,.16],kind='sea',shore=True);edge(r,'n');edge(r,'s');edge(r,'w',[(52.6,59.6)],-6,34,.2)
+    r.water=dict(x0=270.,x1=1100.,z0=-600.,z1=660.,y=SEA,col=[.05,.13,.16],kind='sea',shore=True);edge(r,'n');edge(r,'s')
     # ---- the line of corks that says no further
     LN=[(tide(z)+(17 if 34<z<66 else 8.5),z) for z in np.arange(-28,93,3.)]
     LN=[(max(a,336) if 36<z<64 else a,z) for a,z in LN]

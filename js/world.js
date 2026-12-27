@@ -90,11 +90,12 @@ export class World {
       floor: baked({ ...nm('wood', .6), roughness: .58 }, { lm: tex.lm_floor, lmax: L.floor, env: 1.1, sat: .74, lift: .012, mirror: this.mirror }),
       shellW: baked({ ...nm('wood', .8), roughness: .72 }, { lm: tex.lm_shell, lmax: L.shell, env: .7, hole: true }), shellP: baked({ ...nm('plaster', .9), roughness: .93 }, { lm: tex.lm_shell, lmax: L.shell, env: .4, hole: true, kind: 1 }),
       furn: baked({ ...nm('wood', .8), roughness: .62 }, { lm: tex.lm_furn, lmax: L.furn, env: .9, hole: true }),
+      door: baked({ ...nm('wood', .8), roughness: .62 }, { lm: tex.lm_furn, lmax: L.furn, env: .9 }),   // the same wood without the doorway cut out of it, for the leaves that swing in it
       wood: baked({ ...nm('wood', .8), roughness: .62 }, { lmax: L.small, env: .9 }), cloth: baked({ roughness: .95 }, { lmax: L.small, env: .3, kind: 2 }), gloss: baked({ roughness: .28 }, { lmax: L.small, env: 1, kind: 3 }), metal: baked({ roughness: .36, metalness: .75 }, { lmax: L.small, env: 1.6, kind: 4 }),
       banner: baked({ map: tex.banner, roughness: .95, side: THREE.DoubleSide }, { lmax: L.small, env: .3, kind: 2 }), under: new THREE.MeshBasicMaterial({ color: '#050302' }),
       emit: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.4, 1.5) })
     };
-    const pickMat = p => p.name === 'floor' ? mats.floor : p.lm === 'shell' ? (p.mat === 'wood' ? mats.shellW : mats.shellP) : p.lm === 'furn' ? mats.furn : mats[p.mat];
+    this.doorMat = mats.door; const pickMat = p => p.name === 'floor' ? mats.floor : p.lm === 'shell' ? (p.mat === 'wood' ? mats.shellW : mats.shellP) : p.lm === 'furn' ? mats.furn : mats[p.mat];
     for (const n in geo) {
       const g = geo[n], p = g.userData; if (n === 'glass') continue; const o = new THREE.Mesh(g, pickMat(p)); o.name = n; o.receiveShadow = p.mat !== 'emit' && p.mat !== 'under'; S.add(o);
       if (p.name === 'floor' || p.mat === 'under') this.hide.push(o); if (p.pos) { o.position.set(...p.pos); o.rotation.order = 'YZX'; this.gears.push(o); }
