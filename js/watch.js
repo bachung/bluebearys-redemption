@@ -18,7 +18,7 @@ export const SKIP = ['seats', 'yarn'];
 /** Mixed into the story game. */
 export const Watch = {
   watch(id) {
-    const c = CAMPS[id], at = V(...(HOLD[id] || c.at)), P = this.player; this.wake(); this.squads.push(this.nwS = { id, c: { ...c, next: undefined, squad: [] }, camp: true, trial: true, at, foes: [], left: new Set(['w']), up: true, alert: true, wave: 0 }); this.gadReset(id);
+    const c = CAMPS[id], at = V(...(HOLD[id] || c.at)), P = this.player; this.wake(); this.squads.push(this.nwS = { id, c: { ...c, next: undefined, help: undefined, squad: [] }, camp: true, trial: true, at, foes: [], left: new Set(['w']), up: true, alert: true, wave: 0 }); this.gadReset(id);
     let q = null; for (let i = 0; i < 40 && !(q && this.nwOpen(q)); i++) q = this.nwSpot(at, 0, 2 + i * .12) || q; q ||= at; P.pos.copy(q); P.gy = this.field.ground(q.x, q.z, q.y + .7); if (P.gy === -Infinity) P.gy = q.y; P.pos.y = P.gy; P.safe.copy(P.pos); P.yaw = this.cam.yaw = Math.atan2(c.rest[0] - q.x, c.rest[2] - q.z) + Math.PI; this.cam.snap();
     this.pk = {}; this.loop = 0; this.due = false; this.pkFit(true); this.saves = 0; this.wave = 0; this.trial = { id, t: 0, nw: true, camp: true, seen: true, hurt: false, go: true, n: 0, q: [], gap: 4.2, old: this.sv.nw[id] | 0 }; this.cwT = 0; this.obT = 0;
     this.hud.say('Night watch', c.name, `Keep it until morning. ${WAVES} waves, and the last one is somebody you know.`, 3.6); this.audio.play('bell');

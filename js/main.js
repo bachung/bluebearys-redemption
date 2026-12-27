@@ -19,6 +19,7 @@ import { WAVES } from './game.js';
 import './answers.js';
 import './pairs2.js';
 import './loose.js';
+import './ranks.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';

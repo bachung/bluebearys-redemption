@@ -189,7 +189,7 @@ export class Player extends Actor {
     const canRoll = soft || quit || (at && (this.atk.heavy ? t > this.atk.cut - .10 : t < this.atk.on[0] * .8 || t > this.atk.on[1])) || this.st === 'charge' || (this.st === 'step' && t > .10) || (this.st === 'hit' && t > .22) || (this.st === 'bounce' && t > .07) || this.st === 'fin';
     switch (a) {
       case 'light': if (this.st === 'charge' && this.rip >= 100) return this.special('rip'); if (soft) { if (this.ctrT > 0 && this.ctr && !this.ctr.dead && dist(this.ctr.pos, this.pos) < 3.4) return this.riposte(); if (this.bncT > 0) break; if (this.st === 'pair') this.g.pr?.leave(); const fin = this.ending(w); if (fin) return this.g.duet(fin, fin.e, true); const C = STANCE[this.stance].chain, i = late || this.comboT > 0 ? this.ci % C.length : 0; this.attack(C[i]); this.ci = i + 1; return true; } break;
-      case 'heavy': if (soft) { const h = this.hi = this.nextHeavy(late); this.set('charge', h ? STANCE[this.stance].heavies[h] + '_' : { twin: 'chargeT', snip: 'chargeS', pin: 'chargeP' }[this.stance] || 'charge', { fade: h ? .10 : .08 }); this.full = false; this.g.audio.play('charge'); return true; } break;
+      case 'heavy': if (soft) { const h = this.hi = this.nextHeavy(late); this.set('charge', h ? STANCE[this.stance].heavies[h] + '_' : { twin: 'chargeT', snip: 'chargeS', pin: 'chargeP' }[this.stance] || 'charge', { fade: h ? .10 : .08 }); this.full = false; this.g.audio.play('charge'); this.g.flank(); return true; } break;
       case 'dodge': if (canRoll) { if (quit) this.g.pr.leave();
         const d = w ? Math.atan2(w.x, w.z) : this.yaw + Math.PI, near = this.st !== 'step' && this.target(4.5); this.perfect = false; this.g.audio.play('dodge');
         this.dgN = this.dgT < .7 ? this.dgN + 1 : 0; this.dgT = 0; this.dgP.copy(this.pos); const tire = [1, .75, .5][Math.min(2, this.dgN)];   // dodge after dodge protects less and less
@@ -213,7 +213,7 @@ export class Player extends Actor {
   swing(reach, arc, fn, wait) { const L = this.g.lockT, near = e => (e === L ? -9 : 0) + dist(e.pos, this.pos); for (const e of [...this.g.foes].sort((a, b) => near(a) - near(b))) { if (e.dead || this.hitSet.has(e)) continue; const d = dist(e.pos, this.pos); if (d > reach + e.r) continue; if (d > .5 && Math.abs(angDiff(this.yaw, yawTo(this.pos, e.pos))) > arc) continue; if (e.y > 1.1 || Math.abs(e.gy - this.gy) > 1.3) continue; if (wait && !this.touches(e)) continue; this.hitSet.add(e); fn(e); }
     for (const o of this.g.orbs) if (o.foe && dist(o.o.position, this.pos) < reach + .15 && Math.abs(angDiff(this.yaw, yawTo(this.pos, o.o.position))) < arc + .3) this.g.reflect(o, this); }
   /** Bears learn. The same heavy thrown again and again does less and less, until a light cut, a parry or a dodge breaks the habit. */
-  read(heavy, nth, e) { const T = this.g.time; if (!heavy) { this.hvN = 0; return 1; } if (nth <= 0) { this.hvN = T - (this.hvT ?? -9) < 5 ? (this.hvN || 0) + 1 : 1; this.hvT = T; } const k = [1, 1, 1, .7, .5][Math.min(4, this.hvN)]; if (k < 1 && nth <= 0 && !e.boss) this.g.hud.teach('read'); return k; }
+  read(heavy, nth, e) { const T = this.g.time; if (!heavy) { this.hvN = 0; return 1; } if (nth <= 0) { this.hvN = T - (this.hvT ?? -9) < 5 ? (this.hvN || 0) + 1 : 1; this.hvT = T; } const k = [1, 1, 1, 1, .7, .5][Math.min(5, this.hvN)]; if (k < 1 && nth <= 0 && !e.boss) this.g.hud.teach('read'); return k; }
   strike(e, A) {
     const G = this.g, nth = this.hitSet.size - 1, tip = this.arm === 'pin' ? dist(e.pos, this.pos) - e.r : -1, k = (A.heavy ? cleave(nth) : 1) * (tip < 0 && this.arm !== 'pin' ? 1 : tip > .80 ? 1.2 : tip < .50 ? .6 : 1) * this.read(A.heavy, nth, e), m = (1 + this.power * .9) * k, r = e.hurt(A.dmg * m, this, { kb: A.kb * (1 + this.power * .4), launch: A.launch, heavy: A.heavy, gd: A.gd * (A.heavy ? .70 + this.power * 1.05 : 1) * k, stance: this.stance, full: this.power >= 1 && nth < 2, clip: this.atkName }); if (!r) return;
     if (r !== 'block' && !A.heavy && suits(this, e)) { meet(this, e, 'attack', .05); if (e.dead && (this.atkName === 'nF' || this.atkName === 'rF')) through(this, e); }
@@ -446,13 +446,13 @@ export class Foe extends Actor {
 }
 // =============================================================== director
 export const WAVES = [
-  { name: 'Loose threads', sub: 'Break a guard, or make them miss. Then cut.', foes: ['brawler', 'brawler', 'brawler'] },
-  { name: 'Button storm', sub: 'Ribbon for the throwers, Needle for the brawlers.', foes: ['brawler', 'thrower', 'brawler', 'thrower', 'brawler'] },
-  { name: 'The mallet', sub: 'Mallets shrug off light cuts. Break them with Thimble.', foes: ['brawler', 'hammer', 'thrower', 'brawler', 'hammer'] },
-  { name: 'Jokers', sub: 'Small ones first, or the jester gets behind you.', foes: ['jest', 'cub', 'cub', 'brawler', 'jest', 'cub'] },
-  { name: 'Kitchen duty', sub: 'Pot lids stop light cuts. Break them with Thimble.', foes: ['shield', 'thrower', 'brawler', 'shield', 'thrower', 'brawler'] },
-  { name: 'Straw and cork', sub: 'Swords up close, corks from the back.', foes: ['blade', 'gun', 'brawler', 'blade', 'gun', 'brawler'] },
-  { name: 'Dyed in the wool', sub: 'Bring every one of them back.', foes: ['brawler', 'hammer', 'thrower', 'blade', 'shield', 'jest', 'cub', 'cub'] },
+  { name: 'Loose threads', sub: 'Break a guard, or make them miss. Then cut.', foes: ['brawler', 'brawler', 'brawler', 'brawler'] },
+  { name: 'Button storm', sub: 'Ribbon for the throwers, Needle for the brawlers.', foes: ['brawler', 'thrower', 'brawler', 'brawler', 'thrower', 'brawler', 'brawler'] },
+  { name: 'The mallet', sub: 'Mallets shrug off light cuts. Break them with Thimble.', foes: ['brawler', 'hammer', 'brawler', 'thrower', 'brawler', 'hammer', 'brawler'] },
+  { name: 'Jokers', sub: 'Small ones first, or the jester gets behind you.', foes: ['jest', 'cub', 'cub', 'brawler', 'brawler', 'jest', 'cub', 'brawler'] },
+  { name: 'Kitchen duty', sub: 'Pot lids stop light cuts. Break them with Thimble.', foes: ['shield', 'thrower', 'brawler', 'brawler', 'shield', 'brawler', 'thrower', 'shield', 'brawler'] },
+  { name: 'Straw and cork', sub: 'Swords up close, corks from the back.', foes: ['blade', 'gun', 'brawler', 'brawler', 'blade', 'gun', 'brawler', 'blade', 'brawler'] },
+  { name: 'Dyed in the wool', sub: 'Bring every one of them back.', foes: ['brawler', 'brawler', 'hammer', 'thrower', 'blade', 'shield', 'brawler', 'jest', 'cub', 'cub', 'blade', 'hammer'] },
   { name: 'Big Red', sub: 'His weak point changes. So should your stance.', foes: ['boss'], boss: true }
 ];
 const SEATS = [[-5.9, -5.2], [-4.2, -5.7], [-1.0, -5.8], [5.4, -5.4], [6.4, -4.2], [6.5, -1.4], [6.5, .4], [-6.4, -3.6], [-6.4, 1.2], [-2.6, 5.7], [2.4, 5.7], [4.4, 5.5]];
@@ -482,7 +482,7 @@ export class Game {
   dusk(w, now) { this.world.mood(Math.round(w / (WAVES.length - 1) * 4), now); }
   spawn() {
     this.hud.card(null);
-    const w = WAVES[this.wave]; this.live = true; let list = w.foes.slice(); if (this.loop) for (let i = 0; i < Math.min(2, this.loop); i++) if (!w.boss) list.push(pick(['brawler', 'thrower', 'hammer'])); const P = this.player.pos; this.queue = list.splice(w.boss ? 1 : 4);   // the rest drop in as places open up
+    const w = WAVES[this.wave]; this.live = true; let list = w.foes.slice(); if (this.loop) for (let i = 0; i < Math.min(2, this.loop); i++) if (!w.boss) list.push(pick(['brawler', 'thrower', 'hammer'])); const P = this.player.pos; this.queue = list.splice(w.boss ? 1 : this.wave > 2 ? 6 : 5);   // the rest drop in as places open up
     list.forEach((t, i) => { let x, z, k = 0; do { const a = (i / list.length) * 6.283 + rand(.8) + 2.4; const r = t === 'boss' ? 2 : rand(3, 4.6); x = clamp(Math.cos(a + k) * r, -5.6, 5.6); z = clamp(Math.sin(a + k) * r - .5, -4.6, 4.6); k += .5; } while (Math.hypot(x - P.x, z - P.z) < 2.4 && k < 6); if (t === 'boss') { x = 0; z = P.z > 0 ? -2.6 : 2.4; } const e = this.make(t, V(x, 0, z)); e.y += i * 1.6; this.foes.push(e); if (t === 'boss') this.bossE = e; });
     if (!w.boss) this.standoff(this.foes.find(e => e.type === 'brawler' && !e.dead));
     this.hud.wave(w, this.wave, this.loop); this.audio.play('wave'); this.audio.mode = w.boss ? 'boss' : 'fight';
@@ -565,7 +565,7 @@ export class Game {
   director(dt) {
     const P = this.player, live = this.foes.filter(e => !e.dead);
     if (!this.live && this.due) { if ((this.pickT -= dt) <= 0 && P.st !== 'dead' && this.onPick) { this.pickT = 1e9; this.onPick(this.deal()); } return; } if (!this.live) { this.between -= dt; const g = this.grant; if (g && this.between < 5.2 && P.st !== 'dead') { this.grant = null; this.hud.knows(STANCES.filter(k => this.knows(k))); P.setStance(g.s); this.hud.card(g.s); this.audio.play('ready'); } if (this.between <= 0) this.spawn(); }
-    if (this.state === 'play' && this.live && !this.sf && this.queue?.length && live.length < 4 && (this.qT = (this.qT || 0) + dt) > 1.1) { this.qT = 0; const a = this.cam.yaw + rand(-1.1, 1.1), q = V(clamp(P.pos.x + Math.sin(a) * 4, -5.6, 5.6), 0, clamp(P.pos.z + Math.cos(a) * 4, -4.8, 4.8)); this.foes.push(this.make(this.queue.shift(), q)); }
+    if (this.state === 'play' && this.live && !this.sf && this.queue?.length && live.length < (this.wave > 2 ? 6 : 5) && (this.qT = (this.qT || 0) + dt) > 1.1) { this.qT = 0; const a = this.cam.yaw + rand(-1.1, 1.1), q = V(clamp(P.pos.x + Math.sin(a) * 4, -5.6, 5.6), 0, clamp(P.pos.z + Math.cos(a) * 4, -4.8, 4.8)); this.foes.push(this.make(this.queue.shift(), q)); }
   }
   after() {
     const P = this.player;
