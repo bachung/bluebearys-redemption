@@ -40,7 +40,7 @@ export class Audio {
   duck(to, hold, back = .25) { const c = this.ctx, g = this.dk.gain, t = c.currentTime; if (t < (this.dkT || 0) && to > this.dkV) return; this.dkT = t + hold; this.dkV = to; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .008); g.setTargetAtTime(1, t + hold, back / 3); }
   /** Where something is, from where the camera stands: left or right, near or far. */
   from(p) {
-    const E = this.ear, c = this.ctx; if (!E || !c.createStereoPanner) return this.sfx; const m = E.matrixWorld.elements, x = p.x - m[12], y = p.y - m[13], z = p.z - m[14], d = Math.hypot(x, y, z) || 1, n = c.createStereoPanner(), g = c.createGain(); n.pan.value = Math.max(-.8, Math.min(.8, (x * m[0] + y * m[1] + z * m[2]) / d * .9)); g.gain.value = d < 5 ? 1 : Math.max(.12, 5 / d); g.connect(n).connect(this.sfx); return g;
+    const E = this.ear, c = this.ctx; if (!E || !c.createStereoPanner) return this.sfx; const m = E.matrixWorld.elements, x = p.x - m[12], y = p.y - m[13], z = p.z - m[14], d = Math.hypot(x, y, z) || 1; if (!(x * x + y * y + z * z < 1e10)) return this.sfx; const n = c.createStereoPanner(), g = c.createGain(); n.pan.value = Math.max(-.8, Math.min(.8, (x * m[0] + y * m[1] + z * m[2]) / d * .9)); g.gain.value = d < 5 ? 1 : Math.max(.12, 5 / d); g.connect(n).connect(this.sfx); return g;
   }
   /**
    * A blow going into a bear. arm: weapon. w: 1 for a light cut, 1.6 for a finisher or a heavy. n: how far into the combo. down: this is the one that frees it. round: a charged heavy, all weight and no crack.
