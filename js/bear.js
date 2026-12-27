@@ -141,7 +141,7 @@ export class Bear {
     cp.copy(B.spine.userData.home).add(t1.copy(B.chest.userData.home).applyQuaternion(B.spine.quaternion)).applyQuaternion(HQ).add(B.hips.position); hs.copy(B.hips.position);
     // -- legs
     for (const [S, f, sg] of [['L', p.fl, 1], ['R', p.fr, -1]]) {
-      const [l1, l2] = this.seg['l' + S], th = B['thigh' + S], sh = B['shin' + S], ft = B['foot' + S], tgt = t1.set(R['foot' + S].x + f[0], R['foot' + S].y + f[1], R['foot' + S].z + f[2]); const T = (this._t ??= V()).copy(tgt);
+      const [l1, l2] = this.seg['l' + S], th = B['thigh' + S], sh = B['shin' + S], ft = B['foot' + S], tgt = t1.set(R['foot' + S].x + f[0], R['foot' + S].y + f[1], R['foot' + S].z + f[2]); const T = (this._t ??= V()).copy(tgt), W = this.slp, own = f[1] - (W ? W[sg > 0 ? 0 : 1] : 0), pt = clamp(f[3] - (W ? W[sg > 0 ? 2 : 3] : 0), -1.5, 1.5), up = (pt > 0 ? .074 : -.034) * Math.sin(pt) - own; if (up > 0 && own > -.03) T.y += up * clamp(1 - (Math.abs(p.rt[0]) + Math.abs(p.rt[2])) * 8);   // up on its toes, not through the floor
       ik(th, sh, ft, l1, l2, l1.len, l2.len, HQ, hs, th.userData.home, T, (this._p ??= V()).set(sg * .25, .1, 1));
       if (sg > 0 && this.scab) { (this._knee ??= V()).copy(t1.copy(l1.dir).multiplyScalar(l1.len).applyQuaternion(th.quaternion).applyQuaternion(HQ)).add(t2.copy(th.userData.home).applyQuaternion(HQ)).add(hs); (this._hipj ??= V()).copy(t2).add(hs); (this._ank ??= V()).copy(T); }
       ft.quaternion.copy(q1.copy(HQ).multiply(th.quaternion).multiply(sh.quaternion).invert()).multiply(q2.setFromEuler(e1.set(f[3], f[4] ?? 0, 0, 'YXZ')));

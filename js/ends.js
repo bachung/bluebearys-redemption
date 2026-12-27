@@ -122,8 +122,15 @@ Object.assign(FOE, {
   fkZ: clip(2.0, [{ t: 0, ...D0, hp: [0, .0, .09], hr: [-.18, 0, 0], ch: [-.30, .06, 0], hd: [.24, 0, .05], rh: [-.44, .56, -.08], lh: [.44, .58, -.08], sq: [.06], fl: [.04, .02, -.06, .3, .2], fr: [-.05, 0, .10, 0, -.2] }, { t: .16, e: 'out', hp: [0, -.03, .07], hr: [.10, 0, 0], ch: [.16, .04, .03], hd: [.34, .04, .05], rh: [-.24, .40, .30], lh: [.24, .38, .30], sq: [-.03], fl: [.04, 0, .12, 0, .2] }, ...DOWN(.24, .9)], H)
 });
 for (const k of ['fkK', 'fkB', 'fkZ', 'repR', 'repL', 'repH']) pin(FOE[k]); pin(HERO.enK); pin(HERO.enS);
+{ // three more ways to take a boot: tottering back on its heels, spun like a top, and bowled over sideways
+  const R1 = [0, -Math.PI * 2, 0], round = K => K.map(k => ({ ...k, rt: R1 })), step = (t, l, x) => ({ t, e: 'lin', hp: [x * .02, .0, -.12], rt: [-.12, 0, x * .10], hr: [-.06, 0, 0], ch: [-.10, x * .14, 0], hd: [-.06, 0, -x * .10], rh: [-.44, l ? .82 : .52, .10], lh: [.44, l ? .52 : .82, .10], sq: [.03], fl: [.06, l ? .10 : 0, l ? -.02 : .16, l ? -.5 : -.1, .2], fr: [-.06, l ? 0 : .10, l ? .16 : -.02, l ? -.1 : -.5, -.2] });
+  FOE.fkQ = clip(2.1, [{ t: 0, ...D0, ...FOLD }, { t: .06, e: 'exp', hp: [0, .01, -.08], hr: [-.08, 0, 0], ch: [.10, 0, 0], hd: [.16, 0, 0], rt: [-.10, 0, 0], rh: [-.36, .62, .34], lh: [.36, .62, .34], sq: [.06] }, step(.17, 0, 1), step(.29, 1, -1), step(.40, 0, .8), { t: .50, e: 'lin', hp: [0, .03, -.10], rt: [-.26, 0, 0], hd: [-.10, 0, .06], rh: [-.46, .74, .20], lh: [.46, .74, .20], sq: [.05], fl: [.06, .10, .20, -.8, .2], fr: [-.06, .10, .20, -.8, -.2] }, ...PLOP(.64).map((k, i) => i ? k : { ...k, rt: Z })], H);
+  FOE.fkY = clip(2.0, [{ t: 0, ...D0, ...FOLD }, { t: .13, e: 'out', hp: [0, .04, -.06], hr: [.02, 0, 0], ch: [.06, -.20, 0], hd: [.16, .20, .10], rt: [-.06, -.55, 0], rh: [-.46, .62, .16], lh: [.46, .60, .16], sq: [.08], fl: [.06, .06, .06, -.2, .3], fr: [-.06, .04, .02, -.2, -.3] }, { t: .30, e: 'lin', hp: [0, .10, -.05], rt: [-.12, -3.2, .10], ch: [0, -.24, 0], hd: [.02, .24, .10], rh: [-.50, .66, .06], lh: [.50, .64, .06], sq: [.07], fl: [.10, .16, .06, -.4, .5], fr: [-.10, .14, .04, -.4, -.5] }, { t: .50, e: 'out', hp: [0, -.02, -.05], rt: [-.04, -5.8, 0], ch: [.06, -.14, .04], hd: [.10, .16, .12], rh: [-.44, .52, .16], lh: [.44, .50, .16], sq: [-.04], fl: [.06, 0, .06, 0, .3], fr: [-.06, 0, -.04, 0, -.3] }, { t: .64, e: 'io', hp: [.02, -.02, -.06], rt: R1, hr: [0, 0, .06], ch: [.04, 0, .06], hd: [.04, 0, -.14], sq: [.02] }, ...round(PLOP(.78))], { hold: true, wrapYaw: true });
+  FOE.fkL = clip(2.0, [{ t: 0, ...D0, ...FOLD }, { t: .06, e: 'exp', hp: [.02, .05, -.06], hr: [0, 0, .12], ch: [.04, 0, .16], hd: [.10, 0, -.24], rt: [-.10, .30, .24], rh: [-.40, .78, .16], lh: [.44, .52, .22], sq: [.08], fl: [.06, .06, .10, -.3, .2], fr: [-.06, .12, .06, -.4, -.2] }, { t: .24, e: 'lin', hp: [.02, .13, -.08], rt: [-.34, .55, .52], ch: [0, 0, .10], hd: [0, 0, -.16], rh: [-.46, .84, .08], lh: [.46, .60, .16], fl: [.08, .16, .20, -.8, .2], fr: [-.04, .28, .18, -.8, -.2] }, ...PLOP(.44).map((k, i) => ({ ...k, rt: i ? i > 1 ? Z : [0, .20, -.14] : [0, .45, .18] }))], H);
+  for (const k of ['fkQ', 'fkY', 'fkL']) pin(FOE[k]);
+}
 /** The same ending, held off for t seconds: the bear stands folded round the blow until the second beat arrives. */
-const wait = (n, t) => { const k = n + '_' + Math.round(t * 100); if (!FOE[k]) { const K = FOE[n].keys; FOE[k] = clip(FOE[n].dur + t, [{ t: 0, ...D0, ...FOLD }, { t: t * .85, hp: [0, -.06, -.11], ch: [.36, .05, .03], hd: [.22, 0, .08], sq: [-.05] }, ...K.map(q => ({ ...q, t: q.t + t, e: q.t ? q.e : 'exp' })).map((q, i) => i ? q : { ...q, t: t + .05 })], H); pin(FOE[k]); } return k; };
+const wait = (n, t) => { const k = n + '_' + Math.round(t * 100); if (!FOE[k]) { const K = FOE[n].keys; FOE[k] = clip(FOE[n].dur + t, [{ t: 0, ...D0, ...FOLD }, { t: t * .85, hp: [0, -.06, -.11], ch: [.36, .05, .03], hd: [.22, 0, .08], sq: [-.05] }, ...K.map(q => ({ ...q, t: q.t + t, e: q.t ? q.e : 'exp' })).map((q, i) => i ? q : { ...q, t: t + .05 })], { hold: true, wrapYaw: FOE[n].wrapYaw }); pin(FOE[k]); } return k; };
 
 
 // ------------------------------------------------------------------ more ways to finish. Every first key is thrown away and replaced by the swing that led here
@@ -237,7 +244,7 @@ const WAYS = {
   turn: { h: 'enT', e: 'feF', kb: .7, trail: [0, .36], far: true }, turnR: { h: 'enR', e: 'feF', kb: .7, trail: [0, .36], far: true },
   kick: { h: 'enK', e: 'fkK', at: .15, d: .58, kb: 5.2, snd: 'boot', on: paw('fr', [.10, .145, .19, .25], ['e', 'spine', 0, .02, .13]) },
   tap: { h: 'enB', e: 'fkB', at: .275, d: .66, kb: .7, snd: 'tap', y: .80, on: paw('lh', [.20, .26, .30, .36], ['e', 'head', 0, .10, .20]) },
-  bump: { h: 'enS', e: wait('feB', .10), at: .15, d: .50, kb: 3.4, snd: 'bump' },
+  bump: { h: 'enS', e: wait('fkL', .10), at: .15, d: .50, kb: 3.4, snd: 'bump' },
   up: { h: 'enU', e: wait('feU', .10), at: .145, d: .74, kb: 2.6, cut: 1, trail: [.06, .24], far: true },
   knee: { h: 'enN', e: 'feD', kb: .9, trail: [0, .14], far: true },
   flick: { h: 'enD', e: 'feA', kb: .9, side: 1.0, trail: [0, .14], far: true },
@@ -246,22 +253,22 @@ const WAYS = {
   pearl: { h: 'enP', e: wait('feP', .12), at: .175, d: .86, kb: 2.4, snd: 'hilt' },
   shove: { h: 'enV', e: 'fkP', at: .155, d: .66, kb: 2.6, snd: 'shove', on: paw('lh', [.11, .15, .22, .30], ['e', 'spine', 0, .08, .19]) },
   sweep: { h: 'enW', e: 'fkW', at: .165, d: .58, kb: 2.3, snd: 'trip', y: .14, on: paw('fr', [.12, .16, .19, .25], ['e', 'footR', 0, .02, .06]) },
-  heel: { h: 'enY', e: wait('fkK', .085), at: .235, d: .58, kb: 5.6, snd: 'boot', trail: [0, .12], on: paw('fr', [.19, .23, .28, .34], ['e', 'spine', 0, .02, .13]) },
+  heel: { h: 'enY', e: wait('fkY', .085), at: .235, d: .58, kb: 5.6, snd: 'boot', trail: [0, .12], on: paw('fr', [.19, .23, .28, .34], ['e', 'spine', 0, .02, .13]) },
   hilt: { h: 'enO', e: 'fkO', at: .15, d: .62, kb: .7, snd: 'hilt', y: .92, on: paw('rh', [.11, .15, .20, .28], ['e', 'head', 0, .24, .16]) },
-  pluck: { h: 'enQ', e: wait('fkK', .10), at: .25, d: .56, kb: 4.6, snd: 'pluck', on: paw('fr', [.06, .11, .28, .34], ['e', 'spine', 0, .02, .13]) },
+  pluck: { h: 'enQ', e: wait('fkQ', .10), at: .25, d: .56, kb: 4.6, snd: 'pluck', on: paw('fr', [.06, .11, .28, .34], ['e', 'spine', 0, .02, .13]) },
   bat: { h: 'enH', e: 'fkH', at: .235, d: .86, kb: 4.8, cut: 1, y: .80, trail: [.14, .34], far: true },
   dub: { h: 'enA', e: 'fkA', at: .27, d: .84, kb: .5, snd: 'dub', y: .92, on: paw('sd', [.20, .27, .35, .42], ['e', 'head', 0, .375, .02]) },
   rest: { h: 'enG', e: 'feF', kb: 0, trail: [0, .14], far: true },
   again: { h: 'enZ', e: wait('feB', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true }, againR: { h: 'enF', e: wait('feA', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true },
   head: { h: 'enJ', e: 'fkJ', at: .155, d: .40, kb: 2.6, snd: 'head', y: .82 },
-  hip: { h: 'enL', e: wait('fkK', .015), at: .165, d: .48, kb: 5.4, snd: 'hip' }
+  hip: { h: 'enL', e: wait('fkL', .015), at: .165, d: .48, kb: 5.4, snd: 'hip' }
 };
 /** What every swing in every string can turn into: each has its own two or three, picked for where it leaves the blade and the feet. */
 const AFTER = {
   l1: ['turn', 'shove', 'again'], l2: ['turnR', 'hilt', 'kick'], n3: ['pluck', 'tap'], thrust: ['pluck', 'kick', 'tap'], n4: ['hilt', 'pluck', 'kick'], h2N: ['bat', 'rest', 'hip'], h3N: ['dub', 'knee'],
-  t1: ['dub', 'kick'], t2: ['bat', 'hilt'], l4: ['knee', 'dub'], heavy: ['dub', 'rest'], h2T: ['bat', 'rest'], h3T: ['knee', 'dub', 'shove'],
-  r1: ['again', 'heel'], l3: ['heel', 'sweep'], whirl: ['heel', 'sweep'], h2R: ['hip', 'againR', 'flick'], h3R: ['turn', 'sweep'],
-  d1: ['cross', 'head'], d2: ['cross', 'kick'], d3: ['kick', 'sweep'], d4: ['heel', 'cross'], twinH: ['hip', 'cross'], h2D: ['cross', 'head'], h3D: ['kick', 'head'],
+  t1: ['dub', 'kick', 'up'], t2: ['bat', 'hilt'], l4: ['knee', 'dub'], heavy: ['dub', 'rest', 'up'], h2T: ['bat', 'rest'], h3T: ['knee', 'dub', 'shove'],
+  r1: ['again', 'heel'], l3: ['heel', 'sweep'], whirl: ['heel', 'sweep'], h2R: ['hip', 'againR', 'flick'], h3R: ['turn', 'sweep', 'bump'],
+  d1: ['cross', 'head'], d2: ['cross', 'kick'], d3: ['kick', 'sweep', 'bump'], d4: ['heel', 'cross'], twinH: ['hip', 'cross'], h2D: ['cross', 'head'], h3D: ['kick', 'head'],
   s1: ['snip', 'hip'], s2: ['snip', 'hilt'], s3: ['snip', 'dub'], snipH: ['kick', 'snip'], h2S: ['snip', 'heel'], h3S: ['dub', 'head'],
   p1: ['pearl', 'pluck'], p2: ['pearl', 'kick'], p3: ['sweep', 'pearl'], pinH: ['pluck', 'pearl'], h2P: ['heel', 'pearl'], h3P: ['dub', 'kick']
 };

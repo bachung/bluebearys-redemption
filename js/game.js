@@ -113,10 +113,10 @@ export class Actor {
   }
   /** Each foot finds the ground under it, the hips sink to let the lower one reach, and soles lie along the slope. */
   level(pose, dt) {
-    const F = this.g.field, L = this.lv ??= [0, 0, 0], p = this.pos, S = this.bear.scale, P = this.g.player, on = F && this.g.story && this.y < .04 && !this.ride && !this.fell && (!this.dead || this.st === 'freed' || this.st === 'sit') && Math.abs(pose.rt[0]) < .3 && (this === P || Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 13); if (!on && Math.abs(L[0]) + Math.abs(L[1]) < .002) return;
+    const F = this.g.field, L = this.lv ??= [0, 0, 0], p = this.pos, S = this.bear.scale, P = this.g.player, on = F && this.g.story && this.y < .04 && !this.ride && !this.fell && (!this.dead || this.st === 'freed' || this.st === 'sit') && Math.abs(pose.rt[0]) < .3 && (this === P || Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 13), W = this.bear.slp ??= [0, 0, 0, 0]; W.fill(0); if (!on && Math.abs(L[0]) + Math.abs(L[1]) < .002) return;
     const ya = this.yaw + pose.rt[1], s = Math.sin(ya), c = Math.cos(ya), k = 1 - Math.exp(-20 * dt), d = [0, 0]; if (on) for (const i of [0, 1]) { const o = i ? pose.fr : pose.fl, x = (i ? -.155 : .155) + o[0], z = o[2] + .03, h = F.ground(p.x + (x * c + z * s) * S, p.z + (-x * s + z * c) * S, this.gy + .42) - this.gy; d[i] = Math.abs(h) > .42 ? 0 : clamp(h / S, -.15, .15); }
-    const hip = Math.max(-.12, Math.min(0, d[0], d[1]) * .9); L[0] += (d[0] - L[0]) * k; L[1] += (d[1] - L[1]) * k; L[2] += (hip - L[2]) * k; pose.fl[1] += L[0]; pose.fr[1] += L[1]; for (const n of ['hp', 'rh', 'lh']) pose[n][1] += L[2];
-    if (on && (this.sx || this.sz)) { const a = -Math.atan(clamp(this.sx * s + this.sz * c, -.7, .7)) * .9; if (pose.fl[1] - L[0] < .06) pose.fl[3] += a; if (pose.fr[1] - L[1] < .06) pose.fr[3] += a; }
+    const hip = Math.max(-.12, Math.min(0, d[0], d[1]) * .9); L[0] += (d[0] - L[0]) * k; L[1] += (d[1] - L[1]) * k; L[2] += (hip - L[2]) * k; pose.fl[1] += L[0]; pose.fr[1] += L[1]; for (const n of ['hp', 'rh', 'lh']) pose[n][1] += L[2]; W[0] = L[0]; W[1] = L[1];
+    if (on && (this.sx || this.sz)) { const a = -Math.atan(clamp(this.sx * s + this.sz * c, -.7, .7)) * .9; if (pose.fl[1] - L[0] < .06) { pose.fl[3] += a; W[2] = a; } if (pose.fr[1] - L[1] < .06) { pose.fr[3] += a; W[3] = a; } }
   }
   /** Feet on the open world: walls stop you, low things are stepped onto, and edges either drop you (Bluebeary) or hold you back (everyone else). */
   tread(F, dt) {
