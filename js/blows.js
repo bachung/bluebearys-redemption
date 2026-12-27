@@ -82,7 +82,7 @@ Object.assign(FOE, {
     { t: .09, e: 'out', hp: [.02, .07, -.07], hr: [-.20, -.18, .06], ch: [-.38, -.22, .08], hd: [-.42, -.24, .12], rh: [-.46, .76, -.02], lh: [.48, .80, -.04], sq: [.10], fl: [.05, .07, .02, .6, .2], fr: [-.05, .06, -.06, .6, -.2] },
     { t: .21, e: 'in', hp: [0, -.08, -.08], hr: [.08, -.08, 0], ch: [.16, -.06, 0], hd: [.24, -.06, 0], rh: [-.40, .40, .12], lh: [.40, .40, .12], sq: [-.13], fl: [.05, 0, 0, 0, .2], fr: [-.05, 0, -.10, 0, -.3] }])
 });
-export const REACT = { l1: 'rcA', nC: 'rcA', l2: 'rcB', nF: 'rcW', nB: 'rcW', nU: 'rcU', n3: 'rcC', thrust: 'rcC' };
+export const REACT = { l1: 'rcA', nC: 'rcA', l2: 'rcB', nF: 'rcW', nB: 'rcW', nU: 'rcU', n3: 'rcC', thrust: 'rcC', n4: 'rcC' };
 /** The fold that belongs to this cut, or nothing if it came from the side or from behind. */
 export const react = (e, cut, from) => from.stance && suits(from, e) && REACT[cut] && Math.abs(angDiff(e.yaw, yawTo(e.pos, from.pos))) < 1.1 ? REACT[cut] : null;
 
@@ -173,7 +173,7 @@ Object.assign(FOE, {
     { t: .10, hp: [-.02, -.02, -.03], hr: [.02, -.10, .02], ch: [.06, -.14, .02], hd: [.02, -.18, .03], sq: [0] }, { t: .46, hp: [-.02, -.02, -.03], hr: [.02, -.09, .02], ch: [.06, -.12, .02], hd: [.02, -.14, .03], sq: [0] },
     { t: .56, e: 'exp', hp: [0, .03, -.03], hr: [-.04, 0, 0], ch: [-.14, 0, 0], hd: [-.20, 0, 0], rh: [-.42, .56, .10], lh: [.42, .56, .10], sq: [.11] }, ...SEAT(.68)], { hold: true })
 });
-export const LAST = { l1: ['feA', 1.0, 1.2], nC: ['feA', 1.6, .9], l2: ['feB', 1.0, -1.4], n3: ['feC', 1.0, 0], thrust: ['feC', 2.0, 0], nU: ['feU', 3.4, .4], nF: ['feF', 0, 0] };
+export const LAST = { l1: ['feA', 1.0, 1.2], nC: ['feA', 1.6, .9], l2: ['feB', 1.0, -1.4], n3: ['feC', 1.0, 0], thrust: ['feC', 2.0, 0], n4: ['feC', 2.0, 0], nU: ['feU', 3.4, .4], nF: ['feF', 0, 0] };
 /** The ending this cut has coming, or nothing: some are sent spinning, as before. */
 export function last(e, cut) { const P = e.g.player, q = LAST[cut]; if (!q || e.pr || !suits(P, e) || Math.abs(angDiff(e.yaw, yawTo(e.pos, P.pos))) > 1.1) return null; const y = yawTo(P.pos, e.pos); return { clip: q[0], kb: fwd(y, V()).multiplyScalar(q[1]).addScaledVector(fwd(y + Math.PI / 2, a), q[2]) }; }
 /** A long cut that finishes somebody carries on past them, if there is floor to land on. */

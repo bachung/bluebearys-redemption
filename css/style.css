@@ -166,3 +166,4 @@ body:has(#talk.on) #pad button:not(.b10){opacity:0;pointer-events:none}body:has(
 #skCrush.ready svg:first-child path{fill:#fff1d2}#skRip.ready svg:first-child path{stroke:#fff}
 #tip,#talk,#goal,#card,#keys,#skills,#purse,#print,#navHint,#boss h2,#hint{zoom:var(--tx,1)}
 #ask{font-size:calc(19px*var(--tx,1))}
+body:has(#talk.on) #tip{bottom:calc(9% + 150px + var(--sb))}

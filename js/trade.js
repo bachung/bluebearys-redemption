@@ -102,7 +102,7 @@ Object.assign(FOE, {
   jog: clip(.40, [{ t: 0, hp: [0, -.03, -.05], hr: [-.12, .10, .05], ch: [-.16, .12, .05], hd: [.20, .10, .08], rh: [-.42, .56, .10], lh: [.42, .58, .10], lg: L, sq: [-.10] }, { t: .12, e: 'out', hp: [0, -.04, -.08], hr: [-.14, .12, .06], ch: [-.12, .10, .05], hd: [.14, .16, .06], rh: [-.44, .50, .12], lh: [.44, .52, .12], sq: [.03] }, { t: .40, ...HOME }])
 });
 /** What a light cut does to a bear that is wide open, and to one with its guard up. */
-const LONG = { rcA: 'rxA', rcB: 'rxB', rcW: 'rxW', rcC: 'rxC', rcU: 'rxU' }, RING = { l1: 'blA', nC: 'blA', nF: 'blB', nB: 'blB', l2: 'blB', n3: 'blC', thrust: 'blC', nU: 'blC' };
+const LONG = { rcA: 'rxA', rcB: 'rxB', rcW: 'rxW', rcC: 'rxC', rcU: 'rxU' }, RING = { l1: 'blA', nC: 'blA', nF: 'blB', nB: 'blB', l2: 'blB', n3: 'blC', thrust: 'blC', n4: 'blC', nU: 'blC' };
 /** Its blow held for a breath, then thrown: made from the stagger that parry has always earned. */
 const held = n => { const k = 'bi_' + n; if (!FOE[k]) { const K = FOE[n].keys, k0 = K[0], hp = k0.hp || Z, ch = k0.ch || Z; FOE[k] = clip(FOE[n].dur + .055, [k0, { t: .055, e: 'out', hp: [hp[0], hp[1] - .03, hp[2] - .07], ch: [ch[0] - .16, ch[1], ch[2]], sq: [-.13] }, ...late(K.slice(1), 0, .055)]); } return k; };
 /** Its blow led past: the same swing, but nothing is broken, and it finds its feet. */

@@ -24,6 +24,8 @@ import './manner.js';
 import './bosses.js';
 import './ends3.js';
 import './voices.js';
+import './lessons.js';
+import './acts.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';

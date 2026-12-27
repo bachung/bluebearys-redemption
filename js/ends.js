@@ -258,7 +258,7 @@ const WAYS = {
 };
 /** What every swing in every string can turn into: each has its own two or three, picked for where it leaves the blade and the feet. */
 const AFTER = {
-  l1: ['turn', 'shove', 'again'], l2: ['turnR', 'hilt', 'kick'], n3: ['pluck', 'tap'], thrust: ['pluck', 'kick', 'tap'], h2N: ['bat', 'rest', 'hip'], h3N: ['dub', 'knee'],
+  l1: ['turn', 'shove', 'again'], l2: ['turnR', 'hilt', 'kick'], n3: ['pluck', 'tap'], thrust: ['pluck', 'kick', 'tap'], n4: ['hilt', 'pluck', 'kick'], h2N: ['bat', 'rest', 'hip'], h3N: ['dub', 'knee'],
   t1: ['dub', 'kick'], t2: ['bat', 'hilt'], l4: ['knee', 'dub'], heavy: ['dub', 'rest'], h2T: ['bat', 'rest'], h3T: ['knee', 'dub', 'shove'],
   r1: ['again', 'heel'], l3: ['heel', 'sweep'], whirl: ['heel', 'sweep'], h2R: ['hip', 'againR', 'flick'], h3R: ['turn', 'sweep'],
   d1: ['cross', 'head'], d2: ['cross', 'kick'], d3: ['kick', 'sweep'], d4: ['heel', 'cross'], twinH: ['hip', 'cross'], h2D: ['cross', 'head'], h3D: ['kick', 'head'],

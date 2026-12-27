@@ -27,7 +27,7 @@ export class Hero extends Player {
     this.rackT = 0; this.sh0 = this.sh;
     const a = this.arm, st = this.g.story , out = !this.sh; this.scab.visible = true; this.sword.visible = true;
     const put = (o, on, home, x, y, z, rx, ry, rz) => { const p = on ? home : this.back; if (o.parent !== p) p.add(o); if (on) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); } else { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); } };
-    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .02, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .02, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .17, -.075, .10, 1.571, 3.02); this.hatp.visible = !!st && a === 'pin'; this.bear.pole = a === 'pin' && out; put(this.hatp, a === 'pin' && out, this.bear.weapon, .28, -.12, -.06, -.17, 0, .82);
+    this.nR.visible = this.nL.visible = !!st && a === 'twin'; this.sci.visible = !!st && a === 'snip'; const n = a === 'twin' && out, s = a === 'snip' && out; put(this.nR, n, this.bear.weapon, -.12, .02, -.015, .06, 0, 2.55); put(this.nL, n, this.bear.off, .12, .02, -.03, .06, 0, -2.55); put(this.sci, s, this.bear.weapon, .0, .10, -.085, .14, 1.571, 3.02); this.hatp.visible = !!st && a === 'pin'; this.bear.pole = a === 'pin' && out; put(this.hatp, a === 'pin' && out, this.bear.weapon, .28, -.12, -.06, -.17, 0, .82);
     this.bear.blades = a === 'snip' ? this.sci.userData.blades : null; if (!this.bear.blades) for (const [i, b] of this.sci.userData.blades.entries()) b.rotation.x = i ? -.05 : .05; this.sl.visible = false;
   }
   sheath(v) {
