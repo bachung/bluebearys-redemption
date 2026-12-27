@@ -67,9 +67,9 @@ Object.assign(HERO, {
   // straight down with it, onto one knee, and quite still
   enN: clip(.94, [
     { t: 0, rh: [-.02, .48, .42], sd: [0, -.10, .99], se: [0, -1, -.1], lg: T, lh: [0, .5, .2], hr: [.22, .04, 0], ch: [.18, .04, 0], hd: [-.28, 0, 0], hp: [0, -.09, .08], sq: [-.10], rt: Z, fl: [.04, 0, -.10, .2, .4], fr: [-.03, 0, .18, 0, 0] },
-    { t: .12, e: 'in', rh: [-.06, .20, .40], sd: [-.06, -.18, .98], se: [0, -.98, -.18], hp: [0, -.215, .06], hr: [.30, 0, 0], ch: [.22, 0, 0], hd: [-.10, 0, 0], sq: [-.15], fl: [.05, .03, -.20, .9, .3], fr: [-.04, 0, .22, 0, 0] },
+    { t: .12, e: 'in', rh: [-.20, .23, .36], sd: [-.56, -.14, .82], se: [0, -.98, -.18], hp: [0, -.215, .06], hr: [.30, 0, 0], ch: [.22, 0, 0], hd: [-.10, 0, 0], sq: [-.15], fl: [.05, .03, -.20, .9, .3], fr: [-.04, 0, .22, 0, 0] },
     { t: .22, e: 'out', hp: [0, -.20, .06], sq: [.02], hd: [.12, 0, 0], ch: [.26, 0, 0] },
-    { t: .56, hp: [0, -.20, .06], hd: [.16, 0, 0], sq: [0], rh: [-.06, .20, .40], fl: [.05, .03, -.20, .9, .3], fr: [-.04, 0, .22, 0, 0] }, { t: .94, ...OUT }]),
+    { t: .56, hp: [0, -.20, .06], hd: [.16, 0, 0], sq: [0], rh: [-.20, .23, .36], fl: [.05, .03, -.20, .9, .3], fr: [-.04, 0, .22, 0, 0] }, { t: .72, rh: [-.36, .38, .10], sd: [-.70, .20, .68], hp: [0, -.12, .03] }, { t: .94, ...OUT }]),
   // away with the blade, and a flick to clean it
   enD: clip(.90, [
     { t: 0, rh: [-.10, .48, .36], sd: [-.50, .0, .86], se: [-.7, -.6, -.3], lg: L, lh: [.30, .48, .10], hr: [.12, -.16, 0], ch: [.10, -.20, 0], hd: [-.03, .2, 0], hp: [0, -.07, .06], sq: [-.03], rt: Z, fl: [.03, 0, -.06, .1, .3], fr: [-.02, 0, .14, 0, 0] },
@@ -89,8 +89,8 @@ Object.assign(HERO, {
   enC: clip(.92, [
     { t: 0, rh: [.04, .48, .36], sd: [.40, 0, .92], se: [.92, 0, -.4], lg: T, lh: [-.1, .46, .1], hr: [.12, .24, 0], ch: [.10, .24, 0], hd: [0, -.3, 0], hp: [0, -.08, .07], op: [.10], sq: [0], rt: Z, fl: [.04, 0, -.08, .1, .3], fr: [-.04, 0, .16, 0, 0] },
     { t: .13, rh: [-.20, .52, .18], sd: [.06, .10, .99], se: [.99, 0, -.06], hr: [.08, -.10, 0], ch: [.04, -.10, 0], hd: [-.04, .2, .08], hp: [0, -.10, -.02], op: [.62], sq: [-.08] },
-    { t: .22, e: 'in', rh: [-.12, .54, .40], sd: [.10, .02, .99], hr: [.16, .04, 0], ch: [.10, .04, 0], hd: [-.08, -.04, .10], hp: [0, -.07, .08], op: [.60], sq: [.03] },
-    { t: .255, e: 'lin', op: [0], sq: [.10], rh: [-.12, .55, .42] },
+    { t: .22, e: 'in', rh: [-.12, .55, .30], sd: [.10, .10, .99], hr: [.16, .04, 0], ch: [.10, .04, 0], hd: [-.08, -.04, .10], hp: [0, -.07, .08], op: [.60], sq: [.03] },
+    { t: .255, e: 'lin', op: [0], sq: [.10], rh: [-.12, .56, .32] },
     { t: .42, e: 'out', rh: [-.26, .56, .20], sd: [-.14, .72, .68], se: [.9, 0, .2], op: [.02], hr: [.06, -.14, 0], ch: [.02, -.14, 0], hd: [-.02, .26, .06], hp: [0, -.06, 0], sq: [0] }, { t: .60, op: [.02], rh: [-.26, .56, .19] }, { t: .92, ...SO }]),
   // hatpin: about face with it, and the pearl to finish
   enP: clip(.92, [
@@ -173,7 +173,7 @@ Object.assign(HERO, {
     { t: .12, e: 'out', rh: [-.14, .74, .26], sd: [-.04, .70, .71], se: [0, -.7, .7], lg: L, lh: [.26, .44, .14], hr: [.02, -.10, 0], ch: [-.06, -.08, 0], hd: [.04, .16, 0], hp: [0, -.03, .03], sq: [.05], fr: [-.03, 0, .14, 0, 0] },
     { t: .23, e: 'in', rh: [-.10, .80, .32], sd: [0, .36, .93], hr: [.04, -.06, 0], hd: [-.02, .10, .06] },
     { t: .27, e: 'lin', rh: [-.08, .70, .38], sd: [.02, .06, 1], hr: [.12, .02, 0], ch: [.06, .02, 0], hd: [-.08, 0, .06], sq: [-.03] },
-    { t: .44, e: 'out', rh: [-.09, .72, .36], sd: [.02, .10, .99], sq: [0] },
+    { t: .35, e: 'out', rh: [-.09, .73, .36], sd: [.02, .10, .99], sq: [0] }, { t: .45, e: 'io', rh: [-.22, .80, .20], sd: [-.24, .82, .52], se: [0, -.5, .85], hd: [-.04, .10, .08] },
     { t: .62, rh: [-.30, .54, .14], sd: [-.30, .92, .24], se: [0, -.2, .95], hr: [.04, -.12, 0], ch: [0, -.08, 0], hd: [0, .22, .10], hp: [0, -.05, .02] }, { t: .98, ...OUT }]),
   // up on the shoulder it goes. That is that
   enG: clip(1.0, [{ t: 0, ...G0_ },
@@ -209,7 +209,7 @@ const HIT = (t, P) => [{ t: 0, ...D0, ...FOLD }, { t: t * .85, hp: [0, -.06, -.1
 Object.assign(FOE, {
   // over like a plank
   fkP: clip(2.2, [...HIT(.155, { hp: [0, .0, -.06], hr: [-.06, 0, 0], ch: [-.10, 0, 0], hd: [.24, 0, 0], rt: [-.26, 0, 0], rh: [-.30, .58, .36], lh: [.30, .60, .36], sq: [.07], fl: [.04, .03, .06, -.35, .1], fr: [-.04, .03, .04, -.35, -.1] }),
-    { t: .38, e: 'in', rt: [-.62, 0, 0], hp: [0, .0, -.08], rh: [-.40, .66, .20], lh: [.42, .68, .20], hd: [.30, 0, .04], sq: [.03] }, { t: .56, e: 'in', rt: [-1.50, 0, 0], hp: [0, -.20, -.15], hr: Z, ch: Z, hd: [.10, 0, 0], sq: [-.18], rh: [-.48, .55, -.06], lh: [.48, .55, -.06], fl: [.06, .04, .10, -.2, .3], fr: [-.06, .04, .10, -.2, -.3] },
+    { t: .38, e: 'in', rt: [-.62, 0, 0], hp: [0, .0, -.08], rh: [-.40, .66, .20], lh: [.42, .68, .20], hd: [.30, 0, .04], sq: [.03] }, { t: .56, e: 'in', rt: [-1.50, 0, 0], hp: [0, -.115, -.15], hr: Z, ch: Z, hd: [.10, 0, 0], sq: [-.12], rh: [-.48, .55, -.06], lh: [.48, .55, -.06], fl: [.06, .04, .10, -.2, .3], fr: [-.06, .04, .10, -.2, -.3] },
     { t: .70, e: 'out', hp: [0, -.13, -.15], sq: [.06], hd: [.34, 0, 0], fl: [.07, .16, .16, -.5, .3], fr: [-.07, .14, .16, -.5, -.3] }, { t: .86, e: 'in', hp: [0, -.20, -.15], sq: [-.05], fl: [.07, .02, .08, -.2, .4], fr: [-.07, .02, .08, -.2, -.4] }, { t: 1.2, sq: [0], hd: [.26, .16, .08] }, { t: 2.2, rt: [-1.50, 0, 0], hp: [0, -.20, -.15], hd: [.24, .20, .08] }], H),
   // feet first, and the rest of it afterwards
   fkW: clip(1.75, [...HIT(.165, { hp: [0, .10, -.03], hr: [.05, 0, .10], ch: [-.05, 0, .10], hd: [.20, 0, .14], rt: [-.35, 0, .55], rh: [-.46, .72, .10], lh: [.46, .60, .20], sq: [.09], fl: [-.12, .26, .16, -.6, .1], fr: [-.22, .22, .14, -.6, -.1] }), { t: .33, e: 'lin', rt: [-.55, 0, .62], hp: [0, .13, -.05], fl: [-.10, .34, .24, -.9, .2], fr: [-.18, .32, .22, -.9, -.2] }, ...PLOP(.50).map((k, i) => i ? k : { ...k, rt: Z })], H),
@@ -218,15 +218,15 @@ Object.assign(FOE, {
     { t: .36, e: 'out', hp: [.02, .0, -.02], hr: [-.02, 0, .06], ch: [.0, 0, .05], hd: [-.08, 0, .16], sq: [.10], rh: [-.36, .44, .16], lh: [.36, .46, .16] }, { t: .54, hp: [-.02, -.04, -.02], hr: [.02, 0, -.06], ch: [.04, 0, -.05], hd: [.06, 0, -.16], sq: [0] }, ...SEAT(.60)], H),
   // up, held there a moment, and away
   fkH: clip(1.9, [{ t: 0, ...D0, hp: [0, .06, -.04], hr: [-.16, -.12, .04], ch: [-.32, -.16, .06], hd: [-.34, -.2, .1], rh: [-.42, .66, .08], lh: [.44, .72, .04], sq: [.14], fl: [.05, .08, .06, .4, .2], fr: [-.05, .07, .02, .4, -.2] },
-    { t: .13, e: 'out', hp: [0, .32, -.02], hr: [.10, 0, 0], ch: [.10, 0, 0], hd: [.10, 0, 0], rt: [-.10, 0, 0], rh: [-.46, .74, .16], lh: [.46, .78, .16], sq: [.06], fl: [.06, .26, .04, .3, .2], fr: [-.06, .28, -.02, .3, -.2] }, { t: .235, e: 'lin', hp: [0, .33, -.02] },
-    { t: .29, e: 'exp', hp: [0, .34, -.10], hr: [.20, 0, 0], ch: [.30, 0, .10], hd: [.30, 0, .10], rt: [-.50, 0, .50], rh: [-.24, .56, .46], lh: [.30, .58, .44], sq: [-.10], fl: [.05, .42, .26, -.7, .2], fr: [-.05, .44, .24, -.7, -.2] },
-    { t: .46, e: 'lin', hp: [0, .20, -.10], rt: [-.95, 0, .70], ch: [.10, 0, 0], sq: [.05] }, ...PLOP(.62).map((k, i) => i ? k : { ...k, rt: Z })], H),
+    { t: .13, e: 'out', hp: [0, .20, -.02], hr: [.10, 0, 0], ch: [.10, 0, 0], hd: [.10, 0, 0], rt: [-.10, 0, 0], rh: [-.46, .74, .16], lh: [.46, .78, .16], sq: [.06], fl: [.06, .16, .04, .3, .2], fr: [-.06, .18, -.02, .3, -.2] }, { t: .235, e: 'lin', hp: [0, .21, -.02] },
+    { t: .29, e: 'exp', hp: [0, .24, -.10], hr: [.20, 0, 0], ch: [.30, 0, .10], hd: [.30, 0, .10], rt: [-.50, 0, .50], rh: [-.24, .56, .46], lh: [.30, .58, .44], sq: [-.10], fl: [.05, .32, .26, -.7, .2], fr: [-.05, .34, .24, -.7, -.2] },
+    { t: .46, e: 'lin', hp: [0, .15, -.10], rt: [-.95, 0, .70], ch: [.10, 0, 0], sq: [.05] }, ...PLOP(.62).map((k, i) => i ? k : { ...k, rt: Z })], H),
   // flattened; it pops back up, and there is one more to come
   fkA: clip(1.9, [{ t: 0, ...D0, hp: [0, -.15, -.02], hr: [.14, 0, 0], ch: [.24, 0, 0], hd: [.44, 0, .04], rh: [-.42, .50, .12], lh: [.42, .50, .12], sq: [-.28], fl: [.08, 0, .03, 0, .5], fr: [-.08, 0, -.03, 0, -.5] },
     { t: .16, e: 'out', hp: [0, .0, -.03], hr: [-.02, 0, 0], ch: [.0, 0, 0], hd: [-.18, 0, 0], rh: [-.38, .44, .14], lh: [.38, .44, .14], sq: [.09], fl: [.05, 0, .03, 0, .3], fr: [-.05, 0, -.03, 0, -.3] }, { t: .27, hp: [0, -.03, -.03], hd: [-.14, 0, .04], sq: [0] },
     { t: .32, e: 'exp', hp: [0, -.10, -.03], ch: [.16, 0, 0], hd: [.40, 0, 0], sq: [-.18] }, { t: .46, e: 'out', hp: [0, -.03, -.05], hr: [-.08, 0, 0], ch: [-.06, 0, 0], hd: [-.20, 0, .08], rh: [-.44, .54, .10], lh: [.44, .56, .10], sq: [.06] }, ...PLOP(.70).map((k, i) => i ? k : { ...k, rt: Z })], H),
   // forehead first, straight back
-  fkJ: clip(1.9, [...HIT(.155, { hp: [0, -.01, -.10], hr: [-.16, 0, 0], ch: [-.22, 0, 0], hd: [-.52, 0, 0], rh: [-.44, .58, .12], lh: [.44, .60, .12], sq: [.05], fl: [.05, .06, .10, -.6, .2], fr: [-.05, 0, -.08, 0, -.3], rt: [-.08, 0, 0] }), { t: .40, e: 'out', hp: [0, .02, -.14], rt: [-.28, 0, 0], hd: [-.30, 0, .10], fl: [.06, .10, .16, -.8, .2], fr: [-.06, .09, .12, -.8, -.2] }, ...PLOP(.58).map((k, i) => i ? k : { ...k, rt: Z })], H)
+  fkJ: clip(1.9, [...HIT(.175, { hp: [0, -.01, -.10], hr: [-.16, 0, 0], ch: [-.22, 0, 0], hd: [-.52, 0, 0], rh: [-.44, .58, .12], lh: [.44, .60, .12], sq: [.05], fl: [.05, .06, .10, -.6, .2], fr: [-.05, 0, -.08, 0, -.3], rt: [-.08, 0, 0] }), { t: .40, e: 'out', hp: [0, .02, -.14], rt: [-.28, 0, 0], hd: [-.30, 0, .10], fl: [.06, .10, .16, -.8, .2], fr: [-.06, .09, .12, -.8, -.2] }, ...PLOP(.58).map((k, i) => i ? k : { ...k, rt: Z })], H)
 });
 for (const k of ['enV', 'enW', 'enY', 'enO', 'enQ', 'enJ', 'enL']) pin(HERO[k]); for (const k of ['fkP', 'fkW', 'fkO', 'fkH', 'fkA', 'fkJ']) pin(FOE[k]);
 
@@ -234,7 +234,7 @@ for (const k of ['enV', 'enW', 'enY', 'enO', 'enQ', 'enJ', 'enL']) pin(HERO[k]);
 /** e: how the bear goes. at: the second beat, if there is one. d: how near for it, kb: the push it gives, side: and sideways. snd, fx: what is heard and seen. on: what touches what. far: nothing touches, so the ground may do what it likes. */
 const paw = (k, t, to) => [{ t, w: 'h', k, to }];
 const WAYS = {
-  turn: { h: 'enT', e: 'feF', kb: 0, trail: [0, .36], far: true }, turnR: { h: 'enR', e: 'feF', kb: 0, trail: [0, .36], far: true },
+  turn: { h: 'enT', e: 'feF', kb: .7, trail: [0, .36], far: true }, turnR: { h: 'enR', e: 'feF', kb: .7, trail: [0, .36], far: true },
   kick: { h: 'enK', e: 'fkK', at: .15, d: .58, kb: 5.2, snd: 'boot', on: paw('fr', [.10, .145, .19, .25], ['e', 'spine', 0, .02, .13]) },
   tap: { h: 'enB', e: 'fkB', at: .275, d: .66, kb: .7, snd: 'tap', y: .80, on: paw('lh', [.20, .26, .30, .36], ['e', 'head', 0, .10, .20]) },
   bump: { h: 'enS', e: wait('feB', .10), at: .15, d: .50, kb: 3.4, snd: 'bump' },
@@ -242,19 +242,19 @@ const WAYS = {
   knee: { h: 'enN', e: 'feD', kb: .9, trail: [0, .14], far: true },
   flick: { h: 'enD', e: 'feA', kb: .9, side: 1.0, trail: [0, .14], far: true },
   cross: { h: 'enX', e: wait('feJ', .11), at: .175, d: .70, kb: 1.4, cut: 1, trail: [.10, .26], far: true },
-  snip: { h: 'enC', e: wait('feC', .20), at: .25, d: .82, kb: .8, cut: 1 },
+  snip: { h: 'enC', e: wait('feC', .20), at: .25, d: 1.0, kb: .8, cut: 1 },
   pearl: { h: 'enP', e: wait('feP', .12), at: .175, d: .86, kb: 2.4, snd: 'hilt' },
-  shove: { h: 'enV', e: 'fkP', at: .155, d: .66, kb: 2.6, snd: 'shove', on: paw('lh', [.11, .15, .22, .30], ['e', 'chest', 0, .02, .17]) },
-  sweep: { h: 'enW', e: 'fkW', at: .165, d: .58, kb: .8, snd: 'trip', y: .14, on: paw('fr', [.12, .16, .19, .25], ['e', 'footR', 0, .02, .06]) },
+  shove: { h: 'enV', e: 'fkP', at: .155, d: .66, kb: 2.6, snd: 'shove', on: paw('lh', [.11, .15, .22, .30], ['e', 'spine', 0, .08, .19]) },
+  sweep: { h: 'enW', e: 'fkW', at: .165, d: .58, kb: 2.3, snd: 'trip', y: .14, on: paw('fr', [.12, .16, .19, .25], ['e', 'footR', 0, .02, .06]) },
   heel: { h: 'enY', e: wait('fkK', .085), at: .235, d: .58, kb: 5.6, snd: 'boot', trail: [0, .12], on: paw('fr', [.19, .23, .28, .34], ['e', 'spine', 0, .02, .13]) },
   hilt: { h: 'enO', e: 'fkO', at: .15, d: .62, kb: .7, snd: 'hilt', y: .92, on: paw('rh', [.11, .15, .20, .28], ['e', 'head', 0, .24, .16]) },
   pluck: { h: 'enQ', e: wait('fkK', .10), at: .25, d: .56, kb: 4.6, snd: 'pluck', on: paw('fr', [.06, .11, .28, .34], ['e', 'spine', 0, .02, .13]) },
   bat: { h: 'enH', e: 'fkH', at: .235, d: .86, kb: 4.8, cut: 1, y: .80, trail: [.14, .34], far: true },
-  dub: { h: 'enA', e: 'fkA', at: .27, d: .84, kb: .5, snd: 'dub', y: .92, on: paw('sd', [.20, .27, .40, .52], ['e', 'head', 0, .30, .02]) },
+  dub: { h: 'enA', e: 'fkA', at: .27, d: .84, kb: .5, snd: 'dub', y: .92, on: paw('sd', [.20, .27, .35, .42], ['e', 'head', 0, .375, .02]) },
   rest: { h: 'enG', e: 'feF', kb: 0, trail: [0, .14], far: true },
   again: { h: 'enZ', e: wait('feB', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true }, againR: { h: 'enF', e: wait('feA', .12), at: .165, d: .80, kb: 1.6, cut: 1, trail: [.06, .28], far: true },
-  head: { h: 'enJ', e: 'fkJ', at: .155, d: .50, kb: 1.8, snd: 'head', y: .82 },
-  hip: { h: 'enL', e: wait('fkK', .015), at: .165, d: .60, kb: 5.4, snd: 'hip' }
+  head: { h: 'enJ', e: 'fkJ', at: .155, d: .40, kb: 2.6, snd: 'head', y: .82 },
+  hip: { h: 'enL', e: wait('fkK', .015), at: .165, d: .48, kb: 5.4, snd: 'hip' }
 };
 /** What every swing in every string can turn into: each has its own two or three, picked for where it leaves the blade and the feet. */
 const AFTER = {
@@ -273,13 +273,13 @@ const LEAD_ = .05, bare = p => { const o = poseCopy(p); o.rt = [0, 0, 0]; return
 /** The finish as it grows out of one particular swing: the swing carries on for a moment, and the first thought of the finish is already in it. */
 function grown(k, cut, arm) {
   const n = `${k}@${cut}${arm === 'katana' ? '' : arm}`; if (HERO[n]) return n; const w = HERO[WAYS[k].h], S_ = HERO[cut], A = ATK[cut] || Object.values(ATK).find(q => q.clip === cut) || { on: [.1, .2] }, t0 = WHOLE.has(cut) ? A.on[1] : (A.on[0] + A.on[1]) / 2, home = STANCE_POSE[arm === 'katana' ? 'needle' : arm], at = t => bare(sample(S_, Math.min(t, S_.dur), poseCopy(REST), home)), first = w.keys[0];
-  const p0 = at(t0), p1 = at(t0 + LEAD_), K = w.keys.slice(1).map((q, i) => { const o = i ? { ...q } : { ...first, ...q }; o.t = q.t + LEAD_; if (!i) o.e = q.e; if (arm === 'twin' && o.lg) o.lg = [0]; if (arm === 'twin' && o.rh && !o.ld && !(q.t > w.dur - .01)) { o.ld = [-o.sd?.[0] || .3, .3, .9]; } return o; }), z = K[K.length - 1]; if (arm === 'twin') Object.assign(z, { ...TO, rt: z.rt || Z }); else if (arm === 'pin' || arm === 'snip') Object.assign(z, { ...OUT, ...STANCE_POSE[arm], sq: [0], rt: z.rt || Z });
+  const p0 = at(t0), p1 = at(t0 + LEAD_), K = w.keys.slice(1).map((q, i) => { const o = i ? { ...q } : { ...first, ...q }; o.t = q.t + LEAD_; if (!i) o.e = q.e; if (arm === 'twin' && o.lg) o.lg = [0]; if (arm === 'twin' && o.rh && !o.ld && !(q.t > w.dur - .01)) { o.ld = q.t > .30 ? [.80, -.46, .38] : [-o.sd?.[0] || .3, .3, .9]; } return o; }), z = K[K.length - 1]; if (arm === 'twin') Object.assign(z, { ...TO, rt: z.rt || Z }); else if (arm === 'pin' || arm === 'snip') Object.assign(z, { ...OUT, ...STANCE_POSE[arm], sq: [0], rt: z.rt || Z });
   if (p1.sd && first.rt) { p0.rt = [0, 0, 0]; p1.rt = [0, 0, 0]; } HERO[n] = clip(w.dur + LEAD_, [{ t: 0, ...p0 }, { t: LEAD_, e: 'lin', ...p1 }, ...K], { wrapYaw: w.wrapYaw }); return n;
 }
 /** And the other bear: folded the way this swing folds it, until its own second beat. */
 function felled(e, cut, held) {
   const r = held ? 'fold' : REACT[cut] || 'fold', n = `${e}@${r}`; if (FOE[n]) return n; const w = FOE[e], first = w.keys[0], R = r === 'fold' ? null : FOE[r].keys, p0 = R ? { ...D0, ...FOLD, ...R[0] } : { ...D0, ...FOLD }, p1 = R && w.keys[1]?.e === 'exp' ? null : first;
-  const K = w.keys.slice(1).map((q, i) => ({ ...(i ? {} : first), ...q, e: q.e, t: q.t + LEAD_ })), hold = R && R[1] ? { ...R[1], t: Math.min(LEAD_ + .02, K[0].t * .7), e: 'out' } : null; FOE[n] = clip(w.dur + LEAD_, [{ ...p0, t: 0 }, ...(hold ? [hold] : []), ...K], { hold: true, wrapYaw: w.wrapYaw }); return n;
+  const K = w.keys.slice(1).map((q, i) => ({ ...(i ? {} : first), ...q, e: q.e, t: q.t + LEAD_ })), hold = R && R[1] && K[0].t > .10 ? { ...R[1], t: Math.min(LEAD_ + .02, K[0].t * .7), e: 'out' } : null; FOE[n] = clip(w.dur + LEAD_, [{ ...p0, t: 0 }, ...(hold ? [hold] : []), ...K], { hold: true, wrapYaw: w.wrapYaw }); return n;
 }
 /** While a wide swing finishes its journey, whoever it has already caught stays where they are, bent round it. */
 FOE.caughtA = clip(.6, [{ t: 0, ...D0, ...FOLD }, { t: .08, e: 'out', hp: [0, -.06, -.11], ch: [.36, .05, .03], hd: [.24, 0, .08], sq: [.02] }, { t: .6, hp: [0, -.05, -.10], ch: [.32, .05, .02], hd: [.28, 0, .06], sq: [0] }], H);

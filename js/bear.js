@@ -3,7 +3,7 @@ import { clamp, lerp, smooth, Spring, damp, rand } from './util.js';
 import { furMaterial, shellGeometry, setShells, wind } from './fur.js';
 import { REST, poseCopy, poseLerp } from './anim.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
-const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
+const t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q(), q3 = Q(), qS = Q(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), m1 = new THREE.Matrix4();
 let SRC = null;
 export function setBearSource(s, far) {
   SRC = s; const f = s.geo.bodyC = s.geo.bodyB.clone(); f.setIndex(new THREE.BufferAttribute(new Uint16Array(far), 1));
@@ -152,6 +152,9 @@ export class Bear {
     if (this.scab && (this.scK > .001 || this.scH > .001)) { const S = this.scab, ax = t1.copy(UPV).applyQuaternion(S.quaternion), at = t2.copy(S.position).addScaledVector(ax, -.1 - this.scS); this.handR.lerp(at, this.scH ?? this.scK); this.wq.slerp(S.quaternion, this.scK); d.copy(UPV).applyQuaternion(this.wq); }
     const [ar1, ar2] = this.seg.aR, [al1, al2] = this.seg.aL, pole = (this._p ??= V());
     const up_ = y => smooth(.70, .98, y); let ue = up_(this.handR.y); ik(B.armR, B.foreR, B.handR, ar1, ar2, ar1.len, ar2.len + .045, CQ, cp, B.armR.userData.home, this.handR, pole.set(-.65 - .5 * ue, -.75 + .7 * ue, -.35 + .5 * ue)); this.handR.sub(short);   // whatever is held stays in the paw
+    if (this.scab && !this.scIn && this.scK > .001) {   // and points into the mouth of the scabbard, however short the arm
+      const S = this.scab, m = t1.copy(S.position).sub(this.handR), L = this.scL = m.length(), k = this.scK * clamp((this.scS || 0) / .05); if (L > .06 && k > 0) { m.divideScalar(L); qS.setFromUnitVectors(t2.copy(UPV).applyQuaternion(S.quaternion), m).multiply(S.quaternion); this.wq.slerp(qS, k); d.copy(UPV).applyQuaternion(this.wq); }
+    }
     const lh = (this._lh ??= V()).set(p.lh[0] + wx, p.lh[1], p.lh[2] + wz), g = p.lg[0]; tilt(lh); if (g > 0) lh.lerp(t1.copy(this.handR).addScaledVector(d, this.pole ? clamp(.27 - Math.max(0, this.handR.z) * .42, .09, .27) : this.gripOff ?? -.115), g);
     ik(B.armL, B.foreL, B.handL, al1, al2, al1.len, al2.len + .045, CQ, cp, B.armL.userData.home, lh, pole.set(.65 + .5 * (ue = up_(lh.y)), -.75 + .7 * ue, -.35 + .5 * ue)); lh.sub(short);
     this.weapon.position.copy(this.handR); this.weapon.quaternion.copy(this.wq);
