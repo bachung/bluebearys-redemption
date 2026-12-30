@@ -33,7 +33,7 @@ Object.assign(Dyed.prototype, {
       if (Math.random() < dt * .5) G.audio.play('rustle', clamp(.5 - d / 40));
     } else if (F.ph === 'dive') {
       const T0 = .86, T1 = .78, to = yawTo(p, P.pos); if (F.t < T0) { F.lost = G.onScreen(p) ? 0 : F.lost + dt; if (F.lost > .12) { F.ph = 'glide'; F.a = Math.atan2(p.x - F.c.x, p.z - F.c.z); F.R = clamp(dist(p, F.c), 4, 8); F.cd = 1.2; F.seen = 0; G.swT = G.time + .8; this.pose_(dt); return true; }   // you looked away: it thinks better of it
-        this.yaw += angDiff(this.yaw, to) * (1 - Math.exp(-9 * dt)); F.bank = damp(F.bank, 0, 8, dt); F.nose = damp(F.nose, -.55, 6, dt); this.y += dt * .12; if (!F.told && F.t > .16) { F.told = true; this.glint('blue'); } }
+        this.yaw += angDiff(this.yaw, to) * (1 - Math.exp(-9 * dt)); F.bank = damp(F.bank, 0, 8, dt); F.nose = damp(F.nose, -.55, 6, dt); this.y += dt * .12; if (!F.told && F.t > .74) { F.told = true; this.glint('blue'); } }
       else {
         if (!F.aim) { F.a0 = p.clone(); const q = f1.copy(P.pos).addScaledVector(P.vel, .22), L = Math.max(.1, dist(p, q)); fwd(yawTo(p, q), f2); F.L = L; F.aim = p.clone().addScaledVector(f2, L * 2); this.yaw = Math.atan2(f2.x, f2.z); F.y0 = p.y; F.py = P.gy; G.audio.play('swing', 1.2); }
         const u = clamp((F.t - T0) / T1), k = 4 * (u - .5) ** 2; p.x = lerp(F.a0.x, F.aim.x, u); p.z = lerp(F.a0.z, F.aim.z, u); this.y = Math.max(.1, lerp(F.py + .34, F.y0, k) - this.gy); F.nose = lerp(.55, -.45, smooth(.2, .8, u)); if (Math.random() < dt * 30) G.fx.litter(f3.copy(p), UP, 1);

@@ -3,7 +3,7 @@ import { angDiff } from './util.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), yaw = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 /** First and last blow of a move, in seconds from its start at speed S. */
 const span = (m, S, M, d, w = 0) => { const a = (m.hits ? m.hits[0][0] : m.on[0]) + w * S; let b = m.hits ? m.hits[m.hits.length - 1][0] + w * S : m.charge ? m.on[1] + w * S : a; if (m.chain) b = w * S + m.on[1] + .06 + M[m.chain].on[0]; const fly = m.shoot ? d / 15 : m === M.throw ? d / 7.2 : 0; return [a / S + fly, b / S + fly]; };
-/** Red and blue blows are announced as the bear starts to move, and there is always this long to answer. A short wind-up is held at its highest point to make up the time; the blow itself is as fast as ever. Quicker bears cut into it only a little.
+/** A red or blue wind-up is never shorter than this. A short one is held at its highest point to make up the time; the blow itself is as fast as ever. Quicker bears cut into it only a little.
  *  Returns how long to hold, in seconds, and AT the point in the move where it stops. */
 export const pause = (m, S, D) => { const f = m.cls && D.warn[m.cls]; return f ? Math.max(0, f / Math.sqrt(Math.max(1, S / D.tempo)) - (m.hits ? m.hits[0][0] : m.on[0]) / S) : 0; };
 export const stopAt = m => m.stop ?? Math.min((m.hits ? m.hits[0][0] : m.on[0]) - .16, m.lun ? m.lun[0] - .02 : 9, m.leap ? m.leap[0] - .12 : 9, m.charge ? m.charge[0] - .10 : 9);
