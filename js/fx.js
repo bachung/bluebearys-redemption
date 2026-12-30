@@ -99,6 +99,8 @@ export class Fx {
   /** One quaver, floating up. */
   note(pos, k = 1) { const g = Math.random() < .5; tp.copy(pos); tp.x += rand(-.12, .12); tp.z += rand(-.12, .12); tv.set(rand(-.35, .35), rand(.5, .8), rand(-.35, .35)); const p = this.fl.emit(tp, tv, { life: rand(1.3, 1.9), s0: .20 + .08 * k, s1: .13, c: g ? [1.7, 1.25, .45] : [.75, 1.45, .6], a: .55 + .4 * Math.min(1, k), drag: .7, grav: -.12, kind: 7 }); p.rot = .012; return p; }
   glint(pos, size, c, diag) { tv.set(0, 0, 0); const p = this.top.emit(pos, tv, { life: .42, s0: size * 1.5, s1: size * .7, c, kind: 4 }); p.rot = diag ? .125 : 0; const q = this.top.emit(pos, tv, { life: .30, s0: size * .3, s1: size * 1.5, c: c.map(x => x * .22), kind: 0 }); q.rot = 0; return [p, q]; }
+  /** The star that stays over a bear until its blow lands, smaller and smaller: call it every frame. Left alone it is gone in a tenth of a second. */
+  star_(p, pos, size, c, diag) { if (!p || p.max !== .21 || p.life <= 0) { tv.set(0, 0, 0); p = this.top.emit(pos, tv, { life: .21, s0: size, s1: size, c, kind: 4 }); p.rot = diag ? .125 : 0; } p.pos.copy(pos); p.s0 = p.s1 = size; p.life = .105; return p; }
   shards(pos, dir, n = 14) { this.burst(pos, n, dir, .9, 5.2, { pool: 'fl', life: .9, s0: .07, s1: .03, c: [1.5, .95, .42], drag: 1.6, grav: 9, kind: 6, spin: 2.4, floor: true }); this.burst(pos, 7, dir, 1.2, 2.2, { pool: 'fl', life: 1.4, s0: .13, s1: .13, c: [.9, .16, .12], drag: 2.6, grav: 2, kind: 5, spin: .5, floor: true }); }
   cut(pos, yaw, len, ring) { if (!this.soft) this.cuts.add(pos.x, pos.z, yaw, len, ring ? 1 : 0, this.at(pos)); }
   crater(pos, r) { if (!this.soft) this.cuts.add(pos.x, pos.z, rand(6.28), r, 2, this.at(pos)); }

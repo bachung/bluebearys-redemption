@@ -2,14 +2,18 @@
 import { angDiff } from './util.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), yaw = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 /** First and last blow of a move, in seconds from its start at speed S. */
-const span = (m, S, M, d) => { const a = m.hits ? m.hits[0][0] : m.on[0]; let b = m.hits ? m.hits[m.hits.length - 1][0] : m.charge ? m.on[1] : a; if (m.chain) b = m.on[1] + .06 + M[m.chain].on[0]; const fly = m.shoot ? d / 15 : m === M.throw ? d / 7.2 : 0; return [a / S + fly, b / S + fly]; };
+const span = (m, S, M, d, w = 0) => { const a = (m.hits ? m.hits[0][0] : m.on[0]) + w * S; let b = m.hits ? m.hits[m.hits.length - 1][0] + w * S : m.charge ? m.on[1] + w * S : a; if (m.chain) b = w * S + m.on[1] + .06 + M[m.chain].on[0]; const fly = m.shoot ? d / 15 : m === M.throw ? d / 7.2 : 0; return [a / S + fly, b / S + fly]; };
+/** Red and blue blows are announced as the bear starts to move, and there is always this long to answer. A short wind-up is held at its highest point to make up the time; the blow itself is as fast as ever. Quicker bears cut into it only a little.
+ *  Returns how long to hold, in seconds, and AT the point in the move where it stops. */
+export const pause = (m, S, D) => { const f = m.cls && D.warn[m.cls]; return f ? Math.max(0, f / Math.sqrt(Math.max(1, S / D.tempo)) - (m.hits ? m.hits[0][0] : m.on[0]) / S) : 0; };
+export const stopAt = m => m.stop ?? Math.min((m.hits ? m.hits[0][0] : m.on[0]) - .16, m.lun ? m.lun[0] - .02 : 9, m.leap ? m.leap[0] - .12 : 9, m.charge ? m.charge[0] - .10 : 9);
 export const Turns = {
   /** Can the player see this bear, and has the camera had it in view? */
   inView(e) { const c = this.cam.eye(), a = Math.abs(angDiff(this.cam.head, yaw(c, e.pos))); return a < .62 && near(c, e.pos) > .7; },
   /** Would this move land on top of somebody else's? Blows from different bears stay far enough apart to answer each one. */
   clash(e, n, M) {
-    const D = this.D, k = 1 / (1 + (this.loop || 0) * .08), d = near(e.pos, this.player.pos), [a, b] = span(M[n], D.tempo, M, d); const fl = this.time - (e.flk ?? -9) < 2.4; if (!fl && a < (this.breath || 0) + .3) return true;
-    for (const f of this.foes) { if (f !== e && !f.dead && f.fly?.ph === 'dive') { const y = 1.36 - f.fly.t, gap = D.gap * k; if (y > -.1 && a < y + gap && b > y - gap) return true; continue; } if (f === e || f.dead || f.st !== 'attack' || !f.mv) continue; let [x, y] = span(f.mv, f.S, M, near(f.pos, this.player.pos)); if (f.mv.str) y += .75 * f.left(f.mv); x -= f.t; y -= f.t; if (y < -.1) continue; const gap = D.gap * k * (e.T.small && f.T.small ? .7 : 1); if (a < y + gap && x < b + gap) return true; }
+    const D = this.D, k = 1 / (1 + (this.loop || 0) * .08), d = near(e.pos, this.player.pos), [a, b] = span(M[n], D.tempo, M, d, pause(M[n], D.tempo, D)); const fl = this.time - (e.flk ?? -9) < 2.4; if (!fl && a < (this.breath || 0) + .3) return true;
+    for (const f of this.foes) { if (f !== e && !f.dead && f.fly?.ph === 'dive') { const y = 1.36 - f.fly.t, gap = D.gap * k; if (y > -.1 && a < y + gap && b > y - gap) return true; continue; } if (f === e || f.dead || f.st !== 'attack' || !f.mv) continue; let [x, y] = span(f.mv, f.S, M, near(f.pos, this.player.pos), f.pz || 0); if (f.mv.str) y += .75 * f.left(f.mv); x -= f.t; y -= f.t; if (y < -.1) continue; const gap = D.gap * k * (e.T.small && f.T.small ? .7 : 1); if (a < y + gap && x < b + gap) return true; }
     return !fl && a + (this.time - (this.blowAt ?? -9)) < D.gap * k;
   },
   /** Nobody lands anything new for a moment. They still close in. */
