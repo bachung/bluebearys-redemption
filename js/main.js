@@ -27,6 +27,7 @@ import './voices.js';
 import './lessons.js';
 import './acts.js';
 import './horn.js';
+import './range.js';
 import './heavies.js';
 import './jump.js';
 import './stuffing.js';

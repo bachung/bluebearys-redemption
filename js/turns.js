@@ -16,7 +16,7 @@ export const Turns = {
   rest(t) { this.breath = Math.max(this.breath || 0, t); },
   /** Each bear has a spot round you and holds it: walk there once, then stand. It moves on only when somebody is on its toes or you could not see it. A crowd stands in front and to both sides, never behind the camera. e.fan: which way to go, + is anticlockwise seen from above. */
   spread(dt, hot) {
-    const P = this.player.pos, L = hot.filter(e => { if (!e.dead && Math.abs(e.gy - this.player.gy) < 2.2 && near(e.pos, P) < 9 && (e.st === 'stalk' || e.st === 'attack' || e.boss)) return true; e.fanOn = false; e.fan = 0; return false; }), n = L.length, H = this.cam.head;
+    const P = this.player.pos, L = hot.filter(e => { if (e.T.rear) return false; if (!e.dead && Math.abs(e.gy - this.player.gy) < 2.2 && near(e.pos, P) < 9 && (e.st === 'stalk' || e.st === 'attack' || e.boss)) return true; e.fanOn = false; e.fan = 0; return false; }), n = L.length, H = this.cam.head;
     const off = angDiff(this.frY ?? H, H); this.frY = Math.abs(off) > 1.6 ? H : (this.frY ?? H) + (Math.abs(off) > .4 ? off * (1 - Math.exp(-1.5 * dt)) : 0);   // small turns of the camera move nobody. Front row and back row share one set of places, so changing rows is a step forward or back
     {
       const R = [...L], m = n, back = n < 4 ? 1.35 : 1.4, gap = Math.min(n < 4 ? 1.35 : 1.0, 2 * back / Math.max(1, m - 1)) * .92; for (const e of R) { e.phi_ = angDiff(this.frY, yaw(P, e.pos)); e.want_ = e.token || e.boss ? e.phi_ : Math.max(-back, Math.min(back, e.phi_)); } R.sort((a, b) => a.phi_ - b.phi_);
@@ -44,9 +44,9 @@ export const Turns = {
     this.rest(this.D.awe * k); for (const o of this.foes) { if (o === e || o.dead || o.boss || o.calm || (o.st !== 'stalk' && o.st !== 'spent') || near(o.pos, e.pos) > 7) continue; o.aweT = 1.1 * k + Math.random() * .4; o.cool = Math.max(o.cool, this.D.awe * k + Math.random() * .5); if (o.token) { o.token = false; o.next = null; } if (o.st === 'stalk' && !o.anim.clip && k > .8) { o.anim.play('flinch', { fade: .14, speed: .75 }); o.bear.winceT = .5; } }
   },
   turns(dt, live, hot) {
-    this.rows(dt, hot); this.spread(dt, hot); this.breath = Math.max(0, (this.breath || 0) - dt); this.chosenT = (this.chosenT || 0) - dt; if (this.chosen?.dead) this.chosen = null;
+    this.rows(dt, hot); this.spread(dt, hot); this.rear?.(dt, hot); this.breath = Math.max(0, (this.breath || 0) - dt); this.chosenT = (this.chosenT || 0) - dt; if (this.chosen?.dead) this.chosen = null;
     const P = this.player, D = this.D, busy = P.st === 'riposte' || P.st === 'pair' || P.st === 'knock' || P.st === 'gbreak', far = e => e.T.ring >= 4; let used = 0, shots = 0, close = 99, n = 0;
-    for (const e of live) { e.aweT = Math.max(0, (e.aweT || 0) - dt); if (e.st !== 'stalk' && e.st !== 'attack') e.token = false; e.seen_ = e.boss || this.inView(e); if (e.token) { if (far(e)) { shots++; this.shotT = this.time; } else used++; e.idle_ = 0; } else e.idle_ = (e.idle_ || 0) + dt; }
+    for (const e of live) { e.aweT = Math.max(0, (e.aweT || 0) - dt); if (e.st !== 'stalk' && e.st !== 'attack') e.token = false; e.seen_ = e.boss || (this.inView(e) && (!e.T.rear || (this.onScreen?.(e.pos) ?? true))); if (e.token) { if (far(e)) { shots++; this.shotT = this.time; } else used++; e.idle_ = 0; } else e.idle_ = (e.idle_ || 0) + dt; }
     if (this.state !== 'play') return; for (const e of hot) if (!e.dead) { n++; close = Math.min(close, near(e.pos, P.pos)); }
     if (n < 2 || this.sf) this.press = Math.max(0, (this.press || 0) - dt * .25); else if (!busy && close < 14) this.press = Math.min(1, (this.press || 0) + dt * D.press * (close > 4.2 ? 2 : close < 2.8 ? .5 : 1));
     if (this.sf) return; const was = this.two; this.two = n > 2 && (this.press > D.pair || (!!was && this.press > D.pair - .25)); if (this.two && !was) { this.audio.play('call', .8); this.hud.teach('press'); }
@@ -57,8 +57,9 @@ export const Turns = {
     const rank = e => (e.seen_ ? 3 : 0) + (e === this.lockT ? 2.6 : 0) + (this.chosenT > 0 && e === this.chosen ? 2.4 : 0) + (e === B?.e ? 3 : 0) - near(e.pos, P.pos) * .3 + Math.min(5, e.idle_) * .7 - (e.aweT > 0 ? 2 : 0) - (e.row ? 1.2 : 0);
     for (const e of [...hot].sort((a, b) => rank(b) - rank(a))) {
       if (e.token || e.st !== 'stalk') continue; if (e.boss) { if (e.cool <= 0) { e.token = true; e.next = null; } continue; }
-      if (busy || e.cool > 0 || (!e.seen_ && clear)) continue;
-      if (far(e)) { if (shots || this.time - (this.shotT ?? -9) < (n > 1 ? D.shots * (1.3 - .6 * (this.press || 0)) : 0)) continue; shots++; e.token = true; e.next = null; continue; }
+      if (busy || e.cool > 0 || (!e.seen_ && (clear || (e.T.rear && e.idle_ < 14)))) continue;   // nobody is shot at from off screen: those bears come round first
+      if (far(e)) { const slow = (P.hvN || 0) > 1 && this.time - (P.hvT ?? -9) < 3; if (shots || this.time - (this.shotT ?? -9) < (n > 1 ? D.shots * (1.3 - .6 * (this.press || 0)) * (slow ? .5 : 1) : 0)) continue; shots++; if (slow) e.flk = this.time;   // heavies one after another are an easy target: they shoot sooner, and do not wait for a gap
+        e.token = true; e.next = null; continue; }
       if (used >= max || (wait && e !== B.e)) continue; e.token = true; e.next = null; used++; if (B?.e === e) { B.n--; B.t = 0; } else if (!B) B = this.bout = { e, n: D.bout, t: 0 };
     }
   }

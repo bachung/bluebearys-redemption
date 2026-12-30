@@ -13,7 +13,7 @@ export const Ranks = {
   },
   /** Two heavies running, and you are winding up another. Somebody beside you, not the one you are looking at, takes the chance. Mix in anything else and nobody does. */
   flank() {
-    const P = this.player, D = this.D, T = this.time, n = P.hvN || 0; if (n < 2 || this.state !== 'play' || this.sf || T < (this.flT || 0)) return; const L = this.foes.filter(e => !e.dead && !e.calm && !e.boss && Math.abs(e.gy - P.gy) < 1.2 && dist(e.pos, P.pos) < 7); if (L.length < 3) return;
+    const P = this.player, D = this.D, T = this.time, n = P.hvN || 0; if (n < 2 || this.state !== 'play' || this.sf || T < (this.flT || 0)) return; const L = this.foes.filter(e => !e.dead && !e.calm && !e.boss && Math.abs(e.gy - P.gy) < 1.2 && dist(e.pos, P.pos) < (e.T.rear ? 11 : 7)); if (L.length < 3) return;
     if (Math.random() > D.flank) return; const to = P.yaw, C = L.filter(e => QUICK[e.type] && e.st === 'stalk' && !e.token && !(e.aweT > .2) && dist(e.pos, P.pos) < 6.2 && e.seen_ && Math.abs(angDiff(to, yawTo(P.pos, e.pos))) > .55).sort((a, b) => dist(a.pos, P.pos) - dist(b.pos, P.pos)); const e = C[0]; if (!e) return;
     this.flT = T + 2.4 + Math.random(); e.token = true; e.cool = 0; e.flk = T; e.row = 0; const q = QUICK[e.type]; e.next = q[Math.random() * q.length | 0]; if (!MOVES[e.next]) e.next = null; this.audio.play('call', 1.15, e.pos); this.hud.teach('flank');
   },
