@@ -162,7 +162,7 @@ Dyed.prototype.strike = function (dt) {
 };
 /** Its blow has been led aside. */
 Foe.prototype.led = function (P, n) {
-  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; this.gd -= this.boss ? 40 : this.gdM * G.D.crk; this.gdT = 2.4; this.barT = 4;
+  const G = this.g, m = this.mv, dir = yawTo(P.pos, this.pos), q = TURN[n]; G.actT = G.time; this.gd = this.boss ? this.gd - 40 : this.crack ? 0 : this.gd - this.gdM * G.D.crk; this.gdT = 2.4; this.barT = 4; this.gdP = .35; if (!this.boss && this.gd > 0) { this.crack = true; G.audio.play('crack', 1, this.pos); G.fx.shards(a.copy(this.pos).lift(.62 * this.bear.scale), fwd(dir, b).setY(.6), 6); }
   if (this.gd <= 0) { this.shatter(dir); if (q && !this.boss) reel(P, this, n); return; }
   if (this.boss) { if (m?.flow) { this.hitP = false; this.res = null; this.flowT = m.flow; } else { this.set('blk', 'flinch', { fade: .03, speed: 1.1 }); this.opnT = G.time + .7; jolt(P, this, n); this.cool = Math.max(this.cool, .35); } return; }
   this.y = 0; this.air = false; this.set('flinch', past(q ? q[1] : 'flinch'), { fade: .03 }); this.streak = this.offN = 0; this.opnT = this.offT = G.time + G.D.led; this.ledT = G.time + 1.6; this.cool = Math.max(this.cool, .5); G.rest(1.25);
