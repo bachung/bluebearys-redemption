@@ -23,7 +23,7 @@ const MORE = [1, 2, 3], ODDS = { normal: [.40, .62, .80], lethal: [.55, .75, .90
 /** The blow is over. Is there another right behind it? */
 Foe.prototype.onward = function (d) {
   const G = this.g, P = G.player, ph = Math.min(2, this.phase | 0), n = this.chn | 0, L = NEXT[this.type]?.[this.mvN]; this.onk = this.t; if (!L || n >= MORE[ph] || this.res === 'parry' || P.dead || P.st === 'pair' || G.state !== 'play' || Math.random() > (ODDS[G.diff] || ODDS.normal)[ph]) return false;
-  const S = this.bear.scale, C = L.filter(k => MOVES[k] && FOE[k] && d >= (MOVES[k].min || 0) * .9 && d <= MOVES[k].rng * S * (MOVES[k].leap ? 1.3 : 1) + .4); if (!C.length || Math.abs(P.gy - this.gy) > .95) return false;
+  const S = this.bear.scale, C = L.filter(k => MOVES[k] && FOE[k] && !(MOVES[k].cls === 'red' && G.charging()) && d >= (MOVES[k].min || 0) * .9 && d <= MOVES[k].rng * S * (MOVES[k].leap ? 1.3 : 1) + .4); if (!C.length || Math.abs(P.gy - this.gy) > .95) return false;
   this.y = 0; this.air = false; this.begin(C[Math.random() * C.length | 0]); this.chn = n + 1; this.onk = 0; return true;
 };
 /** After a long string there is nothing left for a moment: shoulders down, guard down. This is what was worth waiting for. */

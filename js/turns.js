@@ -16,6 +16,11 @@ export const Turns = {
     for (const f of this.foes) { if (f !== e && !f.dead && f.fly?.ph === 'dive') { const y = 1.36 - f.fly.t, gap = D.gap * k; if (y > -.1 && a < y + gap && b > y - gap) return true; continue; } if (f === e || f.dead || f.st !== 'attack' || !f.mv) continue; let [x, y] = span(f.mv, f.S, M, near(f.pos, this.player.pos), f.pz || 0); if (f.mv.str) y += .75 * f.left(f.mv); x -= f.t; y -= f.t; if (y < -.1) continue; const gap = D.gap * k * (e.T.small && f.T.small ? .7 : 1); if (a < y + gap && x < b + gap) return true; }
     return !fl && a + (this.time - (this.blowAt ?? -9)) < D.gap * k;
   },
+  /** Fair play with heavies: no red blow is begun while you wind one up. A charge held long past full is waiting, not winding up, and covers nobody. */
+  charging() { const P = this.player; return P.st === 'charge' && P.t < .9; },
+  midHeavy() { const P = this.player; return this.charging() || (P.st === 'attack' && !!P.atk.heavy && P.t < P.atk.on[1]); },
+  /** One that begins as you let go, or had only just begun when you pressed, keeps its star back until your blow has gone by: there is always time to answer it. Press heavy again at a bear that is already glowing, and that is your own doing. */
+  heldStar(e) { return !e.warned && (this.player.hvS ?? 9e9) < e.at0 + .25 && this.midHeavy(); },
   /** Nobody lands anything new for a moment. They still close in. */
   rest(t) { this.breath = Math.max(this.breath || 0, t); },
   /** Each bear has a spot round you and holds it: walk there once, then stand. It moves on only when somebody is on its toes or you could not see it. A crowd stands in front and to both sides, never behind the camera. e.fan: which way to go, + is anticlockwise seen from above. */
